@@ -17,9 +17,7 @@ def browser():
 def browser_open(browser):
     browser.get(Config.test_url)
     login_page = LoginPage(browser)
-
     main_page_instance = login_page.login()
-    
     assert main_page_instance.page_load(), "로그인 실패"
     
     yield browser
