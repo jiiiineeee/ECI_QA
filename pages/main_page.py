@@ -12,22 +12,15 @@ class MainPage(BasePage):
         super().__init__(driver)
     
     def get_auth_token(self):
+        """브라우저에서 토큰을 추출하여 문자열로 반환"""
         auth_token_value = self.driver.execute_script("return window.localStorage.getItem('accessToken');")
-        file_path = os.path.join('data','accessTokenValue.txt')
-        print(f"억세스 토큰값 : {auth_token_value}")
-        with open(file_path, 'w', encoding='utf-8') as f:
-            f.write("추출한 액세스 토큰:\n")
-            f.write(f"{auth_token_value}")
+        return str(auth_token_value)
     
     def page_load(self):
         try:
             self.wait_visibility_element(locator.PROFILE_BTN)
-            self.get_auth_token()
+            
             return True
-        
         except Exception as e:
-            ### 타임아웃 발생 시
             print(f"메인 페이지 로드 실패 (Timeout): {e}")
             return False
-        
-        

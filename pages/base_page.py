@@ -6,7 +6,7 @@ from selenium.webdriver.support import expected_conditions as EC
 class BasePage:
     def __init__(self, driver: webdriver):
         self.driver = driver
-        self.wait = WebDriverWait(self.driver, 20)
+        self.wait = WebDriverWait(self.driver, 10)
 
     def _get_wait_object(self, timeout):
         return WebDriverWait(self.driver, timeout) if timeout else self.wait
