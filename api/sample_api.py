@@ -2,9 +2,17 @@ import requests
 from config.sample_config import Config
 
 class UserAPI:
-    def __init__(self):
+    def __init__(self, accessToken=None):
         self.test_url = f"{Config.TEST_URL}"
-
+        if accessToken:
+            self.headers = {
+                "Authorization": f"Bearer {accessToken}"
+            }   
+        else:
+            self.headers = {
+                "Authorization": f"Bearer {Config.ACCESS_TOKEN}"
+            }
+    
     def get_users(self, page=1):
         endpoint = f"{self.test_url}/users"
         params = {"page": page}
