@@ -14,7 +14,7 @@ TOKEN = os.getenv("API_TOKEN")
 assert BASE_URL, "BASE_URL 누락 (.env 확인)"
 assert VNET_ID, "VNET_ID 누락 (.env 확인)"
 assert ZONE_ID, "ZONE_ID 누락 (.env 확인)"
-assert TOKEN, "API_TOKEN 누락 (.env 확인)"
+
 
 
 # 공통 Header Fixture
