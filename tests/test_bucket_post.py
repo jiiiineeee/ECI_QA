@@ -17,6 +17,7 @@ class TestBucket:
             "tags": {}
         }
 
-        response = api_client.post(api_client.base_url, json=payload)
+        storage_endpoint = f"{api_client.base_url}/storage/object_storage"
+        response = api_client.post(storage_endpoint, json=payload)
     
         assert response.status_code in [200, 201], f"생성 실패: {response.text}"
