@@ -12,7 +12,6 @@ class TestBucketPatch:
             
         all_buckets = list_res.json()
 
-
         team1_buckets = [b for b in all_buckets if isinstance(b, dict) and b.get('name', '').startswith("Team1")]
         
         if not team1_buckets:
