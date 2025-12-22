@@ -1,5 +1,5 @@
 import pytest
-from api.test_api import UserAPI
+from api.sample_api import UserAPI
 
 def test_get_users_list_success():
     user_api = UserAPI()
