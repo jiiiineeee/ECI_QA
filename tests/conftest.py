@@ -6,8 +6,6 @@ from pages.login_page import LoginPage
 from pages.main_page import MainPage
 from config.config import Config
 import requests
-import os
-from dotenv import load_dotenv
 
 @pytest.fixture(scope="session")
 def browser():
