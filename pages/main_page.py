@@ -29,5 +29,5 @@ class MainPage(BasePage):
             ### 타임아웃 발생 시
             print(f"메인 페이지 로드 실패 (Timeout): {e}")
             return False
-    
-    
+        
+        
