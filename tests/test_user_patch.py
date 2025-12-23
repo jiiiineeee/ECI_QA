@@ -2,7 +2,7 @@ import pytest
 import re
 
 class TestUserPatch:
-    @pytest.mark.run(order=4)
+    @pytest.mark.run(order=5)
     def test_patch_team1_latest_user(self, api_client):
         user_endpoint = f"{api_client.base_url}/storage/object_storage/user"
 

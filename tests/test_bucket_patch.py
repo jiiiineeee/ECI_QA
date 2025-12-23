@@ -1,7 +1,7 @@
 import pytest
 
 class TestBucketPatch:
-    @pytest.mark.run(order=2)
+    @pytest.mark.run(order=4)
     def test_patch_team1_latest_bucket(self, api_client):
         storage_endpoint = f"{api_client.base_url}/storage/object_storage"
 

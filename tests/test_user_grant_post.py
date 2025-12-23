@@ -1,7 +1,7 @@
 import pytest
 
 class TestUserGrantPost:
-    @pytest.mark.run(order=5)
+    @pytest.mark.run(order=3)
     def test_create_user_grant(self, api_client):
         bucket_endpoint = f"{api_client.base_url}/storage/object_storage"
         user_endpoint = f"{api_client.base_url}/storage/object_storage/user"
@@ -11,9 +11,18 @@ class TestUserGrantPost:
         bucket_res = api_client.get(bucket_endpoint)
         target_bucket_id = [b['id'] for b in bucket_res.json() if b.get('name', '').startswith("Team1")][-1]
 
-        # 사용자 목록 조회
-        user_res = api_client.get(user_endpoint)
-        target_user_id = [u['id'] for u in user_res.json() if u.get('name', '').startswith("Team1")][-1]
+        # 사용자 목록 조회 (활성화 될때까지)
+        target_user_id = None
+        for _ in range(1000):
+            user_res = api_client.get(user_endpoint)
+            users = [u for u in user_res.json() if u.get('name', '').startswith("Team1")]
+            
+            if users and users[-1].get('status') == 'activated':
+                target_user_id = users[-1]['id']
+                break
+        
+        if not target_user_id:
+            pytest.fail("사용자 활성화를 기다리다 타임아웃 되었습니다.")
 
         payload = {
             "object_storage_id": target_bucket_id,
