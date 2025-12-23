@@ -1,6 +1,7 @@
 import pytest
 
 class TestUserGrantDelete:
+    @pytest.mark.run(order=7)
     def test_delete_team1_user_grant(self, api_client):
         grant_endpoint = f"{api_client.base_url}/storage/object_storage/user_grant"
 

@@ -2,6 +2,7 @@ import pytest
 import os
 
 class TestBucket:
+    @pytest.mark.run(order=1)
     def test_create_bucket_simple(self, api_client):
         num_file = os.path.join('data', 'bucket_number.txt')
         current_num = int(open(num_file, 'r').read()) if os.path.exists(num_file) else 0

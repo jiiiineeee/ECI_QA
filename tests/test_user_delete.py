@@ -1,6 +1,7 @@
 import pytest
 
 class TestBucketDelete:
+    @pytest.mark.run(order=8)
     def test_delete_team1_latest_bucket(self, api_client):
         user_endpoint = f"{api_client.base_url}/storage/object_storage/user"
 

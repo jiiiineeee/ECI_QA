@@ -1,6 +1,7 @@
 import pytest
 
 class TestUserGrantPatch:
+    @pytest.mark.run(order=6)
     def test_patch_team1_user_grant(self, api_client):
         grant_endpoint = f"{api_client.base_url}/storage/object_storage/user_grant"
 

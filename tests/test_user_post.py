@@ -2,6 +2,7 @@ import pytest
 import os
 
 class TestUser:
+    @pytest.mark.run(order=3)
     def test_create_user(self, api_client):
         num_file = os.path.join('data', 'user_number.txt')
         current_num = int(open(num_file, 'r').read()) if os.path.exists(num_file) else 0

@@ -1,6 +1,7 @@
 import pytest
 
 class TestUserGrantPost:
+    @pytest.mark.run(order=5)
     def test_create_user_grant(self, api_client):
         bucket_endpoint = f"{api_client.base_url}/storage/object_storage"
         user_endpoint = f"{api_client.base_url}/storage/object_storage/user"
