@@ -40,19 +40,21 @@ def auth_token(browser_open):
         
     return token
 
-@pytest.fixture
+@pytest.fixture(scope="session")
 def api_client(auth_token):
     """추출된 토큰 파라미터를 UserAPI에 바로 전달"""
     # 세션 객체 생성 시 토큰 바로 주입
     session = requests.Session()
     session.headers.update({
         "Authorization": f"Bearer {auth_token}",
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
+        "Accept": "*/*"
     })
-    session.base_url = "https://portal.gov.elice.cloud/api/user/resource"
+
     return session
 
 @pytest.fixture(scope="session")
 def session_state():
     """API 테스트 간 공유 상태 (ex. PUBLIC_IP_ID)"""
+    
     return {}
