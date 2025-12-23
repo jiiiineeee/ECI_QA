@@ -21,10 +21,4 @@ class TestObjectStorageDashboard:
         
         assert isinstance(total_usage_gib, (int, float)), "총 사용량은 숫자형이어야 합니다."
 
-        """
-        print(f"\n[대시보드 실시간 현황]")
-        print(f"- 활성 버킷: {bucket_count}")
-        print(f"- 사용자: {user_count}")
-        print(f"- 총 사용량: {total_usage_gib} GB")
-
-        """
+        #print(f"\n버킷: {bucket_count} | 유저: {user_count} | 총량: {total_usage_gib}GB")

@@ -73,12 +73,12 @@ def team1_bucket_manager(api_client):
         # 기존 버킷이 있으면 마지막 항목 재사용
         if found_buckets:
             target_bucket = found_buckets[-1]
-            print(f"\n목록에서 버킷 발견: {target_bucket.get('name')}")
+            #print(f"\n목록에서 버킷 발견: {target_bucket.get('name')}")
             return target_bucket
 
         # 없으면 Team1-bucket01로 새로 생성
         target_name = "Team1-bucket01"
-        print(f"\n버킷이 없음 새로 생성: {target_name}")
+        #print(f"\n버킷이 없음 새로 생성: {target_name}")
         
         payload = {
             "name": target_name,
