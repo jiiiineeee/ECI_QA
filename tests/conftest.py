@@ -51,3 +51,8 @@ def api_client(auth_token):
     })
     session.base_url = "https://portal.gov.elice.cloud/api/user/resource"
     return session
+
+@pytest.fixture(scope="session")
+def session_state():
+    """API 테스트 간 공유 상태 (ex. PUBLIC_IP_ID)"""
+    return {}

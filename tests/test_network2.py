@@ -1,68 +1,34 @@
 import os
 import pytest
-import requests
 from dotenv import load_dotenv
 
-# 환경 변수 로드
 load_dotenv()
 
 BASE_URL = os.getenv("BASE_URL")
 VNET_ID = os.getenv("VNET_ID")
 ZONE_ID = os.getenv("ZONE_ID")
-TOKEN = os.getenv("API_TOKEN")
 
 assert BASE_URL, "BASE_URL 누락 (.env 확인)"
 assert VNET_ID, "VNET_ID 누락 (.env 확인)"
 assert ZONE_ID, "ZONE_ID 누락 (.env 확인)"
 
-
-# 토큰 로드 로직
-def load_api_token():
-    token = os.getenv("API_TOKEN")
-
-    if token:
-        print("[TOKEN] .env API_TOKEN 사용")
-        return token.strip()
-
-    token_file = os.path.join("data", "accessTokenValue.txt")
-    assert os.path.exists(token_file), "API_TOKEN, accessTokenValue.txt 없음"
-
-    with open(token_file, "r", encoding="utf-8") as f:
-        lines = f.readlines()
-        token = lines[-1].strip()
-
-    print("[TOKEN] 파일에서 로드한 토큰 사용")
-    return token
+BASE_API_URL = f"{BASE_URL}/api/user/resource"
 
 
-# 공통 Header Fixture
-@pytest.fixture(scope="session")
-def auth_headers():
-    token = load_api_token()
+class TestNetFR:
 
-    return {
-        "Authorization": f"Bearer {token}",
-        "Content-Type": "application/json",
-        "Accept": "*/*",
-    }
+    @staticmethod
+    def patch_firewall_rules(api_client, rules):
+        url = f"{BASE_API_URL}/network/virtual_network/{VNET_ID}"
+        res = api_client.patch(url, json={"firewall_rules": rules})
 
-
-# 공용 상태 저장소 (session)
-@pytest.fixture(scope="session")
-def session_state():
-    """
-    테스트 간 공유 데이터 저장
-    - PUBLIC_IP_ID
-    """
-    return {}
+        assert res.status_code == 200, res.text
+        assert res.json().get("id"), res.text
 
 
-# 네트워크 > 가상 네트워크 - 방화벽 규칙 추가
-def test_net_fr_01_add_firewall_rule(auth_headers):
-    url = f"{BASE_URL}/api/user/resource/network/virtual_network/{VNET_ID}"
-
-    payload = {
-        "firewall_rules": [
+    @staticmethod
+    def test_add_firewall_rule(api_client):  # NET-FR-01
+        TestNetFR.patch_firewall_rules(api_client, [
             {
                 "proto": "TCP",
                 "source": "0.0.0.0/0",
@@ -72,19 +38,12 @@ def test_net_fr_01_add_firewall_rule(auth_headers):
                 "action": "ACCEPT",
                 "comment": ""
             }
-        ]
-    }
+        ])
 
-    res = requests.patch(url, json=payload, headers=auth_headers)
-    assert res.status_code == 200, res.text
-    assert res.json().get("id"), res.text
 
-# 네트워크 > 가상 네트워크 - 방화벽 규칙 수정
-def test_net_fr_02_modify_firewall_rule(auth_headers):
-    url = f"{BASE_URL}/api/user/resource/network/virtual_network/{VNET_ID}"
-
-    payload = {
-        "firewall_rules": [
+    @staticmethod
+    def test_modify_firewall_rule(api_client):  # NET-FR-02
+        TestNetFR.patch_firewall_rules(api_client, [
             {
                 "proto": "UDP",
                 "source": "0.0.0.0/0",
@@ -94,29 +53,19 @@ def test_net_fr_02_modify_firewall_rule(auth_headers):
                 "action": "ACCEPT",
                 "comment": ""
             }
-        ]
-    }
+        ])
 
-    res = requests.patch(url, json=payload, headers=auth_headers)
-    assert res.status_code == 200, res.text
-    assert res.json().get("id"), res.text
 
-# 네트워크 > 가상 네트워크 - 방화벽 규칙 삭제
-def test_net_fr_03_delete_firewall_rules(auth_headers):
-    url = f"{BASE_URL}/api/user/resource/network/virtual_network/{VNET_ID}"
+    @staticmethod
+    @pytest.mark.order(2)
+    def test_delete_firewall_rules(api_client):  # NET-FR-03
+        TestNetFR.patch_firewall_rules(api_client, [])
 
-    payload = {"firewall_rules": []}
 
-    res = requests.patch(url, json=payload, headers=auth_headers)
-    assert res.status_code == 200, res.text
-    assert res.json().get("id"), res.text
-
-# 네트워크 > 가상 네트워크 - 방화벽 규칙 순서 변경
-def test_net_fr_04_reorder_firewall_rules(auth_headers):
-    url = f"{BASE_URL}/api/user/resource/network/virtual_network/{VNET_ID}"
-
-    payload = {
-        "firewall_rules": [
+    @staticmethod
+    @pytest.mark.order(1)
+    def test_reorder_firewall_rules(api_client):  # NET-FR-04
+        TestNetFR.patch_firewall_rules(api_client, [
             {
                 "proto": "UDP",
                 "source": "0.0.0.0/0",
@@ -135,53 +84,49 @@ def test_net_fr_04_reorder_firewall_rules(auth_headers):
                 "action": "ACCEPT",
                 "comment": ""
             }
-        ]
-    }
-
-    res = requests.patch(url, json=payload, headers=auth_headers)
-    assert res.status_code == 200, res.text
-    assert res.json().get("id"), res.text
+        ])
 
 
-# 네트워크 > 공인 IP - 공인 IP 생성
-def test_net_ip_01_create_public_ip(auth_headers, session_state):
-    url = f"{BASE_URL}/api/user/resource/network/public_ip"
+class TestNetIP:
 
-    payload = {
-        "zone_id": ZONE_ID,
-        "dr": False,
-        "ddos": True,
-        "tags": {}
-    }
+    @staticmethod
+    def test_create_public_ip(api_client, session_state):  # NET-IP-01
+        url = f"{BASE_API_URL}/network/public_ip"
+        res = api_client.post(url, json={
+            "zone_id": ZONE_ID,
+            "dr": False,
+            "ddos": True,
+            "tags": {}
+        })
 
-    res = requests.post(url, json=payload, headers=auth_headers)
-    assert res.status_code == 200, res.text
+        assert res.status_code == 200, res.text
+        public_ip_id = res.json().get("id")
+        assert public_ip_id, res.text
 
-    public_ip_id = res.json().get("id")
-    assert public_ip_id, res.text
+        session_state["PUBLIC_IP_ID"] = public_ip_id
 
-    session_state["PUBLIC_IP_ID"] = public_ip_id
-    print(f"[PUBLIC_IP_ID] 생성됨: {public_ip_id}")
 
-# 네트워크 > 공인 IP - 공인 IP 수정
-def test_net_ip_02_modify_public_ip(auth_headers, session_state):
-    public_ip_id = session_state.get("PUBLIC_IP_ID")
-    assert public_ip_id, "PUBLIC_IP_ID 없음 (NET-IP-01 실패)"
+    @staticmethod
+    def test_modify_public_ip(api_client, session_state):  # NET-IP-02
+        public_ip_id = session_state.get("PUBLIC_IP_ID")
+        assert public_ip_id, "PUBLIC_IP_ID 없음"
 
-    url = f"{BASE_URL}/api/user/resource/network/public_ip/{public_ip_id}"
+        url = f"{BASE_API_URL}/network/public_ip/{public_ip_id}"
+        res = api_client.patch(
+            url,
+            json={"attached_network_interface_id": None}
+        )
 
-    payload = {"attached_network_interface_id": None}
+        assert res.status_code == 200, res.text
+        assert res.json().get("id") == public_ip_id
 
-    res = requests.patch(url, json=payload, headers=auth_headers)
-    assert res.status_code == 200, res.text
-    assert res.json().get("id") == public_ip_id, res.text
 
-# 네트워크 > 공인 IP - 공인 IP 삭제
-def test_net_ip_03_delete_public_ip(auth_headers, session_state):
-    public_ip_id = session_state.get("PUBLIC_IP_ID")
-    assert public_ip_id, "PUBLIC_IP_ID 없음 (NET-IP-01 실패)"
+    @staticmethod
+    def test_delete_public_ip(api_client, session_state):  # NET-IP-03
+        public_ip_id = session_state.get("PUBLIC_IP_ID")
+        assert public_ip_id, "PUBLIC_IP_ID 없음"
 
-    url = f"{BASE_URL}/api/user/resource/network/public_ip/{public_ip_id}"
+        url = f"{BASE_API_URL}/network/public_ip/{public_ip_id}"
+        res = api_client.delete(url)
 
-    res = requests.delete(url, headers=auth_headers)
-    assert res.status_code == 200, res.text
+        assert res.status_code == 200, res.text
