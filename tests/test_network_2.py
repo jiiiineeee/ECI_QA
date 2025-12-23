@@ -1,4 +1,4 @@
-# tests/test_network2.py
+# tests/test_network_2.py
 import os
 import pytest
 from dotenv import load_dotenv
@@ -80,7 +80,7 @@ class TestNetIP:
         assert isinstance(ip_list, list), res.text
 
         matched = next((ip for ip in ip_list if ip.get("id") == public_ip_id), None)
-        assert matched is not None, "생성한 Public IP가 조회 결과에 없음"
+        assert matched is not None, "생성한 공인 IP가 조회 결과에 없음"
         assert matched.get("status") == "active", matched
 
     @staticmethod

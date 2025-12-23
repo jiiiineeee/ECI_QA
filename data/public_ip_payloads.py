@@ -1,25 +1,38 @@
 # data/public_ip_payloads.py
-from __future__ import annotations
+"""
+공인 IP payload factory
+"""
 
-
-def create_public_ip_payload(
-    zone_id: str,
-    dr: bool = False,
-    ddos: bool = True,
-    tags: dict | None = None,
-) -> dict:
-    """
-    Public IP 생성 payload 생성기.
-    - 매번 새 dict 반환 (공유/오염 방지)
-    """
+def create_public_ip_payload(zone_id: str):
     return {
         "zone_id": zone_id,
-        "dr": dr,
-        "ddos": ddos,
-        "tags": tags or {},
+        "dr": False,
+        "ddos": True,
+        "tags": {}
     }
 
 
-def detach_public_ip_payload() -> dict:
-    """Public IP NIC 연결 해제 payload"""
-    return {"attached_network_interface_id": None}
+def detach_public_ip_payload():
+    return {
+        "attached_network_interface_id": None
+    }
+
+
+# ---------- 422 INVALID CASES ----------
+
+INVALID_PUBLIC_IP_CASES = [
+    (
+        # zone_id 누락
+        {
+            "dr": False,
+            "ddos": True,
+            "tags": {}
+        },
+        "invalid_parameters"
+    ),
+    (
+        # JSON 구조 오류
+        "{ invalid json }",
+        "invalid_parameters"
+    ),
+]

@@ -1,38 +1,65 @@
 # data/firewall_rules.py
-from __future__ import annotations
+"""
+방화벽 규칙 정상/비정상 payload factory
+"""
 
-
-def firewall_rule(
-    proto: str,
-    source: str = "0.0.0.0/0",
-    destination: str = "0.0.0.0/0",
-    port=None,
-    port_end=None,
-    action: str = "ACCEPT",
-    comment: str = "",
-) -> dict:
-    """
-    방화벽 규칙 1개 dict 생성기.
-    - dict 공유/오염 방지: 매번 새 dict 반환
-    """
+def allow_all_tcp():
     return {
-        "proto": proto,
-        "source": source,
-        "destination": destination,
-        "port": port,
-        "port_end": port_end,
-        "action": action,
-        "comment": comment,
+        "proto": "TCP",
+        "source": "0.0.0.0/0",
+        "destination": "0.0.0.0/0",
+        "port": None,
+        "port_end": None,
+        "action": "ACCEPT",
+        "comment": ""
     }
 
 
-def allow_all_tcp(**overrides) -> dict:
-    base = firewall_rule("TCP")
-    base.update(overrides)
-    return base
+def allow_all_udp():
+    return {
+        "proto": "UDP",
+        "source": "0.0.0.0/0",
+        "destination": "0.0.0.0/0",
+        "port": None,
+        "port_end": None,
+        "action": "ACCEPT",
+        "comment": ""
+    }
 
 
-def allow_all_udp(**overrides) -> dict:
-    base = firewall_rule("UDP")
-    base.update(overrides)
-    return base
+# ---------- 422 INVALID CASES ----------
+
+INVALID_FIREWALL_RULE_CASES = [
+    (
+        # proto 누락
+        {
+            "firewall_rules": [
+                {
+                    "source": "0.0.0.0/0",
+                    "destination": "0.0.0.0/0",
+                    "port": None,
+                    "port_end": None,
+                    "action": "ACCEPT",
+                    "comment": ""
+                }
+            ]
+        },
+        "invalid_parameters"
+    ),
+    (
+        # firewall_rules 타입 오류
+        {
+            "firewall_rules": {
+                "proto": "TCP"
+            }
+        },
+        "invalid_parameters"
+    ),
+    (
+        # firewall_rules 내부 empty
+        {
+            "firewall_rules": [{}]
+        },
+        "invalid_parameters"
+    ),
+]

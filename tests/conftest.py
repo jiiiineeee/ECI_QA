@@ -56,5 +56,20 @@ def api_client(auth_token):
 @pytest.fixture(scope="session")
 def session_state():
     """API 테스트 간 공유 상태 (ex. PUBLIC_IP_ID)"""
-    
+
     return {}
+
+@pytest.fixture
+def expired_api_client():
+    session = requests.Session()
+    session.headers.update({
+        "Authorization": "Bearer expired.token.value",
+        "Content-Type": "application/json",
+    })
+    return session
+
+@pytest.fixture
+def attached_public_ip_id():
+    ip_id = os.getenv("ATTACHED_PUBLIC_IP_ID")
+    assert ip_id, "ATTACHED_PUBLIC_IP_ID 환경변수 필요"
+    return ip_id
