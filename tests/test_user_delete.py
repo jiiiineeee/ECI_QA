@@ -47,7 +47,6 @@ class TestBucketDelete:
                     all_users = check_res.json()
             
                     if not any(u.get('id') == user_id for u in all_users):
-                        print(f"사용자 {user_id}가 목록에서 사라졌습니다 (삭제 완료).")
                         response.status_code = 200 
                         break
 
