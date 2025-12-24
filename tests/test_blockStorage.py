@@ -1,26 +1,37 @@
 import pytest
-from selenium import webdriver
-from selenium.webdriver.support import expected_conditions as EC
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.common.keys import Keys
-from api.sample_api import UserAPI
-from pages.login_page import LoginPage
-from pages.main_page import MainPage
-from pages.base_page import BasePage
-from utils import locator
+from utils.fixtures import block_storage, block_storage_for_delete
 
-class TestBlockStorage1:
-    @pytest.fixture(autouse=True)
-    def setup(self, browser_open):
-        self.main = MainPage(browser_open)
+class TestBlockStorage:
+    
+    def test_create_block_storage(self, api_client, block_storage):
+        print("Created Block Storage ID:", block_storage)
+        api_client.block_storage_id = block_storage
+        
 
-    def test_login(self):
-        element = self.main.wait_visibility_element(locator.PROFILE_BTN)
-        assert element.is_displayed(), "테스트 실패"
+    def test_get_block_storage(self, api_client):
+        storage_endpoint = f"{api_client.base_url}/storage/block_storage"
+        response = api_client.get(storage_endpoint)
 
-    def test_blockStorage1(self):
-        self.main.wait_clickable(locator.BLOCK_STORAGE_BTN1).click()
-        self.main.wait_clickable(locator.BLOCK_STORAGE_BTN).click()
+        assert response.status_code == 200
+        print("RESPONSE:", response.text)
 
     
+    def test_patch_block_storage(self, api_client, block_storage):
+        
+        payload = {
+            "name": "disk-t11",
+        }
+
+        storage_endpoint = f"{api_client.base_url}/storage/block_storage/"f"{block_storage}"
+        response = api_client.patch(storage_endpoint, json=payload)
+
+        print("REQUEST:", payload)
+        print("STATUS:", response.status_code)
+        print("RESPONSE:", response.text)
+    
+        
+    def test_delete_block_storage(self, api_client, block_storage_for_delete):
+        storage_endpoint = f"{api_client.base_url}/storage/block_storage/"f"{block_storage_for_delete}"
+        response = api_client.delete(storage_endpoint)
+
+        print("RESPONSE:", response.text)

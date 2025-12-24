@@ -40,3 +40,5 @@ class TestSample2:
     def test_login(self):
         element = self.main.wait_visibility_element(locator.PROFILE_BTN)
         assert element.is_displayed(), "테스트 실패"
+        token = self.main.get_auth_token()
+        print(f"{token}")
