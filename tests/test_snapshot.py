@@ -53,10 +53,10 @@ class TestSnapshot:
             f"{api_client.base_url}/storage/block_storage/snapshot/{snapshot_id}"
         )
         wait_until_deleted(api_client, snapshot_id, timeout=30)
-        
-    def test_create_snapshot(self, api_client, snapshot):
+
+    def test_create_snapshot(self, snapshot):
+        assert snapshot is not None, snapshot.response.text
         print("Created Snapshot ID:", snapshot)
-        api_client.snapshot_id = snapshot
 
     def test_get_snapshot(self, api_client):
         storage_endpoint = f"{api_client.base_url}/storage/block_storage/snapshot"
@@ -75,8 +75,7 @@ class TestSnapshot:
         storage_endpoint = f"{api_client.base_url}/storage/block_storage/snapshot/"f"{snapshot}"
         response = api_client.patch(storage_endpoint, json=payload)
 
-        print("REQUEST:", payload)
-        print("STATUS:", response.status_code)
+        assert response.status_code == 200
         print("RESPONSE:", response.text)
     
 
@@ -84,4 +83,5 @@ class TestSnapshot:
         storage_endpoint = f"{api_client.base_url}/storage/block_storage/snapshot/{snapshot}"
         response = api_client.delete(storage_endpoint)
 
+        assert response.status_code == 200
         print("RESPONSE:", response.text)

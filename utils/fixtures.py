@@ -3,7 +3,7 @@ import pytest
 
 
 @pytest.fixture
-def block_storage(api_client):
+def block_storage(api_client): #블록 스토리지 생성후 
     payload = {
         "name": "disk-t1",
         "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
@@ -17,16 +17,14 @@ def block_storage(api_client):
     response.raise_for_status()
     storage_id = response.json()["id"]
 
-    print("Created Block Storage ID:", storage_id)
-
     yield storage_id
       
-    api_client.delete( # 테스트 종료후 삭제, 생성이나 수정 성공여부 직접 접속해서 확인할때는 주석처리
+    api_client.delete( # 종료할 때 생성한 블록 스토리지 delete
         f"{api_client.base_url}/storage/block_storage/{storage_id}"
     )
        
-@pytest.fixture
-def block_storage_for_delete(api_client):
+@pytest.fixture 
+def block_storage_for_delete(api_client): #삭제된거 다시 delete 리퀘스트 보내면 문제 있을수도 있어서 삭제 전용으로 생성
     payload = {
         "name": "disk-t1",
         "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",

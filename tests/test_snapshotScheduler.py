@@ -40,9 +40,10 @@ class TestSnapshotScheduler:
             f"{api_client.base_url}/storage/block_storage/snapshot_scheduler/{snapshot_scheduler_id}"
         )
         
-    def test_create_snapshot_scheduler(self, api_client, snapshot_scheduler):
+    def test_create_snapshot_scheduler(self, snapshot_scheduler):
+        assert snapshot_scheduler is not None, snapshot_scheduler.response.text
         print("Created Snapshot Scheduler ID:", snapshot_scheduler)
-        api_client.snapshot_scheduler_id = snapshot_scheduler
+
 
     def test_get_snapshot(self, api_client):
         storage_endpoint = f"{api_client.base_url}/storage/block_storage/snapshot_scheduler"
@@ -59,8 +60,7 @@ class TestSnapshotScheduler:
         storage_endpoint = f"{api_client.base_url}/storage/block_storage/snapshot_scheduler/{snapshot_scheduler}"
         response = api_client.patch(storage_endpoint, json=payload)
 
-        print("REQUEST:", payload)
-        print("STATUS:", response.status_code)
+        assert response.status_code == 200
         print("RESPONSE:", response.text)
     
     
@@ -68,5 +68,6 @@ class TestSnapshotScheduler:
         storage_endpoint = f"{api_client.base_url}/storage/block_storage/snapshot_scheduler/{snapshot_scheduler}"
         response = api_client.delete(storage_endpoint)
 
+        assert response.status_code == 200
         print("RESPONSE:", response.text)
     

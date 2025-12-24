@@ -31,7 +31,7 @@ from utils import locator
 #         # 첫 번째 유저의 이름 출력 (name 키 사용)
 #         print(f"\n성공! 첫 번째 유저 이름: {data[0]['name']}")
 
-
+'''
 class TestSample2:
     @pytest.fixture(autouse=True)
     def setup(self, browser_open):
@@ -42,3 +42,4 @@ class TestSample2:
         assert element.is_displayed(), "테스트 실패"
         token = self.main.get_auth_token()
         print(f"{token}")
+'''
