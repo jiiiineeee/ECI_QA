@@ -10,7 +10,7 @@ class NetworkAPI:
     
     def base_payload(self, **kawrgs):
         payload = {
-            "name": f"team1-test-nic{self._name_count}",
+            "name": f"team1-test-{self._name_count}",
             "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
             "attached_subnet_id":"63eb39f1-1706-476c-aea4-c68a0fdfba72",
             "dr":"false"
@@ -18,8 +18,8 @@ class NetworkAPI:
         payload.update(kawrgs)
         return payload
 
-    def get_network_interface(self, endpoint, uuid):
-        return self.session.get(f"{self.base_url}/{endpoint}/{uuid}")
+    def get_network_api(self, endpoint):
+        return self.session.get(f"{self.base_url}/{endpoint}")
     
     def post_network_api(self, endpoint, **kwargs):
         payload = self.base_payload(**kwargs)
