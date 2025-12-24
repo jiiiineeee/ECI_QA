@@ -26,7 +26,7 @@ def browser_open(browser):
     assert main_page_instance.page_load(), "로그인 실패"
     
     yield browser
-    
+
 @pytest.fixture(scope="session")
 def auth_token(browser_open):
     """MainPage로부터 토큰을 직접 전달받음"""
@@ -47,37 +47,25 @@ def api_client(auth_token):
     session = requests.Session()
     session.headers.update({
         "Authorization": f"Bearer {auth_token}",
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
+        "Accept": "*/*"
     })
-    session.base_url = "https://portal.gov.elice.cloud/api/user/resource"
+
     return session
 
 @pytest.fixture(scope="session")
-def created_vm(api_client):
-    """
-    테스트 세션 전체에서 1개의 VM만 생성
-    PATCH/DELETE 테스트에서 재사용
-    """
-    payload = {
-            "name":"team1-vm",
-            "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
-            "instance_type_id":"61d9beec-27d5-44df-a3b2-5ec200d2eebb",
-            "always_on":False,
-            "dr":False,
-            "username":"elice",
-            "password":"VMcreateteam1",
-            "on_init_script":""
-    }
-    response = api_client.post(f"{api_client.base_url}/compute/virtual_machine", json=payload)
-    
-    if response.status_code not in [200, 201]:
-        pytest.fail(f"VM 생성 실패: {response.status_code}, {response.text}")
-    
-    vm_id = response.json()["id"]
-    yield vm_id  # PATCH/DELETE 테스트에서 사용
-    # 테스트 세션 종료 시 VM 삭제
-    try:
-        api_client.delete(f"{api_client.base_url}/compute/virtual_machine/{vm_id}")
-    except Exception as e:
-        print(f"이미 삭제된 VM: {e}")
+def session_state():
+    """API 테스트 간 공유 상태 (ex. PUBLIC_IP_ID)"""
+
+    return {}
+
+@pytest.fixture
+def expired_api_client():
+    session = requests.Session()
+    session.headers.update({
+        "Authorization": "Bearer expired.token.value",
+        "Content-Type": "application/json",
+    })
+    return session
+
 
