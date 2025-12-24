@@ -29,11 +29,13 @@ class TestNetFR:
         assert res.json().get("id"), res.text
 
     @staticmethod
-    def test_add_firewall_rule(api_client):  # NET-FR-01
+    def test_add_firewall_rule(api_client):  
+        # NET-FR-01 방화벽 규칙 추가
         TestNetFR.patch_firewall_rules(api_client, [allow_all_tcp()])
 
     @staticmethod
-    def test_get_firewall_rules(api_client):  # NET-FR-02
+    def test_get_firewall_rules(api_client):  
+        # NET-FR-02 방화벽 규칙 조회
         url = f"{BASE_API_URL}/network/virtual_network/{VNET_ID}"
         res = api_client.get(url)
 
@@ -43,21 +45,25 @@ class TestNetFR:
         assert len(rules) >= 1, res.text
 
     @staticmethod
-    def test_modify_firewall_rule(api_client):  # NET-FR-03
+    def test_modify_firewall_rule(api_client):  
+        # NET-FR-03 방화벽 규칙 수정
         TestNetFR.patch_firewall_rules(api_client, [allow_all_udp()])
 
     @staticmethod
-    def test_reorder_firewall_rules(api_client):  # NET-FR-05
+    def test_reorder_firewall_rules(api_client):  
+        # NET-FR-05 방화벽 규칙 순서 변경
         TestNetFR.patch_firewall_rules(api_client, [allow_all_udp(), allow_all_tcp()])
 
     @staticmethod
-    def test_delete_firewall_rules(api_client):  # NET-FR-04
+    def test_delete_firewall_rules(api_client):  
+        # NET-FR-04 방화벽 규칙 삭제
         TestNetFR.patch_firewall_rules(api_client, [])
 
 
 class TestNetIP:
     @staticmethod
-    def test_create_public_ip(api_client, session_state):  # NET-IP-01
+    def test_create_public_ip(api_client, session_state):  
+        # NET-IP-01 공인 IP 생성
         url = f"{BASE_API_URL}/network/public_ip"
         res = api_client.post(url, json=create_public_ip_payload(ZONE_ID))
 
@@ -68,7 +74,8 @@ class TestNetIP:
         session_state["PUBLIC_IP_ID"] = public_ip_id
 
     @staticmethod
-    def test_get_public_ip(api_client, session_state):  # NET-IP-02
+    def test_get_public_ip(api_client, session_state):  
+        # NET-IP-02 공인 IP 조회
         public_ip_id = session_state.get("PUBLIC_IP_ID")
         assert public_ip_id, "PUBLIC_IP_ID 없음"
 
@@ -84,7 +91,8 @@ class TestNetIP:
         assert matched.get("status") == "active", matched
 
     @staticmethod
-    def test_modify_public_ip(api_client, session_state):  # NET-IP-03
+    def test_modify_public_ip(api_client, session_state):  
+        # NET-IP-03 공인 IP 수정
         public_ip_id = session_state.get("PUBLIC_IP_ID")
         assert public_ip_id, "PUBLIC_IP_ID 없음"
 
@@ -95,7 +103,8 @@ class TestNetIP:
         assert res.json().get("id") == public_ip_id, res.text
 
     @staticmethod
-    def test_delete_public_ip(api_client, session_state):  # NET-IP-04
+    def test_delete_public_ip(api_client, session_state):  
+        # NET-IP-04 공인 IP 삭제
         public_ip_id = session_state.get("PUBLIC_IP_ID")
         assert public_ip_id, "PUBLIC_IP_ID 없음"
 

@@ -21,7 +21,8 @@ assert ZONE_ID
 BASE_API_URL = f"{BASE_URL}/api/user/resource"
 
 
-class TestNetwork401:  # 401 - 인증 실패 (Bearer 토큰 아님)
+class TestNetwork401:  
+    # 401 Unauthorized - Authorization 헤더는 있으나 Bearer 스킴이 아님
     def test_firewall_rule_401_not_bearer(self):
         url = f"{BASE_API_URL}/network/virtual_network/{VNET_ID}"
 
@@ -35,7 +36,8 @@ class TestNetwork401:  # 401 - 인증 실패 (Bearer 토큰 아님)
         assert res.json()["detail"] == "Not authenticated"
 
 
-class TestNetwork403:
+class TestNetwork403:  
+    # 403 Forbidden - 만료되었거나 유효하지 않은 Bearer 토큰
     def test_firewall_rule_403_expired_token(self):
         token = os.getenv("EXPIRED_API_TOKEN")
         assert token, "EXPIRED_API_TOKEN 필요"
@@ -56,7 +58,8 @@ class TestNetwork403:
         }
 
 
-class TestNetwork404:  # 404 - URL 오타
+class TestNetwork404:  
+    # 404 Not Found - 존재하지 않는 API 경로 또는 리소스
     def test_firewall_rule_404_wrong_url(self, api_client):
         url = f"{BASE_API_URL}/network/virtual_net/{VNET_ID}"
 
@@ -72,7 +75,8 @@ class TestNetwork404:  # 404 - URL 오타
         assert res.status_code == 404
 
 
-class TestNetwork409:  # 409 - 충돌
+class TestNetwork409:  
+    # 409 Conflict - 다른 리소스에 연결된 상태라 삭제 불가
     def test_delete_attached_public_ip_409(self, api_client):
         attached_ip_id = os.getenv("ATTACHED_PUBLIC_IP_ID")
         assert attached_ip_id, "ATTACHED_PUBLIC_IP_ID 필요"
@@ -95,7 +99,8 @@ class TestNetwork409:  # 409 - 충돌
         }
 
 
-class TestNetwork422:  # 422 - Validation
+class TestNetwork422:  
+    # 422 Unprocessable Entity - 요청 바디 유효성 검증 실패 (필수 값 누락/형식 오류)
     @pytest.mark.parametrize(
         "payload, expected_code",
         INVALID_FIREWALL_RULE_CASES,
