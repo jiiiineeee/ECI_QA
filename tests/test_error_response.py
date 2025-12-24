@@ -1,4 +1,4 @@
-# tests/test_network_negative_2.py
+# tests/test_error_response.py
 import os
 import pytest
 import requests
