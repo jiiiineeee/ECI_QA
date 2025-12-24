@@ -44,8 +44,8 @@ class TestNIC:
         try:
             uuid = create_nic_uuid
             response = network_api.delete_network_api(self.endpoint, uuid)
-
             assert response.status_code == 200, "delete 요청 실패"
+        
         except Exception as e:
             raise e
 
@@ -69,6 +69,7 @@ class TestSubnet:
             assert subnet_response.status_code == 200, "post 요청 실패" 
             uuid = subnet_response.json().get("id")
             network_api.delete_network_api(self.endpoint, uuid)
+        
         except Exception as e:
             print("오류 발생 {e}")
             raise e
@@ -84,6 +85,7 @@ class TestSubnet:
             response = network_api.patch_network_api(self.endpoint, uuid, name="team1-sbn-patch-test")
             print(response)
             assert response.status_code == 200, "patch 요청 실패"
+        
         except Exception as e:
             print("오류 발생 {e}")
             raise e
@@ -93,8 +95,8 @@ class TestSubnet:
             self.payload["attached_network_id"] = create_vn_uuid
             uuid = create_subnet_uuid
             response = network_api.delete_network_api(self.endpoint, uuid)
-
             assert response.status_code == 200, "delete 요청 실패"
+        
         except Exception as e:
             print("오류 발생")
             raise e
@@ -132,7 +134,6 @@ class TestVN:
         try:
             vn_id = create_vn_uuid
             response = network_api.patch_network_api(self.endpoint, vn_id)
-
             assert response.status_code == 200, "patch 요청 실패"
         except Exception as e:
             raise e
@@ -141,7 +142,6 @@ class TestVN:
         try:
             vn_id = create_vn_uuid
             response = network_api.delete_network_api(self.endpoint, vn_id)
-
             assert response.status_code == 200, "delete 요청 실패"
         except Exception as e:
             raise e
