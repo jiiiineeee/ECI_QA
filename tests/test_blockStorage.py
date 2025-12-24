@@ -1,5 +1,5 @@
 import pytest
-from utils.fixtures import block_storage, block_storage_for_delete
+from tests.conftest import block_storage, block_storage_for_delete
 
 class TestBlockStorage:
     

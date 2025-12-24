@@ -1,6 +1,6 @@
 import pytest
 import time
-from utils.fixtures import block_storage
+from tests.conftest import block_storage
 
 def wait_until_available(api_client, storage_id, timeout=30):
         for _ in range(timeout):
