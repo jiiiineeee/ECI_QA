@@ -5,10 +5,12 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.common.keys import Keys
 from api.sample_api import UserAPI
+from api.network_api import NetworkAPI
 from pages.login_page import LoginPage
 from pages.main_page import MainPage
 from pages.base_page import BasePage
 from utils import locator
+import time
 
 # class TestSample1:
 #     def test_get_users_list_success():
@@ -31,6 +33,30 @@ from utils import locator
 #         # 첫 번째 유저의 이름 출력 (name 키 사용)
 #         print(f"\n성공! 첫 번째 유저 이름: {data[0]['name']}")
 
+
+# class TestSample2:
+#     @pytest.fixture(autouse=True)
+#     def setup(self, browser_open):
+#         self.main = MainPage(browser_open)
+
+#     def test_login(self):
+#         element = self.main.wait_visibility_element(locator.PROFILE_BTN)
+#         assert element.is_displayed(), "테스트 실패"
+
+# class TestSample3:
+#     @pytest.fixture(autouse=True)
+#     def setup(self, browser_open):
+#         self.main = MainPage(browser_open)
+
+#     def test_add_nic(self):
+#         network_api = NetworkAPI()
+
+#         response = network_api.add_network_interface()
+        
+#         assert response.status_code == 200
+
+
+        
 class TestSample2:
     @pytest.fixture(autouse=True)
     def setup(self, browser_open):
