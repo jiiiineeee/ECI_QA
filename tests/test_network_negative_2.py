@@ -1,4 +1,3 @@
-# tests/test_network_negative_2.py
 import os
 import pytest
 import requests
@@ -20,8 +19,7 @@ assert ZONE_ID
 BASE_API_URL = f"{BASE_URL}/api/user/resource"
 
 
-# ---------- helpers ----------
-
+# helpers
 def virtual_network_url():
     return f"{BASE_API_URL}/network/virtual_network/{VNET_ID}"
 
@@ -40,15 +38,11 @@ def parse_json_or_fail(res, message):
         )
 
 
-# ---------- 401 ----------
-
+# 401 Unauthorized (인증 정책)
 class TestNetwork401:
-    # 401 Unauthorized - Authorization 헤더는 있으나 Bearer 스킴이 아님
-    def test_firewall_rule_401(self):
-        url = virtual_network_url()
-
+    def test_patch_virtual_network_not_bearer(self):
         res = requests.patch(
-            url,
+            virtual_network_url(),
             headers={"Authorization": "Basic abc"},
             json={"firewall_rules": []},
         )
@@ -59,18 +53,14 @@ class TestNetwork401:
         assert body.get("detail") == "Not authenticated", body
 
 
-# ---------- 403 ----------
-
+# 403 Forbidden (세션/토큰 정책)
 class TestNetwork403:
-    # 403 Forbidden - 만료되었거나 유효하지 않은 Bearer 토큰
-    def test_firewall_rule_403(self):
+    def test_patch_virtual_network_expired_token(self):
         token = os.getenv("EXPIRED_API_TOKEN")
         assert token, "EXPIRED_API_TOKEN 필요"
 
-        url = virtual_network_url()
-
         res = requests.patch(
-            url,
+            virtual_network_url(),
             headers={"Authorization": f"Bearer {token}"},
             json={"firewall_rules": []},
         )
@@ -85,20 +75,16 @@ class TestNetwork403:
         }, body
 
 
-# ---------- 404 ----------
-
+# 404 Not Found (라우팅 정책)
 class TestNetwork404:
-    # 404 Not Found - 존재하지 않는 API 경로 또는 리소스
-    def test_firewall_rule_404(self, api_client):
-        # 일부러 잘못된 경로
+    def test_patch_virtual_network_wrong_path(self, api_client):
         url = f"{BASE_API_URL}/network/virtual_net/{VNET_ID}"
 
         res = api_client.get(url)
 
         assert res.status_code == 404
 
-    def test_public_ip_404(self, api_client):
-        # 일부러 잘못된 경로
+    def test_get_public_ip_wrong_path(self, api_client):
         url = f"{BASE_API_URL}/network/public-ip"
 
         res = api_client.get(url)
@@ -106,11 +92,9 @@ class TestNetwork404:
         assert res.status_code == 404
 
 
-# ---------- 409 ----------
-
+# 409 Conflict (리소스 상태 정책)
 class TestNetwork409:
-    # 409 Conflict - 다른 리소스에 연결된 상태라 삭제 불가
-    def test_delete_attached_public_ip_409(self, api_client):
+    def test_delete_public_ip_attached(self, api_client):
         attached_ip_id = os.getenv("ATTACHED_PUBLIC_IP_ID")
         assert attached_ip_id, "ATTACHED_PUBLIC_IP_ID 필요"
 
@@ -130,19 +114,20 @@ class TestNetwork409:
         }, body
 
 
-# ---------- 422 ----------
-
+# 422 Unprocessable Entity (요청 검증 정책)
 class TestNetwork422:
-    # 422 Unprocessable Entity - 요청 바디 유효성 검증 실패
     @pytest.mark.parametrize(
         "payload, expected_code",
         INVALID_FIREWALL_RULE_CASES,
     )
-    def test_firewall_rule_422(self, api_client, payload, expected_code):
+    def test_patch_virtual_network_invalid_payload(
+        self, api_client, payload, expected_code
+    ):
         res = api_client.patch(
             virtual_network_url(),
             json=payload,
         )
+
         body = parse_json_or_fail(res, "422 firewall response is not valid JSON")
 
         assert res.status_code == 422
@@ -152,7 +137,9 @@ class TestNetwork422:
         "payload, expected_code",
         INVALID_PUBLIC_IP_CASES,
     )
-    def test_public_ip_422(self, api_client, payload, expected_code):
+    def test_post_public_ip_invalid_payload(
+        self, api_client, payload, expected_code
+    ):
         if isinstance(payload, str):
             res = api_client.post(
                 public_ip_url(),
