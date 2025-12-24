@@ -18,7 +18,7 @@ def browser():
 
 @pytest.fixture(scope="session")
 def browser_open(browser):
-    browser.get(Config.test_url)
+    browser.get(Config.login_url)
     login_page = LoginPage(browser)
 
     main_page_instance = login_page.login()
@@ -68,8 +68,4 @@ def expired_api_client():
     })
     return session
 
-@pytest.fixture
-def attached_public_ip_id():
-    ip_id = os.getenv("ATTACHED_PUBLIC_IP_ID")
-    assert ip_id, "ATTACHED_PUBLIC_IP_ID 환경변수 필요"
-    return ip_id
+

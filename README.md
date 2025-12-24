@@ -49,5 +49,5 @@ pip install -r requirements.txt
 2. 실행 방법
 ```
 * 테스트 코드 실행
-pytest -v -s tests/test_testcode.py
+pytest -v -s tests/test_samplecode.py
 ```
