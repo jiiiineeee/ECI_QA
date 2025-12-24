@@ -61,7 +61,7 @@ def created_vm(api_client):
     payload = {
             "name":"team1-vm",
             "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
-            "instance_type_id":"4c08f395-0679-4abc-a38d-ca108c0e1a42",
+            "instance_type_id":"61d9beec-27d5-44df-a3b2-5ec200d2eebb",
             "always_on":False,
             "dr":False,
             "username":"elice",
@@ -78,5 +78,29 @@ def created_vm(api_client):
     # 테스트 세션 종료 시 VM 삭제
     try:
         api_client.delete(f"{api_client.base_url}/compute/virtual_machine/{vm_id}")
+    except Exception as e:
+        print(f"이미 삭제된 VM: {e}")
+
+@pytest.fixture(scope="session")
+def created_vc(api_client):
+    """
+    테스트 세션 전체에서 1개의 VC만 생성
+    PATCH/DELETE 테스트에서 재사용
+    """
+    payload = {
+        "name":"team1-vc",
+        "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+        "instance_type_id":"ebd06725-a089-4cf8-a0d1-cc7f50b94d17"
+        }
+    response = api_client.post(f"{api_client.base_url}/compute/virtual_cluster", json=payload)
+    
+    if response.status_code not in [200, 201]:
+        pytest.fail(f"VC 생성 실패: {response.status_code}, {response.text}")
+    
+    vc_id = response.json()["id"]
+    yield vc_id  # PATCH/DELETE 테스트에서 사용
+    # 테스트 세션 종료 시 VM 삭제
+    try:
+        api_client.delete(f"{api_client.base_url}/compute/virtual_cluster/{vc_id}")
     except Exception as e:
         print(f"이미 삭제된 VM: {e}")
