@@ -22,8 +22,7 @@ assert ZONE_ID, "ZONE_ID 누락 (.env 확인)"
 BASE_API_URL = f"{BASE_URL}/api/user/resource"
 
 
-# ---------- helpers ----------
-
+# helpers
 def virtual_network_url():
     return f"{BASE_API_URL}/network/virtual_network/{VNET_ID}"
 
@@ -49,8 +48,7 @@ def patch_firewall_rules(api_client, rules):
     return res, body
 
 
-# ---------- firewall rule tests ----------
-
+# firewall rule tests
 class TestNetFR:
     def test_add_firewall_rule(self, api_client):
         # NET-FR-01 방화벽 규칙 추가
@@ -94,8 +92,7 @@ class TestNetFR:
         assert body.get("id"), body
 
 
-# ---------- public ip tests ----------
-
+# public ip tests
 class TestNetIP:
     def test_create_public_ip(self, api_client, session_state):
         # NET-IP-01 공인 IP 생성
