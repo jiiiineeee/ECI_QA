@@ -135,7 +135,7 @@ def create_vn_uuid(network_api):
     
     
     # 파일을 거치지 않고 바로 변수에 담기
-    token = main_page.get_auth_token()
+    token = MainPage.get_auth_token()
     
     if not token or token == "None":
         pytest.fail("브라우저에서 토큰을 가져오지 못했습니다.")

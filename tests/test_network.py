@@ -5,7 +5,6 @@ from selenium.webdriver.support.ui import WebDriverWait
 from api.network_api import NetworkAPI
 from pages.main_page import MainPage
 from utils import utils
-import requests_mock
 
 class TestNIC:
     @pytest.fixture(autouse=True)
