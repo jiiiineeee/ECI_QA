@@ -1,25 +1,27 @@
 import pytest
-import os
 
 class TestUser:
-    @pytest.mark.run(order=3)
-    def test_create_user(self, api_client):
-        num_file = os.path.join('data', 'user_number.txt')
-        current_num = int(open(num_file, 'r').read()) if os.path.exists(num_file) else 0
-        user_id = f"Team1-user{current_num + 1:02d}"
-
-        with open(num_file, 'w') as f: 
-            f.write(str(current_num + 1))
-    
-        payload = {
-            "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
-            "name": user_id,
-            "tags": {}
-        }
-
+    def test_create_user(self, api_client, get_next_name):
         endpoint = f"{api_client.base_url}/storage/object_storage/user"
-        print(f"테스트 중인 최종 URL: {endpoint}")
+        
+        for i in range(3):
+            new_name = get_next_name("user")
+            
+            payload = {
+                "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+                "name": new_name,
+                "tags": {}
+            }
 
-        response = api_client.post(endpoint, json=payload)
-    
-        assert response.status_code == 200, f"생성 실패: {response.text}"
+            response = api_client.post(endpoint, json=payload)
+            
+            if response.status_code == 409:
+                print(f"\n중복 발생({new_name}), 다른 이름으로 재시도합니다. ({i+1}/3)")
+                continue    
+            break
+
+        assert response.status_code in [200, 201], f"사용자 생성 실패: {response.text}"
+        
+        res_data = response.json()
+        assert "id" in res_data
+        print(f"\n사용자 생성 완료: {new_name}, ID: {res_data['id']}")
