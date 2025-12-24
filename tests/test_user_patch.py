@@ -1,38 +1,25 @@
 import pytest
-import re
+import random
 
 class TestUserPatch:
-    @pytest.mark.run(order=4)
-    def test_patch_team1_latest_user(self, api_client):
-        user_endpoint = f"{api_client.base_url}/storage/object_storage/user"
+    def test_patch_team1_random_user(self, api_client, team1_user_manager):
+        target_user = team1_user_manager()
+        user_id = target_user.get('id')
+        old_name = target_user.get('name')
 
-        # 사용자 목록 조회
-        list_res = api_client.get(user_endpoint)
-        if list_res.status_code != 200:
-            pytest.fail(f"목록 조회 실패 상태코드: {list_res.status_code}, 응답내용: {list_res.text}")
-            
-        all_users = list_res.json()
-
-        # "Team1"으로 시작하는 사용자 필터링
-        team1_users = [u for u in all_users if isinstance(u, dict) and u.get('name', '').startswith("Team1")]
+        # 수정할 새 이름 생성
+        new_name = f"Team1-user{random.randint(1000, 9999)}"
         
-        if not team1_users:
-            pytest.fail("수정할 Team1 대상 사용자가 없습니다.")
+        print(f"\n사용자 이름 수정 시도: {old_name} -> {new_name}")
 
-        target = team1_users[-1]
-        current_name = target.get('name', '')
+        # PATCH
+        url = f"{api_client.base_url}/storage/object_storage/user/{user_id}"
+        response = api_client.patch(url, json={"name": new_name})
+
+        assert response.status_code == 200, f"PATCH 실패: {response.text}"
         
-        # 정규표현식으로 마지막 숫자 추출
-        match = re.search(r'(\d+)$', current_name)
-        if match:
-            current_num = int(match.group(1))
-            new_name = re.sub(r'\d+$', f"{current_num + 1:02d}", current_name)
-        else:
-            new_name = f"{current_name}_updated"
-
-        url = f"{user_endpoint}/{target['id']}"
-        payload = {"name": new_name}
+        # 반영되었는지 확인
+        get_res = api_client.get(url)
+        assert get_res.json().get('name') == new_name
         
-        response = api_client.patch(url, json=payload)
-
-        assert response.status_code == 200, f"수정 실패: {response.text}"
+        print(f"사용자 수정 및 검증 완료: {new_name}")
