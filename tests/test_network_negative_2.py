@@ -23,7 +23,7 @@ BASE_API_URL = f"{BASE_URL}/api/user/resource"
 
 class TestNetwork401:  
     # 401 Unauthorized - Authorization 헤더는 있으나 Bearer 스킴이 아님
-    def test_firewall_rule_401_not_bearer(self):
+    def test_firewall_rule_401(self):
         url = f"{BASE_API_URL}/network/virtual_network/{VNET_ID}"
 
         res = requests.patch(
@@ -38,7 +38,7 @@ class TestNetwork401:
 
 class TestNetwork403:  
     # 403 Forbidden - 만료되었거나 유효하지 않은 Bearer 토큰
-    def test_firewall_rule_403_expired_token(self):
+    def test_firewall_rule_403(self):
         token = os.getenv("EXPIRED_API_TOKEN")
         assert token, "EXPIRED_API_TOKEN 필요"
 
@@ -60,14 +60,14 @@ class TestNetwork403:
 
 class TestNetwork404:  
     # 404 Not Found - 존재하지 않는 API 경로 또는 리소스
-    def test_firewall_rule_404_wrong_url(self, api_client):
+    def test_firewall_rule_404(self, api_client):
         url = f"{BASE_API_URL}/network/virtual_net/{VNET_ID}"
 
         res = api_client.get(url)
 
         assert res.status_code == 404
 
-    def test_public_ip_404_wrong_url(self, api_client):
+    def test_public_ip_404(self, api_client):
         url = f"{BASE_API_URL}/network/public-ip"
 
         res = api_client.get(url)
