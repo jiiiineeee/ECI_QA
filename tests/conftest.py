@@ -59,6 +59,33 @@ def network_api(api_client):
     return NetworkAPI(api_client)
 
 @pytest.fixture
+def create_nic_uuid(network_api, create_subnet_uuid):
+    if not create_subnet_uuid:
+        return None
+    
+    endpoint = "network_interface"
+    nic_id = None
+    unique_name = f"team1-nic-test-"
+    payload = {
+        "name": unique_name,
+        "attached_subnet_id": create_subnet_uuid
+    }
+    
+    response = network_api.post_network_api(endpoint, **payload)
+ 
+    if response.status_code in [200, 201]:
+        nic_id = response.json().get("id")
+        print(f"\nNIC ID: {nic_id}")
+    else:
+        print(f"\n상태코드: {response.status_code}, 사유: {response.text}")
+
+    yield nic_id
+
+    if nic_id:
+        network_api.delete_network_api(endpoint, nic_id)
+        print(f"\n네트워크 인터페이스 삭제됨: {nic_id}")
+
+@pytest.fixture
 def create_subnet_uuid(network_api, create_vn_uuid):
     if not create_vn_uuid:
         return None
@@ -94,14 +121,14 @@ def create_vn_uuid(network_api):
  
     if response.status_code in [200, 201]:
         vn_id = response.json().get("id")
-        print(f"\n[생성 완료] 가상 네트워크 ID: {vn_id}")
+        print(f"\n가상 네트워크 ID: {vn_id}")
     else:
-        print(f"\n[VN 생성 실패] 상태코드: {response.status_code}, 사유: {response.text}")
+        print(f"\n상태코드: {response.status_code}, 사유: {response.text}")
 
     yield vn_id 
 
     if vn_id:
         network_api.delete_network_api(endpoint, vn_id)
-        print(f"\n[정리 완료] 가상 네트워크 삭제됨: {vn_id}")
+        print(f"\n가상 네트워크 삭제됨: {vn_id}")
     
     

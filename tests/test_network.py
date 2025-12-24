@@ -20,30 +20,35 @@ class TestNIC:
         }
 
     def test_post_nic(self, network_api, create_subnet_uuid):
-        self.payload["attached_subnet_id"] = create_subnet_uuid
-        response = network_api.post_network_api(self.endpoint)
-        assert response.status_code == 200, "post 요청 실패" 
-        uuid = response.json().get("id")
-        network_api.delete_network_api(self.endpoint, uuid)
+        try:   
+            self.payload["attached_subnet_id"] = create_subnet_uuid
+            response = network_api.post_network_api(self.endpoint, **self.payload)
+            assert response.status_code == 200, "post 요청 실패" 
+            uuid = response.json().get("id")
+            network_api.delete_network_api(self.endpoint, uuid)
+        except Exception as e:
+            raise e
 
     def test_get_nic(self, network_api):
         response = network_api.get_network_api(endpoint=f"{self.endpoint}/{self.get_uri}")
         assert response.status_code == 200, "get 요청 실패"
 
-    def test_patch_nic(self, network_api, create_uuid):
+    def test_patch_nic(self, network_api, create_nic_uuid):
         try:
-            uuid = create_uuid(self.endpoint)
-            response = network_api.patch_network_api(self.endpoint, uuid)
-
+            uuid = create_nic_uuid
+            response = network_api.patch_network_api(self.endpoint, uuid, name="team1-test-nic-patched")
             assert response.status_code == 200, "patch 요청 실패"
         except Exception as e:
             raise e
 
-    def test_delete_nic(self, network_api, create_uuid):
-        uuid = create_uuid(self.endpoint)
-        response = network_api.delete_network_api(self.endpoint, uuid)
+    def test_delete_nic(self, network_api, create_nic_uuid):
+        try:
+            uuid = create_nic_uuid
+            response = network_api.delete_network_api(self.endpoint, uuid)
 
-        assert response.status_code == 200, "delete 요청 실패"
+            assert response.status_code == 200, "delete 요청 실패"
+        except Exception as e:
+            raise e
 
 class TestSubnet:
     @pytest.fixture(autouse=True)
@@ -125,14 +130,20 @@ class TestVN:
         assert response.status_code == 200, "get 요청 실패"
     
     def test_patch_vn(self, network_api, create_vn_uuid):
-        vn_id = create_vn_uuid
-        response = network_api.patch_network_api(self.endpoint, vn_id)
+        try:
+            vn_id = create_vn_uuid
+            response = network_api.patch_network_api(self.endpoint, vn_id)
 
-        assert response.status_code == 200, "patch 요청 실패"
+            assert response.status_code == 200, "patch 요청 실패"
+        except Exception as e:
+            raise e
 
     def test_delete_vn(self, network_api, create_vn_uuid):
-        vn_id = create_vn_uuid
-        response = network_api.delete_network_api(self.endpoint, vn_id)
+        try:
+            vn_id = create_vn_uuid
+            response = network_api.delete_network_api(self.endpoint, vn_id)
 
-        assert response.status_code == 200, "delete 요청 실패"
+            assert response.status_code == 200, "delete 요청 실패"
+        except Exception as e:
+            raise e
     
