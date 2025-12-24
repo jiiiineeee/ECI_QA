@@ -1,9 +1,9 @@
-
+#일단 유틸에다 뒀는데 다른곳에 두는게 나을거 같으면 옮기겠습니다
 import pytest
 
 
 @pytest.fixture
-def block_storage(api_client): #블록 스토리지 생성후 
+def block_storage(api_client): #블록 스토리지 생성 후 id 반환
     payload = {
         "name": "disk-t1",
         "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
