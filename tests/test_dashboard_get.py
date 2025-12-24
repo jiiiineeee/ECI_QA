@@ -1,7 +1,6 @@
 import pytest
 
 class TestObjectStorageDashboard:
-    @pytest.mark.run(order=10)
     def test_get_dashboard_summary(self, api_client):
         user_endpoint = f"{api_client.base_url}/storage/object_storage/user"
         bucket_endpoint = f"{api_client.base_url}/storage/object_storage"
@@ -14,7 +13,7 @@ class TestObjectStorageDashboard:
         # 버킷 현황 및 총 사용량 확인
         bucket_res = api_client.get(bucket_endpoint)
         active_buckets = bucket_res.json()
-        bucket_count = len(active_buckets)
+        #bucket_count = len(active_buckets)
         
         # 명세서의 size_gib 필드를 합산하여 총 사용량 계산
         total_usage_gib = sum(bucket.get("size_gib", 0) for bucket in active_buckets)
