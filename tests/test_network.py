@@ -81,7 +81,7 @@ class TestSubnet:
     def test_patch_subnet(self, network_api, create_subnet_uuid, create_vn_uuid):
         try:
             self.payload["attached_network_id"] = create_vn_uuid
-            uuid = create_subnet_uuid(self.endpoint, **self.payload)
+            uuid = create_subnet_uuid
             response = network_api.patch_network_api(self.endpoint, uuid, name="team1-sbn-patch-test")
             print(response)
             assert response.status_code == 200, "patch 요청 실패"
@@ -92,7 +92,7 @@ class TestSubnet:
     def test_delete_subnet(self, network_api, create_subnet_uuid, create_vn_uuid):
         try:
             self.payload["attached_network_id"] = create_vn_uuid
-            uuid = create_subnet_uuid(self.endpoint, **self.payload)
+            uuid = create_subnet_uuid
             response = network_api.delete_network_api(self.endpoint, uuid)
 
             assert response.status_code == 200, "delete 요청 실패"
