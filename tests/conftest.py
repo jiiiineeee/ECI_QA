@@ -68,9 +68,7 @@ def create_nic_uuid(network_api, create_subnet_uuid):
     
     endpoint = "network_interface"
     nic_id = None
-    unique_name = f"team1-nic-test-"
     payload = {
-        "name": unique_name,
         "attached_subnet_id": create_subnet_uuid
     }
     

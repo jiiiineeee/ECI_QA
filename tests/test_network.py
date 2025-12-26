@@ -6,16 +6,14 @@ from api.network_api import NetworkAPI
 from pages.main_page import MainPage
 from utils import utils
 
+get_uri = "?skip=0&count=20"
+
 class TestNIC:
+    
     @pytest.fixture(autouse=True)
     def setup(self, browser_open):
         self.endpoint = "network_interface"
-        self.get_uri = "?skip=0&count=20"
-        self.payload = {
-            "name": f"team1-test-",
-            "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
-            "dr":"false"
-        }
+        self.payload = {}
 
     def test_post_nic(self, network_api, create_subnet_uuid):
         try:   
@@ -28,7 +26,7 @@ class TestNIC:
             raise e
 
     def test_get_nic(self, network_api):
-        response = network_api.get_network_api(endpoint=f"{self.endpoint}{self.get_uri}")
+        response = network_api.get_network_api(endpoint=f"{self.endpoint}{get_uri}")
         assert response.status_code == 200, "get 요청 실패"
         ids = response.json()
         assert isinstance(ids,list)
@@ -58,12 +56,7 @@ class TestSubnet:
         self.main = MainPage(browser_open)
         self.endpoint = "subnet"
         self.vn_endpoint = "virtual_network"
-        self.get_uri = "?skip=0&count=20"
-        self.payload = {
-            "name":"team1_test_subnet",
-            "purpose":"virtual_machine",
-            "network_gw":"192.168.0.1/24",
-        }
+        self.payload = {}
     
     def test_post_subnet(self, network_api, create_vn_uuid):
         try:
@@ -78,7 +71,7 @@ class TestSubnet:
             raise e
     
     def test_get_subnet(self, network_api):
-        response = network_api.get_network_api(endpoint=f"{self.endpoint}{self.get_uri}")
+        response = network_api.get_network_api(endpoint=f"{self.endpoint}{get_uri}")
         assert response.status_code == 200, "get 요청 실패"
         ids = response.json()
         assert isinstance(ids,list)
@@ -111,11 +104,7 @@ class TestVN:
     def setup(self, browser_open):
         self.main = MainPage(browser_open)
         self.endpoint = "virtual_network"
-        self.get_uri = "?skip=0&count=20"
-        self.payload = {
-            "name":"team1_test_vn",
-            "network_cidr":"192.168.0.0/16"
-        }
+        self.payload = {}
     
     def test_post_vn(self, network_api):
         try:
@@ -132,7 +121,7 @@ class TestVN:
 
     
     def test_get_vn(self, network_api):
-        response = network_api.get_network_api(endpoint=f"{self.endpoint}{self.get_uri}")
+        response = network_api.get_network_api(endpoint=f"{self.endpoint}{get_uri}")
         assert response.status_code == 200, "get 요청 실패"
         ids = response.json()
         assert isinstance(ids,list)

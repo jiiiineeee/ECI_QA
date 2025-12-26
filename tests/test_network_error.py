@@ -6,7 +6,7 @@ class TestNetworkError:
     def setup(self, browser_open):
         self.get_uri = "?skip=0&count=20"
         self.payload = {
-            "name":f"team1_test_{datetime.now().strftime('%y%m%d__%H:%M:%S')}",
+            "name":f"team1_error_test_{datetime.now().strftime('%y%m%d__%H:%M:%S')}",
             "network_cidr":"192.168.0.0/16"
         }
 
