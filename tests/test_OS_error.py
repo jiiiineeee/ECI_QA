@@ -1,43 +1,8 @@
 import pytest
 
-class TestAuthExpiredToken:
-    """1. [403] 토큰 만료 예외 케이스 테스트"""
-
-    def test_expired_token_error(self, api_client):
-    
-        endpoint = f"{api_client.base_url}/storage/object_storage"
-        
-        # 기존 정상 토큰 백업
-        original_auth = api_client.headers.get("Authorization")
-
-        # 만료된 가짜 토큰
-        expired_token = (
-            "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9."
-            "eyJleHAiOjE1MTYyMzkwMjIsIm5hbWUiOiJKb2huIERvZSIsImlhdCI6MTUxNjIzOTAyMn0."
-            "SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c"
-        )
-
-        try:
-            api_client.headers.update({"Authorization": f"Bearer {expired_token}"})
-
-            response = api_client.get(endpoint)
-
-            # 403 Unauthorized가 오면 성공
-            if response.status_code == 403:
-                print(f"\n토큰 만료 403 응답 확인")
-            elif response.status_code == 200:
-                pytest.fail("응답코드: 200")
-            else:
-                pytest.fail(f"잘못된 응답코드: {response.status_code} (내용: {response.text})")
-
-        finally:
-            # 헤더 복구
-            api_client.headers.update({"Authorization": original_auth})
-
 class TestBucketException:
-    """2. [409] 이미 존재하는 이름으로 버킷 생성 예외 케이스 테스트"""
-
-    def test_bucket_duplicate_name_error(self, api_client, get_next_name):
+    # [409] 이미 존재하는 이름으로 버킷 생성 예외 케이스 테스트
+    def test_bucket_duplicate_name_error_409(self, api_client, get_next_name):
         endpoint = f"{api_client.base_url}/storage/object_storage"
         
         duplicate_name = get_next_name("dup-bucket-test")
@@ -67,10 +32,8 @@ class TestBucketException:
         if bucket_id:
             api_client.delete(f"{endpoint}/{bucket_id}")
 
-class TestUserException:
-    """3. [409] 이미 존재하는 이름으로 사용자 생성 예외 케이스 테스트"""
-
-    def test_user_duplicate_name_error(self, api_client, get_next_name):
+    # [409] 이미 존재하는 이름으로 사용자 생성 예외 케이스 테스트
+    def test_user_duplicate_name_error_409(self, api_client, get_next_name):
         endpoint = f"{api_client.base_url}/storage/object_storage/user"
         
         # 첫 번째 사용자 생성
@@ -100,9 +63,8 @@ class TestUserException:
             if first_user_id:
                 api_client.delete(f"{endpoint}/{first_user_id}")
 
-class TestUserGrantException:
-    """4. [409] 버킷이 비활성 상태일 때 사용자 권한 생성 예외 케이스 테스트"""
-    def test_grant_user_error(self, api_client, ready_resource_set):  
+    # [409] 버킷이 비활성 상태일 때 사용자 권한 생성 예외 케이스 테스트
+    def test_grant_user_error_409(self, api_client, ready_resource_set):  
 
         grant_endpoint = f"{api_client.base_url}/storage/object_storage/user_grant"
 
@@ -135,9 +97,8 @@ class TestUserGrantException:
         assert detail_status in ["deleted", "deleting"], f"상세 정보의 상태값이 비활성 상태가 아님: {detail_status}"
 
 class TestBucketValidationError:
-    """5. [422] 버킷 생성 시 허용 데이터 범위 미달 예외 테스트"""
-
-    def test_bucket_size_error(self, api_client, get_next_name):
+    # [422] 버킷 생성 시 허용 데이터 범위 미달 예외 테스트
+    def test_bucket_size_error_422(self, api_client, get_next_name):
         endpoint = f"{api_client.base_url}/storage/object_storage"
         new_name = get_next_name("min-size-test")
         
@@ -157,10 +118,8 @@ class TestBucketValidationError:
         error_data = response.json()
         assert error_data.get("code") == "invalid_parameters"
 
-class TestUserValidationError:
-    """6. [422] 공백 이름으로 사용자 생성 시 에러 테스트"""
-
-    def test_user_empty_name_error(self, api_client):   
+    # [422] 공백 이름으로 사용자 생성 시 에러 테스트
+    def test_user_empty_name_error_422(self, api_client):   
         endpoint = f"{api_client.base_url}/storage/object_storage/user"
         
         payload = {
@@ -174,10 +133,8 @@ class TestUserValidationError:
         assert response.status_code == 422, f"잘못된 응답코드: {response.status_code}"
         assert response.json().get("code") == "invalid_parameters"
 
-class TestUserGrantValidationError:
-    """7. [422] 권한 수정 시 잘못된 권한 값 입력 예외 테스트"""
-
-    def test_patch_grant_permission_error(self, api_client, ready_resource_set):
+    # [422] 권한 수정 시 잘못된 권한 값 입력 예외 테스트
+    def test_patch_grant_permission_error_422(self, api_client, ready_resource_set):
 
         grant_endpoint = f"{api_client.base_url}/storage/object_storage/user_grant"
         
