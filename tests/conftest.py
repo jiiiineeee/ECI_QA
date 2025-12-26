@@ -52,16 +52,31 @@ def api_client(auth_token):
     return session
 
 @pytest.fixture
-def team1_bucket_manager(api_client):
-    """랜덤 숫자를 사용해 버킷을 생성하고 테스트 종료 후 자동 삭제"""
+def get_next_name():
+    """랜덤한 숫자를 붙여 이름 생성"""
+    def _generate(target_type="bucket"):
+        # 4자리 랜덤 숫자 생성
+        random_num = random.randint(1000, 9999)
+        
+        if target_type == "user":
+            prefix = "Team1-user"
+        else:
+            prefix = "Team1-bucket"
+            
+        return f"{prefix}{random_num}"
+
+    return _generate
+
+@pytest.fixture
+def team1_bucket_manager(api_client, get_next_name):
+    """버킷을 생성하고 자동 삭제"""
     created_ids = []
 
     def _get_or_create_bucket():
         endpoint = f"{api_client.base_url}/storage/object_storage"
         
         while True:
-            random_num = random.randint(1000, 9999)
-            target_name = f"Team1-bucket{random_num}"
+            target_name = get_next_name(target_type="bucket") 
             
             payload = {
                 "name": target_name,
@@ -75,15 +90,11 @@ def team1_bucket_manager(api_client):
                 continue
                 
             if create_res.status_code in [200, 201]:
-                new_data = create_res.json() # 여기에는 id만 들어있음
-                
-                # 서버가 이름을 안 주므로, 우리가 사용한 target_name을 직접 넣어줌
+                new_data = create_res.json()
                 new_data['name'] = target_name 
-                
                 b_id = new_data['id']
                 created_ids.append(b_id)
                 
-                # 삭제 리스트에서 제거하는 헬퍼 함수
                 new_data['remove_from_manager'] = lambda: created_ids.remove(b_id) if b_id in created_ids else None
                 return new_data
             else:
@@ -91,23 +102,20 @@ def team1_bucket_manager(api_client):
 
     yield _get_or_create_bucket
 
-    # 테스트 코드에서 지우지 않은 버킷 여기서 정리
     for b_id in created_ids:
         api_client.delete(f"{api_client.base_url}/storage/object_storage/{b_id}")
 
 @pytest.fixture
-def team1_user_manager(api_client):
-    """랜덤 숫자를 사용해 사용자를 생성하고 테스트 종료 후 자동 삭제"""
+def team1_user_manager(api_client, get_next_name):
+    """사용자를 생성하고 테스트 종료 후 자동 삭제"""
     created_ids = []
 
     def _get_or_create_user():
         endpoint = f"{api_client.base_url}/storage/object_storage/user"
         
-        for i in range(3):
-            random_num = random.randint(1000, 9999)
-            target_name = f"Team1-user{random_num}"
+        for _ in range(3):
+            target_name = get_next_name(target_type="user") 
             
-            # 사용자 생성에 필요한 페이로드 
             payload = {
                 "name": target_name,
                 "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
@@ -125,7 +133,6 @@ def team1_user_manager(api_client):
                 u_id = data['id']
                 created_ids.append(u_id)
                 
-                # 삭제 리스트에서 제거하는 헬퍼 함수
                 data['remove_from_manager'] = lambda: created_ids.remove(u_id) if u_id in created_ids else None
                 return data
             else:
@@ -174,19 +181,3 @@ def ready_resource_set(api_client, team1_bucket_manager, team1_user_manager):
         "user_name": user['name'],
         "bucket_name": bucket['name']
     }
-
-@pytest.fixture
-def get_next_name():
-    """랜덤한 숫자를 붙여 이름 생성"""
-    def _generate(target_type="bucket"):
-        # 4자리 랜덤 숫자 생성
-        random_num = random.randint(1000, 9999)
-        
-        if target_type == "user":
-            prefix = "Team1-user"
-        else:
-            prefix = "Team1-bucket"
-            
-        return f"{prefix}{random_num}"
-
-    return _generate

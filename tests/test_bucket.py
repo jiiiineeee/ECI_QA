@@ -83,7 +83,7 @@ class TestBucketDelete: #Delete
         bucket = team1_bucket_manager() 
         
         bucket_id = bucket.get('id')
-        bucket_name = bucket.get('name') 
+        #bucket_name = bucket.get('name') 
 
         #print(f"\n삭제 시도할 버킷: {bucket_name} (ID: {bucket_id})")
 
