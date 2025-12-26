@@ -7,9 +7,11 @@ from pages.main_page import MainPage
 from config.config import Config
 import requests
 from api.network_api import NetworkAPI
-import logging
 from dotenv import load_dotenv
 import random
+import logging
+from datetime import datetime
+import os
 
 @pytest.fixture(scope="session")
 def browser():
