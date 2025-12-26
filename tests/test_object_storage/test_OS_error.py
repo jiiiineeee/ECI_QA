@@ -1,4 +1,10 @@
 import pytest
+from data.object_payload import (
+    get_bucket_create_payload, 
+    get_user_create_payload, 
+    get_user_grant_payload,
+    get_grant_patch_payload
+)
 
 class TestBucketException:
     # [409] 이미 존재하는 이름으로 버킷 생성 예외 케이스 테스트
@@ -7,13 +13,8 @@ class TestBucketException:
         
         duplicate_name = get_next_name("dup-bucket-test")
         
-        payload = {
-            "name": duplicate_name,
-            "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
-            "size_gib": 10,
-            "tags": {}
-        }
-
+        payload = get_bucket_create_payload(duplicate_name)
+        
         # 버킷 첫 번째 생성
         first_res = api_client.post(endpoint, json=payload)
         assert first_res.status_code in [200, 201], "사전 버킷 생성 실패"
@@ -38,12 +39,8 @@ class TestBucketException:
         
         # 첫 번째 사용자 생성
         duplicate_name = get_next_name("dup-user-test")
-        payload = {
-            "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
-            "name": duplicate_name,
-            "tags": {}
-        }
-        
+        payload = get_user_create_payload(duplicate_name)
+         
         first_res = api_client.post(endpoint, json=payload)
         assert first_res.status_code in [200, 201], "사전 사용자 생성 실패"
         first_user_id = first_res.json().get("id")
@@ -76,13 +73,7 @@ class TestBucketException:
         user_endpoint = f"{api_client.base_url}/storage/object_storage/user/{user_id}"
         api_client.delete(user_endpoint)
 
-        # 권한 생성 시도
-        payload = {
-            "object_storage_id": bucket_id,
-            "object_storage_user_id": user_id,
-            "permission": "read_write",
-            "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0"
-        }
+        payload = get_user_grant_payload(res['bucket_id'], res['user_id'])
         response = api_client.post(grant_endpoint, json=payload)
 
         assert response.status_code == 409
@@ -103,13 +94,7 @@ class TestBucketValidationError:
         new_name = get_next_name("min-size-test")
         
         # size_gib를 허용 범위(1 이상) 미만인 0으로 설정
-        payload = {
-            "name": new_name,
-            "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
-            "size_gib": 0,
-            "tags": {}
-        }
-
+        payload = get_bucket_create_payload(new_name, size=0)
         response = api_client.post(endpoint, json=payload)
 
         assert response.status_code == 422, f"잘못된 응답코드: {response.status_code}"
@@ -122,11 +107,7 @@ class TestBucketValidationError:
     def test_user_empty_name_error_422(self, api_client):   
         endpoint = f"{api_client.base_url}/storage/object_storage/user"
         
-        payload = {
-            "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
-            "name": "",
-            "tags": {}
-        }
+        payload = get_user_create_payload("")
 
         response = api_client.post(endpoint, json=payload)
 
@@ -140,12 +121,8 @@ class TestBucketValidationError:
         
         # 정상적인 권한을 먼저 생성
         res = ready_resource_set
-        setup_payload = {
-            "object_storage_id": res['bucket_id'],
-            "object_storage_user_id": res['user_id'],
-            "permission": "read_write",
-            "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0"
-        }
+        
+        setup_payload = get_user_grant_payload(res['bucket_id'], res['user_id'])
         setup_res = api_client.post(grant_endpoint, json=setup_payload)
         grant_id = setup_res.json().get('id')
 
