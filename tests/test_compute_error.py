@@ -17,7 +17,7 @@ class TestComputeErrorCodes:
     # ----------------------
     # 403 token 만료
     # ----------------------
-    def test_compute_expored_token_403(self,api_client):
+    def test_compute_expired_token_403(self,api_client):
         """만료된 토큰 요청 → 403"""
         endpoint = f"{api_client.base_url}/compute/virtual_machine"
         
@@ -101,7 +101,7 @@ class TestComputeErrorCodes:
     def test_compute_unprocessable_entity_422(self, api_client):
         """필수 필드 누락 VM 생성요청 → 422"""
         payload = {
-            "name": "missingfield-vm-test",
+            "name": "team1-vm-422test",
             "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
             "instance_type_id": "ebd06725-a089-4cf8-a0d1-cc7f50b94d17"
         }
@@ -111,5 +111,20 @@ class TestComputeErrorCodes:
             f"{api_client.base_url}/compute/virtual_machine",
             json=payload
         )
+        print(res1.status_code,res1.text)
         assert res1.status_code == 422
         
+        
+    def test_compute_vc_422(self,api_client):
+        """필수 필드 누락 VC 생성요청 → 422"""
+        payload = {
+            "name": "team1-vc-422test"
+        }
+
+        # 첫 번째 생성
+        res1 = api_client.post(
+            f"{api_client.base_url}/compute/virtual_cluster",
+            json=payload
+        )
+        print(res1.status_code,res1.text)
+        assert res1.status_code == 422
