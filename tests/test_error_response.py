@@ -31,17 +31,6 @@ def parse_json_or_fail(res, message):
         )
 
 
-def print_response(res, title=None):
-    prefix = f"[{title}]" if title else "[RESPONSE]"
-    print(f"\n{prefix}")
-    print(f"STATUS : {res.status_code}")
-    print(f"URL    : {res.request.method} {res.request.url}")
-    try:
-        print("BODY   :", res.json())
-    except ValueError:
-        print("BODY   :", res.text)
-
-
 # ======================================================
 # 401 Unauthorized
 # ======================================================
@@ -56,7 +45,6 @@ class TestNetwork401:
             json={"firewall_rules": []},
         )
         body = parse_json_or_fail(res, "401 response is not valid JSON")
-        print_response(res, "ER-401-01")
 
         assert res.status_code == 401
         assert body == {"detail": "Not authenticated"}
@@ -78,7 +66,6 @@ class TestNetwork403:
             json={"firewall_rules": []},
         )
         body = parse_json_or_fail(res, "403 expired_token response invalid")
-        print_response(res, "ER-403-01")
 
         assert res.status_code == 403
         assert body.get("code") == "expired_token"
@@ -91,7 +78,6 @@ class TestNetwork403:
             json={"firewall_rules": []},
         )
         body = parse_json_or_fail(res, "403 no_matched_session response invalid")
-        print_response(res, "ER-403-02")
 
         assert res.status_code == 403
         assert body.get("code") in {
@@ -107,7 +93,6 @@ class TestNetwork403:
             json={"firewall_rules": []},
         )
         body = parse_json_or_fail(res, "403 wrong_token_format response invalid")
-        print_response(res, "ER-403-03")
 
         assert res.status_code == 403
         assert body.get("code") == "wrong_token_format"
@@ -124,7 +109,6 @@ class TestNetwork404:
             f"{BASE_API_URL}/network/virtual_net/{VNET_ID}"
         )
         body = parse_json_or_fail(res, "404 response is not valid JSON")
-        print_response(res, "ER-404-01")
 
         assert res.status_code == 404
         assert body == {"detail": "Not Found"}
@@ -135,7 +119,6 @@ class TestNetwork404:
             f"{BASE_API_URL}/network/public-ip"
         )
         body = parse_json_or_fail(res, "404 response is not valid JSON")
-        print_response(res, "ER-404-01 public-ip")
 
         assert res.status_code == 404
         assert body == {"detail": "Not Found"}
