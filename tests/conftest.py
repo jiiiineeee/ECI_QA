@@ -133,7 +133,12 @@ def create_vn_uuid(network_api):
     if vn_id:
         network_api.delete_network_api(endpoint, vn_id)
         print(f"\n가상 네트워크 삭제됨: {vn_id}")
-    
+
+@pytest.fixture(scope="session")
+def session_state():
+    """API 테스트 간 공유 상태 (ex. PUBLIC_IP_ID)"""
+
+    return {}
 
 @pytest.fixture
 def get_next_name():
