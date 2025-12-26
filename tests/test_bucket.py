@@ -1,6 +1,6 @@
 import pytest
 
-class TestBucketList: #get
+class TestBucketList: #Get
     def test_get_bucket_list_details(self, api_client):
         endpoint = f"{api_client.base_url}/storage/object_storage"
         params = {"count": 50}
@@ -12,7 +12,7 @@ class TestBucketList: #get
         assert isinstance(buckets, list)
 
         if not buckets:
-            pytest.skip("목록에 조회된 버킷이 없습니다.")
+            pytest.skip("조회된 버킷이 없음")
 
         for bucket in buckets:
             # 기본 식별 정보 필드 존재 여부 확인
@@ -30,7 +30,7 @@ class TestBucketList: #get
             # 필수 설정 정보 확인
             assert "size_gib" in bucket, f"용량 정보 누락: {bucket['name']}"
 
-class TestBucket: #post
+class TestBucket: #Post
     def test_create_bucket_simple(self, api_client, get_next_name):
         endpoint = f"{api_client.base_url}/storage/object_storage"
         
@@ -48,7 +48,7 @@ class TestBucket: #post
             
             # 에러가 나면 다른 이름을 생성
             if response.status_code == 409:
-                #print(f"\n이름 중복 발생 ({new_name}), 다른 랜덤 이름으로 재시도")
+                print(f"\n이름 중복 발생 ({new_name}), 다른 랜덤 이름으로 재시도")
                 continue
             break
 
@@ -78,10 +78,7 @@ class TestBucketPatch: #patch
         assert updated_data.get('size_gib') == 20
         #print(f"버킷 사이즈 변경 완료: 10 -> {updated_data.get('size_gib')}")
 
-        # 이 테스트가 끝나면 team1_bucket_manager가 이 버킷을 자동으로 지워줍니다.
-
-
-class TestBucketDelete: #delete
+class TestBucketDelete: #Delete
     def test_delete_team1_bucket(self, api_client, team1_bucket_manager):
         bucket = team1_bucket_manager() 
         
