@@ -1,22 +1,7 @@
-# data/network_payloads.py
-
 # ---------- Firewall rule payloads ----------
 
-def allow_all_tcp():
+def allow_all_rule():
     return {
-        "proto": "TCP",
-        "source": "0.0.0.0/0",
-        "destination": "0.0.0.0/0",
-        "port": None,
-        "port_end": None,
-        "action": "ACCEPT",
-        "comment": "",
-    }
-
-
-def allow_all_udp():
-    return {
-        "proto": "UDP",
         "source": "0.0.0.0/0",
         "destination": "0.0.0.0/0",
         "port": None,

@@ -9,11 +9,11 @@ from utils import utils
 from dotenv import load_dotenv
 
 from data.network_payloads import (
-    allow_all_tcp,
-    allow_all_udp,
+    allow_all_rule,
     create_public_ip_payload,
     detach_public_ip_payload,
 )
+
 
 class TestNIC:
     @pytest.fixture(autouse=True)
@@ -215,10 +215,11 @@ def patch_firewall_rules(api_client, rules):
 
 class TestNetFR:
     def test_add_firewall_rule(self, api_client):
-        # NET-FR-01 방화벽 규칙 추가
-        res, body = patch_firewall_rules(
-            api_client, [allow_all_tcp()]
-        )
+        # NET-FR-01 방화벽 규칙 추가 (TCP)
+        rule = allow_all_rule()
+        rule["proto"] = "TCP"
+
+        res, body = patch_firewall_rules(api_client, [rule])
 
         assert res.status_code == 200
         assert body.get("id")
@@ -235,19 +236,26 @@ class TestNetFR:
         assert isinstance(rules, list)
 
     def test_modify_firewall_rule(self, api_client):
-        # NET-FR-03 방화벽 규칙 수정
-        res, body = patch_firewall_rules(
-            api_client, [allow_all_udp()]
-        )
+        # NET-FR-03 방화벽 규칙 수정 (UDP)
+        rule = allow_all_rule()
+        rule["proto"] = "UDP"
+
+        res, body = patch_firewall_rules(api_client, [rule])
 
         assert res.status_code == 200
         assert body.get("id")
 
     def test_reorder_firewall_rules(self, api_client):
         # NET-FR-05 방화벽 규칙 순서 변경
+        rule_tcp = allow_all_rule()
+        rule_tcp["proto"] = "TCP"
+
+        rule_udp = allow_all_rule()
+        rule_udp["proto"] = "UDP"
+
         res, body = patch_firewall_rules(
             api_client,
-            [allow_all_udp(), allow_all_tcp()],
+            [rule_udp, rule_tcp],
         )
 
         assert res.status_code == 200
