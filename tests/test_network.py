@@ -28,8 +28,12 @@ class TestNIC:
             raise e
 
     def test_get_nic(self, network_api):
-        response = network_api.get_network_api(endpoint=f"{self.endpoint}/{self.get_uri}")
+        response = network_api.get_network_api(endpoint=f"{self.endpoint}{self.get_uri}")
         assert response.status_code == 200, "get 요청 실패"
+        ids = response.json()
+        assert isinstance(ids,list)
+
+
 
     def test_patch_nic(self, network_api, create_nic_uuid):
         try:
@@ -76,6 +80,8 @@ class TestSubnet:
     def test_get_subnet(self, network_api):
         response = network_api.get_network_api(endpoint=f"{self.endpoint}{self.get_uri}")
         assert response.status_code == 200, "get 요청 실패"
+        ids = response.json()
+        assert isinstance(ids,list)
     
     def test_patch_subnet(self, network_api, create_subnet_uuid, create_vn_uuid):
         try:
@@ -126,8 +132,10 @@ class TestVN:
 
     
     def test_get_vn(self, network_api):
-        response = network_api.get_network_api(endpoint=f"{self.endpoint}/{self.get_uri}")
+        response = network_api.get_network_api(endpoint=f"{self.endpoint}{self.get_uri}")
         assert response.status_code == 200, "get 요청 실패"
+        ids = response.json()
+        assert isinstance(ids,list)
     
     def test_patch_vn(self, network_api, create_vn_uuid):
         try:
