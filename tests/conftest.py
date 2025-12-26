@@ -7,9 +7,7 @@ from pages.main_page import MainPage
 from config.config import Config
 import requests
 from api.network_api import NetworkAPI
-import re
-import json
-import os
+import logging
 from dotenv import load_dotenv
 import random
 

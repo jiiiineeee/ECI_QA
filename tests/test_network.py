@@ -93,7 +93,7 @@ class TestSubnet:
             assert response.status_code == 200, "patch 요청 실패"
         
         except Exception as e:
-            print("오류 발생 {e}")
+            print(f"오류 발생 {e}")
             raise e
 
     def test_delete_subnet(self, network_api, create_subnet_uuid, create_vn_uuid):
@@ -104,7 +104,7 @@ class TestSubnet:
             assert response.status_code == 200, "delete 요청 실패"
         
         except Exception as e:
-            print("오류 발생")
+            print(f"오류 발생 {e}")
             raise e
 
 class TestVN:

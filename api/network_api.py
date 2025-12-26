@@ -1,16 +1,17 @@
 import requests
 from config.config import Config
 import os
-from data.common_network_payload import CommonNetworkPayload
+from data import network_payloads
+
 class NetworkAPI:
     def __init__(self, session):
         self.session = session
         self.base_url = f"{self.session.base_url}/network"
         self._name_count = 0
     
-    def base_payload(self, **kawrgs):
-        payload = CommonNetworkPayload.payload
-        payload.update(kawrgs)
+    def base_payload(self, **kwargs):
+        payload = network_payloads.network_nic_payload()
+        payload.update(kwargs)
         return payload
 
     def get_network_api(self, endpoint):
