@@ -51,9 +51,10 @@ def api_client(auth_token):
     session = requests.Session()
     session.headers.update({
         "Authorization": f"Bearer {auth_token}",
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
+        "Accept": "*/*"
     })
-    session.base_url = f"{Config.test_url}"
+    session.base_url = f"{Config.test_url1}"
     return session
 
 @pytest.fixture
@@ -133,27 +134,6 @@ def create_vn_uuid(network_api):
         network_api.delete_network_api(endpoint, vn_id)
         print(f"\n가상 네트워크 삭제됨: {vn_id}")
     
-    
-    # 파일을 거치지 않고 바로 변수에 담기
-    token = MainPage.get_auth_token()
-    
-    if not token or token == "None":
-        pytest.fail("브라우저에서 토큰을 가져오지 못했습니다.")
-        
-    return token
-
-@pytest.fixture(scope="session")
-def api_client(auth_token):
-    """추출된 토큰 파라미터를 UserAPI에 바로 전달"""
-    # 세션 객체 생성 시 토큰 바로 주입
-    session = requests.Session()
-    session.headers.update({
-        "Authorization": f"Bearer {auth_token}",
-        "Content-Type": "application/json",
-        "Accept": "*/*"
-    })
-    session.base_url = "https://portal.gov.elice.cloud/api/user/resource"
-    return session
 
 @pytest.fixture(scope="session")
 def session_state():
