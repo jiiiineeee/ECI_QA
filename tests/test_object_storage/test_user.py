@@ -1,5 +1,6 @@
 import pytest
 import random
+from data.object_payload import get_user_create_payload, get_user_patch_payload
 
 class TestUserList: #get
     def test_get_user_list_details(self, api_client):
@@ -28,11 +29,7 @@ class TestUser: #post
         for i in range(3):
             new_name = get_next_name("user")
             
-            payload = {
-                "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
-                "name": new_name,
-                "tags": {}
-            }
+            payload = get_user_create_payload(new_name)
 
             response = api_client.post(endpoint, json=payload)
             

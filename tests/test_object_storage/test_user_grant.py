@@ -1,4 +1,5 @@
 import pytest
+from data.object_payload import get_user_grant_payload as create_grant_payload
 
 class TestUserGrantList: #get
     def test_get_user_grant_details(self, api_client):
@@ -23,12 +24,7 @@ class TestUserGrantPost: #post
 
         res = ready_resource_set
 
-        payload = {
-            "object_storage_id": res['bucket_id'],
-            "object_storage_user_id": res['user_id'],
-            "permission": "read_write",
-            "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0"
-        }
+        payload = create_grant_payload(res['bucket_id'], res['user_id'])
 
         response = api_client.post(grant_endpoint, json=payload)
 
@@ -60,12 +56,7 @@ class TestUserGrantPatch: #patch
         res = ready_resource_set
         print(f"\n준비 완료: {res['user_name']},{res['bucket_name']}")
 
-        setup_payload = {
-            "object_storage_id": res['bucket_id'],
-            "object_storage_user_id": res['user_id'],
-            "permission": "read_write",
-            "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0"
-        }
+        setup_payload = create_grant_payload(res['bucket_id'], res['user_id'])
         setup_res = api_client.post(grant_endpoint, json=setup_payload)
         grant_id = setup_res.json().get('id')
 
@@ -97,12 +88,7 @@ class TestUserGrantDelete: #delete
         target_user_name = res['user_name']
         target_bucket_name = res['bucket_name']
 
-        setup_payload = {
-            "object_storage_id": res['bucket_id'],
-            "object_storage_user_id": res['user_id'],
-            "permission": "read_write",
-            "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0"
-        }
+        setup_payload = create_grant_payload(res['bucket_id'], res['user_id'])
         setup_res = api_client.post(grant_endpoint, json=setup_payload)
         assert setup_res.status_code in [200, 201], f"사용자({target_user_name}) 권한 생성 실패"
         
