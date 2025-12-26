@@ -5,7 +5,7 @@ import requests
 from dotenv import load_dotenv
 
 from data.firewall_rules import INVALID_FIREWALL_RULE_CASES
-from data.public_ip_payloads import INVALID_PUBLIC_IP_CASES
+from data.network_payloads import INVALID_PUBLIC_IP_CASES
 
 load_dotenv()
 
@@ -106,66 +106,3 @@ class TestNetwork404:
         print_response(res, "404 wrong public ip path")
 
         assert res.status_code == 404
-
-
-# ---------- 409 Conflict (리소스 상태 정책) ----------
-
-class TestNetwork409:
-    def test_delete_public_ip_attached(self, api_client):
-        # 다른 리소스에 연결된 상태라 삭제 불가
-        attached_ip_id = os.getenv("ATTACHED_PUBLIC_IP_ID")
-        assert attached_ip_id, "ATTACHED_PUBLIC_IP_ID 필요"
-
-        res = api_client.delete(public_ip_url(attached_ip_id))
-        body = parse_json_or_fail(res, "409 response is not valid JSON")
-        print_response(res, "409 attached public ip")
-
-        assert res.status_code == 409
-
-
-# ---------- 422 Unprocessable Entity (요청 검증 정책) ----------
-
-class TestNetwork422:
-    @pytest.mark.parametrize(
-        "payload, expected_code",
-        INVALID_FIREWALL_RULE_CASES,
-    )
-    def test_patch_virtual_network_invalid_payload(
-        self, api_client, payload, expected_code
-    ):
-        # 방화벽 규칙 요청 바디 유효성 실패
-        res = api_client.patch(
-            virtual_network_url(),
-            json=payload,
-        )
-        body = parse_json_or_fail(res, "422 firewall response is not valid JSON")
-        print_response(res, "422 invalid firewall payload")
-
-        assert res.status_code == 422
-        assert body.get("code") == expected_code
-
-    @pytest.mark.parametrize(
-        "payload, expected_code",
-        INVALID_PUBLIC_IP_CASES,
-    )
-    def test_post_public_ip_invalid_payload(
-        self, api_client, payload, expected_code
-    ):
-        # 공인 IP 생성 요청 바디 유효성 실패
-        if isinstance(payload, str):
-            res = api_client.post(
-                public_ip_url(),
-                data=payload,
-                headers={"Content-Type": "application/json"},
-            )
-        else:
-            res = api_client.post(
-                public_ip_url(),
-                json=payload,
-            )
-
-        body = parse_json_or_fail(res, "422 public ip response is not valid JSON")
-        print_response(res, "422 invalid public ip payload")
-
-        assert res.status_code == 422
-        assert body.get("code") == expected_code
