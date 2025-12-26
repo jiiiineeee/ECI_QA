@@ -140,11 +140,6 @@ def session_state():
 
     return {}
 
-@pytest.fixture(scope="session")
-def session_state():
-    """API 테스트 간 공유 상태 (ex. PUBLIC_IP_ID)"""
-
-    return {}
 @pytest.fixture
 def get_next_name():
     """랜덤한 숫자를 붙여 이름 생성"""
