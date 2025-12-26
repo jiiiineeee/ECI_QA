@@ -12,6 +12,8 @@ import json
 import os
 from dotenv import load_dotenv
 import random
+from utils.utils import wait_until_block_storage_available
+from utils.utils import wait_until_snapshot_deleted
 
 @pytest.fixture(scope="session")
 def browser():
@@ -314,3 +316,49 @@ def block_storage_for_delete(api_client): # 삭제된거 다시 delete하면 오
     storage_id = response.json()["id"]
 
     yield storage_id
+
+
+
+@pytest.fixture
+def snapshot(api_client, block_storage):
+    wait_until_block_storage_available(api_client, block_storage, timeout=30)
+
+    payload = {
+        "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+        "name": "snapshot-t1",
+        "block_storage_id": block_storage
+    }
+
+    response = api_client.post(f"{api_client.base_url}/storage/block_storage/snapshot", json=payload)
+    response.raise_for_status()
+    snapshot_id = response.json()["id"]
+        
+
+    yield snapshot_id
+
+    api_client.delete(
+        f"{api_client.base_url}/storage/block_storage/snapshot/{snapshot_id}"
+    )
+    wait_until_snapshot_deleted(api_client, snapshot_id, timeout=30) # 스냅샷 삭제 완료 대기 이후 block_storage에서 블록 스토리지 삭제
+
+@pytest.fixture
+def snapshot_scheduler(api_client, block_storage):
+    wait_until_block_storage_available(api_client, block_storage, timeout=30)
+
+    payload = {
+        "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+        "name": "snapshot-scheduler-t1",
+        "block_storage_id": block_storage,
+        "cron_expression":"2 4 * * *",
+        "max_snapshots":7
+    }
+
+    response = api_client.post(f"{api_client.base_url}/storage/block_storage/snapshot_scheduler", json=payload)
+    response.raise_for_status()
+    snapshot_scheduler_id = response.json()["id"]
+
+    yield snapshot_scheduler_id
+        
+    api_client.delete(
+        f"{api_client.base_url}/storage/block_storage/snapshot_scheduler/{snapshot_scheduler_id}"
+    )
