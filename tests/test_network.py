@@ -9,7 +9,6 @@ from utils import utils
 class TestNIC:
     @pytest.fixture(autouse=True)
     def setup(self, browser_open):
-        self.main = MainPage(browser_open)
         self.endpoint = "network_interface"
         self.get_uri = "?skip=0&count=20"
         self.payload = {
