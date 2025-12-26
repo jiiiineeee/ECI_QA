@@ -16,18 +16,18 @@ from data.network_payloads import (
 )
 
 get_uri = "?skip=0&count=20"
+payload = {}
 
 class TestNIC:
     
     @pytest.fixture(autouse=True)
     def setup(self, browser_open):
         self.endpoint = "network_interface"
-        self.payload = {}
 
     def test_post_nic(self, network_api, create_subnet_uuid):
         try:   
-            self.payload["attached_subnet_id"] = create_subnet_uuid
-            response = network_api.post_network_api(self.endpoint, **self.payload)
+            payload["attached_subnet_id"] = create_subnet_uuid
+            response = network_api.post_network_api(self.endpoint, **payload)
             assert response.status_code == 200, "post 요청 실패" 
             uuid = response.json().get("id")
             network_api.delete_network_api(self.endpoint, uuid)
@@ -65,12 +65,11 @@ class TestSubnet:
         self.main = MainPage(browser_open)
         self.endpoint = "subnet"
         self.vn_endpoint = "virtual_network"
-        self.payload = {}
     
     def test_post_subnet(self, network_api, create_vn_uuid):
         try:
-            self.payload["attached_network_id"] = create_vn_uuid
-            subnet_response = network_api.post_network_api(self.endpoint, **self.payload)
+            payload["attached_network_id"] = create_vn_uuid
+            subnet_response = network_api.post_network_api(self.endpoint, **payload)
             assert subnet_response.status_code == 200, "post 요청 실패" 
             uuid = subnet_response.json().get("id")
             network_api.delete_network_api(self.endpoint, uuid)
@@ -87,7 +86,7 @@ class TestSubnet:
     
     def test_patch_subnet(self, network_api, create_subnet_uuid, create_vn_uuid):
         try:
-            self.payload["attached_network_id"] = create_vn_uuid
+            payload["attached_network_id"] = create_vn_uuid
             uuid = create_subnet_uuid
             response = network_api.patch_network_api(self.endpoint, uuid, name="team1-sbn-patch-test")
             print(response)
@@ -99,7 +98,7 @@ class TestSubnet:
 
     def test_delete_subnet(self, network_api, create_subnet_uuid, create_vn_uuid):
         try:
-            self.payload["attached_network_id"] = create_vn_uuid
+            payload["attached_network_id"] = create_vn_uuid
             uuid = create_subnet_uuid
             response = network_api.delete_network_api(self.endpoint, uuid)
             assert response.status_code == 200, "delete 요청 실패"
@@ -113,11 +112,10 @@ class TestVN:
     def setup(self, browser_open):
         self.main = MainPage(browser_open)
         self.endpoint = "virtual_network"
-        self.payload = {}
     
     def test_post_vn(self, network_api):
         try:
-            response = network_api.post_network_api(self.endpoint, **self.payload)
+            response = network_api.post_network_api(self.endpoint, **payload)
             if response.status_code not in [200, 201]:
                 raise Exception("200 응답 실패")
         except Exception as e:
