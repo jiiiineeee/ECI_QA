@@ -131,13 +131,13 @@ def create_vn_uuid(network_api):
     if vn_id:
         network_api.delete_network_api(endpoint, vn_id)
         print(f"\n가상 네트워크 삭제됨: {vn_id}")
-    
 
 @pytest.fixture(scope="session")
 def session_state():
     """API 테스트 간 공유 상태 (ex. PUBLIC_IP_ID)"""
 
     return {}
+
 @pytest.fixture
 def get_next_name():
     """랜덤한 숫자를 붙여 이름 생성"""
@@ -268,3 +268,42 @@ def ready_resource_set(api_client, team1_bucket_manager, team1_user_manager):
         "user_name": user['name'],
         "bucket_name": bucket['name']
     }
+
+
+@pytest.fixture
+def block_storage(api_client): #블록 스토리지 생성 후 id 반환
+    payload = {
+        "name": "disk-t1",
+        "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+        "size_gib": 10,
+        "dr": False,
+        "image_id": None,
+        "snapshot_id": None
+    }
+    response = api_client.post(f"{api_client.base_url}/storage/block_storage",
+    json=payload)        
+    response.raise_for_status()
+    storage_id = response.json()["id"]
+
+    yield storage_id
+      
+    api_client.delete( # 종료할 때 생성한 블록 스토리지 delete
+        f"{api_client.base_url}/storage/block_storage/{storage_id}"
+    )
+       
+@pytest.fixture 
+def block_storage_for_delete(api_client): # 삭제된거 다시 delete하면 오류가 발생할 수 있어서 삭제 전용으로 생성
+    payload = {
+        "name": "disk-t1",
+        "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+        "size_gib": 10,
+        "dr": False,            
+        "image_id": None,
+        "snapshot_id": None
+    }        
+    response = api_client.post(f"{api_client.base_url}/storage/block_storage",
+    json=payload)
+    response.raise_for_status()
+    storage_id = response.json()["id"]
+
+    yield storage_id
