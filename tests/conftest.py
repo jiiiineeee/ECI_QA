@@ -333,7 +333,7 @@ def block_storage(api_client): #블록 스토리지 생성 후 id 반환
     )
        
 @pytest.fixture 
-def block_storage_for_delete(api_client): #삭제된거 다시 delete 리퀘스트 보내면 문제 있을수도 있어서 삭제 전용으로 생성
+def block_storage_for_delete(api_client): # 삭제된거 다시 delete하면 오류가 발생할 수 있어서 삭제 전용으로 생성
     payload = {
         "name": "disk-t1",
         "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
