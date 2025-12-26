@@ -58,6 +58,84 @@ def api_client(auth_token):
     return session
 
 @pytest.fixture
+def network_api(api_client):
+    return NetworkAPI(api_client)
+
+@pytest.fixture
+def create_nic_uuid(network_api, create_subnet_uuid):
+    if not create_subnet_uuid:
+        return None
+    
+    endpoint = "network_interface"
+    nic_id = None
+    unique_name = f"team1-nic-test-"
+    payload = {
+        "name": unique_name,
+        "attached_subnet_id": create_subnet_uuid
+    }
+    
+    response = network_api.post_network_api(endpoint, **payload)
+ 
+    if response.status_code in [200, 201]:
+        nic_id = response.json().get("id")
+        print(f"\nNIC ID: {nic_id}")
+    else:
+        print(f"\n상태코드: {response.status_code}, 사유: {response.text}")
+
+    yield nic_id
+
+    if nic_id:
+        network_api.delete_network_api(endpoint, nic_id)
+        print(f"\n네트워크 인터페이스 삭제됨: {nic_id}")
+
+@pytest.fixture
+def create_subnet_uuid(network_api, create_vn_uuid):
+    if not create_vn_uuid:
+        return None
+
+    endpoint = "subnet"
+    rand = random.randint(1, 254)
+    payload = {
+        "name": f"team1-sub-{rand}",
+        "attached_network_id": create_vn_uuid,
+        "network_cidr": f"192.168.0.0/16",
+        "network_gw": f"192.168.0.1/24"
+    }
+    
+    response = network_api.post_network_api(endpoint, **payload)
+    subnet_id = response.json().get("id") if response.status_code in [200, 201] else None
+
+    yield subnet_id 
+
+    if subnet_id:
+        network_api.delete_network_api(endpoint, subnet_id)
+
+@pytest.fixture
+def create_vn_uuid(network_api):
+    endpoint = "virtual_network"
+    vn_id = None
+    unique_name = f"team1-vn-test-"
+    payload = {
+        "name": unique_name,
+        "network_cidr": "192.168.0.0/16" 
+    }
+    
+    response = network_api.post_network_api(endpoint, **payload)
+ 
+    if response.status_code in [200, 201]:
+        vn_id = response.json().get("id")
+        print(f"\n가상 네트워크 ID: {vn_id}")
+    else:
+        print(f"\n상태코드: {response.status_code}, 사유: {response.text}")
+
+    yield vn_id 
+
+    if vn_id:
+        network_api.delete_network_api(endpoint, vn_id)
+        print(f"\n가상 네트워크 삭제됨: {vn_id}")
+    
+
+@pytest.fixture
 def get_next_name():
     """랜덤한 숫자를 붙여 이름 생성"""
     def _generate(target_type="bucket"):
