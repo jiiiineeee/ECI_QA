@@ -7,11 +7,11 @@ from pages.main_page import MainPage
 from config.config import Config
 import requests
 from api.network_api import NetworkAPI
+import re
+import json
+import os
 from dotenv import load_dotenv
 import random
-import logging
-from datetime import datetime
-import os
 
 @pytest.fixture(scope="session")
 def browser():
@@ -68,7 +68,9 @@ def create_nic_uuid(network_api, create_subnet_uuid):
     
     endpoint = "network_interface"
     nic_id = None
+    unique_name = f"team1-nic-test-"
     payload = {
+        "name": unique_name,
         "attached_subnet_id": create_subnet_uuid
     }
     
