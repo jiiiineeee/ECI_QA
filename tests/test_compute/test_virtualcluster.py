@@ -1,14 +1,12 @@
 import pytest
-
-
+from data.compute_payloads import (
+    compute_vc_payload,
+    compute_patch_name
+    )
 #----------Fixture----------
 @pytest.fixture(scope="function")
 def created_vc(api_client):
-    payload = {
-        "name":"team1-vc",
-        "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
-        "instance_type_id":"ebd06725-a089-4cf8-a0d1-cc7f50b94d17"
-        }
+    payload = compute_vc_payload()
     response = api_client.post(f"{api_client.base_url}/compute/virtual_cluster", json=payload)
     
     if response.status_code not in [200, 201]:
@@ -79,7 +77,7 @@ class TestVirtualCluster:
         vc_id = created_vc
         endpoint = f"{api_client.base_url}/compute/virtual_cluster/{vc_id}"
 
-        payload = {"name":"team01-vc"}  # 바꾸고 싶은 값
+        payload = compute_patch_name("team01-vc")  # 바꾸고 싶은 값
         response = api_client.patch(endpoint, json=payload)
 
         assert response.status_code in [200, 204], f"수정 실패: {response.text}"
@@ -100,7 +98,6 @@ class TestVirtualCluster:
         endpoint = f"{api_client.base_url}/compute/virtual_cluster/{vc_id}"
 
         response = api_client.delete(endpoint)
-        print(response.status_code)
         assert response.status_code in [200, 202, 204], f"삭제 실패: {response.text}"
         # 삭제 이후 조회 검증
         get_res = api_client.get(endpoint)

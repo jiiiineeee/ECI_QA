@@ -1,18 +1,12 @@
 import pytest
-
+from data.compute_payloads import (
+    compute_vm_payload,
+    compute_patch_name
+)
 #---------Fixture----------
 @pytest.fixture(scope="function")
 def created_vm(api_client):
-    payload = {
-            "name":"team1-vm",
-            "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
-            "instance_type_id":"4c08f395-0679-4abc-a38d-ca108c0e1a42",
-            "always_on":False,
-            "dr":False,
-            "username":"elice",
-            "password":"VMcreateteam1",
-            "on_init_script":""
-    }
+    payload = compute_vm_payload()
     response = api_client.post(f"{api_client.base_url}/compute/virtual_machine", json=payload)
     
     if response.status_code not in [200, 201]:
@@ -83,7 +77,7 @@ class TestVirtualMachine:
         vm_id = created_vm
         endpoint = f"{api_client.base_url}/compute/virtual_machine/{vm_id}"
 
-        payload = {"name":"team01-vm"}  # 바꾸고 싶은 값
+        payload = compute_patch_name("team01-vm")  # 바꾸고 싶은 값
         response = api_client.patch(endpoint, json=payload)
 
         assert response.status_code in [200, 204], f"수정 실패: {response.text}"
