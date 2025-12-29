@@ -1,29 +1,23 @@
-import os
 import pytest
-from dotenv import load_dotenv
-
+from config.config import Config
 from data.network_payloads import allow_all_rule
-
-load_dotenv()
-
-BASE_URL = os.getenv("BASE_URL")
-VNET_ID = os.getenv("VNET_ID")
-
-assert BASE_URL, "BASE_URL 누락 (.env 확인)"
-assert VNET_ID, "VNET_ID 누락 (.env 확인)"
-
-BASE_API_URL = f"{BASE_URL}/api/user/resource"
 
 
 # ======================================================
 # helpers
 # ======================================================
 
-def virtual_network_url():
-    return f"{BASE_API_URL}/network/virtual_network/{VNET_ID}"
+def virtual_network_url() -> str:
+    """
+    Virtual network detail endpoint
+    """
+    return f"{Config.API_URL}/network/virtual_network/{Config.VNET_ID}"
 
 
-def parse_json_or_fail(res, message):
+def parse_json_or_fail(res, message: str):
+    """
+    JSON 응답 파싱 실패 시 즉시 테스트 실패
+    """
     try:
         return res.json()
     except ValueError:
@@ -32,10 +26,10 @@ def parse_json_or_fail(res, message):
         )
 
 
-def patch_firewall_rules(api_client, rules):
+def patch_firewall_rules(api_client, rules: list):
     """
     PATCH는 상태 변경만 담당
-    응답 body에 firewall_rules가 없을 수 있음
+    - firewall_rules는 응답에 없을 수 있음
     """
     res = api_client.patch(
         virtual_network_url(),
@@ -47,7 +41,7 @@ def patch_firewall_rules(api_client, rules):
 
 def get_firewall_rules(api_client):
     """
-    실제 firewall_rules 검증은 항상 GET으로
+    firewall_rules 검증은 항상 GET으로 수행
     """
     res = api_client.get(virtual_network_url())
     body = parse_json_or_fail(res, "Firewall rule GET failed")
