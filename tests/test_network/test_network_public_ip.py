@@ -1,9 +1,44 @@
+import os
+import pytest
+from dotenv import load_dotenv
+
+from config.config import Config
+from data.network_payloads import (
+    create_public_ip_payload,
+    detach_public_ip_payload,
+)
+
+load_dotenv()
+
+ZONE_ID = os.getenv("ZONE_ID")
+assert ZONE_ID, "ZONE_ID 누락 (.env 확인)"
+
+BASE_API_URL = f"{Config.test_url1}/network/public_ip"
+
+
+def public_ip_url(public_ip_id=None):
+    return f"{BASE_API_URL}/{public_ip_id}" if public_ip_id else BASE_API_URL
+
+
+# ======================================================
+# helpers
+# ======================================================
+
+def parse_json_or_fail(res, message):
+    try:
+        return res.json()
+    except ValueError:
+        pytest.fail(
+            f"{message} | status={res.status_code}, body={res.text}"
+        )
+
 
 # ======================================================
 # public ip tests
 # ======================================================
 
 class TestNetIP:
+
     def test_create_public_ip(self, api_client, session_state):
         # NET-IP-01 공인 IP 생성
         res = api_client.post(
@@ -15,6 +50,8 @@ class TestNetIP:
         )
 
         assert res.status_code == 200
+        assert "id" in body
+
         session_state["PUBLIC_IP_ID"] = body["id"]
 
     def test_get_public_ip(self, api_client, session_state):

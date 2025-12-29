@@ -8,14 +8,14 @@ class NetworkAPI:
         self.base_url = f"{self.session.base_url}/network"
         self._name_count = 0
     
-    def base_payload(self, **kawrgs):
+    def base_payload(self, **kwargs):
         payload = {
             "name": f"team1-test-{self._name_count}",
             "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
             "attached_subnet_id":"63eb39f1-1706-476c-aea4-c68a0fdfba72",
             "dr":"false"
         }
-        payload.update(kawrgs)
+        payload.update(kwargs)
         return payload
 
     def get_network_api(self, endpoint):
