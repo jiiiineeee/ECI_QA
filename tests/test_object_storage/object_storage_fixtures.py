@@ -12,9 +12,7 @@ from data.object_payload import get_user_create_payload, get_user_patch_payload
 
 @pytest.fixture
 def get_next_name():
-    """랜덤한 숫자를 붙여 이름 생성"""
     def _generate(target_type="bucket"):
-        # 4자리 랜덤 숫자 생성
         random_num = random.randint(1000, 9999)
         
         if target_type == "user":
@@ -28,7 +26,6 @@ def get_next_name():
 
 @pytest.fixture
 def team1_bucket_manager(api_client, get_next_name):
-    """버킷을 생성하고 자동 삭제"""
     created_ids = []
 
     def _get_or_create_bucket():
@@ -36,9 +33,7 @@ def team1_bucket_manager(api_client, get_next_name):
         
         while True:
             target_name = get_next_name(target_type="bucket") 
-            
             payload = get_bucket_create_payload(target_name)
-            
             create_res = api_client.post(endpoint, json=payload)
             
             if create_res.status_code == 409:
@@ -62,7 +57,6 @@ def team1_bucket_manager(api_client, get_next_name):
 
 @pytest.fixture
 def team1_user_manager(api_client, get_next_name):
-    """사용자를 생성하고 테스트 종료 후 자동 삭제"""
     created_ids = []
 
     def _get_or_create_user():
@@ -70,9 +64,7 @@ def team1_user_manager(api_client, get_next_name):
         
         for _ in range(3):
             target_name = get_next_name(target_type="user") 
-            
             payload = get_user_create_payload(target_name)
-            
             res = api_client.post(endpoint, json=payload)
             
             if res.status_code == 409:
@@ -99,7 +91,6 @@ def team1_user_manager(api_client, get_next_name):
 
 @pytest.fixture
 def ready_resource_set(api_client, team1_bucket_manager, team1_user_manager):
-    """버킷과 유저를 생성하고 'activated' 상태까지 대기 후 정보를 반환"""
     bucket = team1_bucket_manager()
     user = team1_user_manager()
     
@@ -110,7 +101,7 @@ def ready_resource_set(api_client, team1_bucket_manager, team1_user_manager):
     bucket_endpoint = f"{api_client.base_url}/storage/object_storage"
     user_endpoint = f"{api_client.base_url}/storage/object_storage/user"
     
-    # 활성화 대기 로직
+    # 활성화 대기
     is_ready = False
     for _ in range(100):
         b_res = api_client.get(f"{bucket_endpoint}/{bucket['id']}")
@@ -132,3 +123,34 @@ def ready_resource_set(api_client, team1_bucket_manager, team1_user_manager):
         "user_name": user['name'],
         "bucket_name": bucket['name']
     }
+
+@pytest.fixture
+def grant_cleanup_manager(api_client):
+    to_cleanup = {
+        "grant_ids": [],
+        "user_ids": [],
+        "bucket_ids": []
+    }
+
+    yield to_cleanup
+
+    for g_id in to_cleanup["grant_ids"]:
+        url = f"{api_client.base_url}/storage/object_storage/user_grant/{g_id}"
+        api_client.delete(url)
+        for _ in range(100):
+            if api_client.get(url).status_code == 404:
+                break
+
+    for u_id in to_cleanup["user_ids"]:
+        user_url = f"{api_client.base_url}/storage/object_storage/user/{u_id}"
+        for _ in range(100):
+            res = api_client.delete(user_url)
+            if res.status_code in [200, 204, 404]:
+                break
+
+    for b_id in to_cleanup["bucket_ids"]:
+        bucket_url = f"{api_client.base_url}/storage/object_storage/{b_id}"
+        for _ in range(100):
+            res = api_client.delete(bucket_url)
+            if res.status_code in [200, 204, 404]:
+                break

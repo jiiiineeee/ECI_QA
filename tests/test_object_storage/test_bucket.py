@@ -1,6 +1,18 @@
 import pytest
 from data.object_payload import get_bucket_create_payload, get_bucket_update_payload
 
+@pytest.fixture
+
+def bucket_cleanup_list(api_client):
+    created_bucket_ids = []
+
+    yield created_bucket_ids 
+
+    for b_id in created_bucket_ids:
+            delete_url = f"{api_client.base_url}/storage/object_storage/{b_id}"
+            response = api_client.delete(delete_url)
+            assert response.status_code in [200, 202, 204], f"\nBucket {b_id} 삭제 실패"
+          
 class TestBucketList: #Get
     def test_get_bucket_list_details(self, api_client):
         endpoint = f"{api_client.base_url}/storage/object_storage"
@@ -28,40 +40,33 @@ class TestBucketList: #Get
             assert current_status in allowed_statuses, \
                 f"버킷 {bucket['name']}의 상태가 정의되지 않은 값임: {current_status}"
             
-            # 필수 설정 정보 확인
             assert "size_gib" in bucket, f"용량 정보 누락: {bucket['name']}"
 
 class TestBucket: #Post
-    def test_create_bucket_simple(self, api_client, get_next_name):
+    def test_create_bucket_simple(self, api_client, get_next_name, bucket_cleanup_list):
         endpoint = f"{api_client.base_url}/storage/object_storage"
         
+        response = None
         for i in range(3):
             new_name = get_next_name("bucket")
-    
             payload = get_bucket_create_payload(new_name)
-            
             response = api_client.post(endpoint, json=payload)
             
-            # 에러가 나면 다른 이름을 생성
             if response.status_code == 409:
-                print(f"\n이름 중복 발생 ({new_name}), 다른 랜덤 이름으로 재시도")
                 continue
             break
 
         assert response.status_code in [200, 201], f"생성 실패: {response.text}"
         
-        #res_data = response.json()
-        #print(f"\n생성된 버킷 이름: {new_name}, ID: {res_data.get('id')}")
+        res_data = response.json()
+        if "id" in res_data:
+            bucket_cleanup_list.append(res_data["id"])
 
 class TestBucketPatch: #patch
     def test_patch_team1_bucket_size(self, api_client, team1_bucket_manager):
         target_bucket = team1_bucket_manager()
         bucket_id = target_bucket.get('id')
-        #bucket_name = target_bucket.get('name')
-
-        #print(f"\n[INFO] 패치 대상 버킷: {bucket_name} (ID: {bucket_id})")
-
-        # PATCH
+   
         patch_url = f"{api_client.base_url}/storage/object_storage/{bucket_id}"
         payload = {"size_gib": 20}
         
@@ -72,18 +77,13 @@ class TestBucketPatch: #patch
         updated_data = get_response.json()
         
         assert updated_data.get('size_gib') == 20
-        #print(f"버킷 사이즈 변경 완료: 10 -> {updated_data.get('size_gib')}")
 
 class TestBucketDelete: #Delete
     def test_delete_team1_bucket(self, api_client, team1_bucket_manager):
         bucket = team1_bucket_manager() 
         
         bucket_id = bucket.get('id')
-        #bucket_name = bucket.get('name') 
 
-        #print(f"\n삭제 시도할 버킷: {bucket_name} (ID: {bucket_id})")
-
-        # 삭제 요청
         delete_url = f"{api_client.base_url}/storage/object_storage/{bucket_id}"
         response = api_client.delete(delete_url)
 
@@ -92,5 +92,3 @@ class TestBucketDelete: #Delete
         # pixture의 자동 삭제 목록에서 제외 (중복 삭제 방지)
         if "remove_from_manager" in bucket:
             bucket["remove_from_manager"]()
-
-        #print(f"버킷 삭제 완료: {bucket_name}")

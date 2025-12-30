@@ -5,19 +5,11 @@ class TestObjectStorageDashboard:
         user_endpoint = f"{api_client.base_url}/storage/object_storage/user"
         bucket_endpoint = f"{api_client.base_url}/storage/object_storage"
 
-        # 사용자 현황 확인 (활성화된 사용자 수)
         user_res = api_client.get(user_endpoint, params={"filter_status": "activated"})
         active_users = user_res.json()
-        user_count = len(active_users)
         
-        # 버킷 현황 및 총 사용량 확인
         bucket_res = api_client.get(bucket_endpoint)
         active_buckets = bucket_res.json()
-        #bucket_count = len(active_buckets)
-        
-        # 명세서의 size_gib 필드를 합산하여 총 사용량 계산
+    
         total_usage_gib = sum(bucket.get("size_gib", 0) for bucket in active_buckets)
-        
         assert isinstance(total_usage_gib, (int, float)), "총 사용량은 숫자형이어야 합니다."
-
-        #print(f"\n버킷: {bucket_count} | 유저: {user_count} | 총량: {total_usage_gib}GB")
