@@ -3,50 +3,33 @@ FROM jenkins/jenkins:lts
 USER root
 
 ### 필수 패키지 설치
-RUN apt-get update && \
-    apt-get install -y \
+RUN apt-get update && apt-get install -y \
     python3 python3-pip python3-venv \
-    git \
     curl wget unzip gnupg2 ca-certificates \
-    libglib2.0-0 \
-    libnss3 \
-    ## Xvfb 설치 (가상 디스플레이)
-    xvfb \
+    libglib2.0-0 libnss3 xvfb \
     --no-install-recommends && \
-    ## Google Chrome 설치 로직 (저장소 추가)
     curl -fsSL https://dl.google.com/linux/linux_signing_key.pub | gpg --dearmor -o /usr/share/keyrings/google-chrome-keyring.gpg && \
-    echo "deb [arch=amd64 signed-by=/usr/share/keyrings/google-chrome-keyring.gpg] http://dl.google.com/linux/chrome/deb/ stable main" \
-    > /etc/apt/sources.list.d/google-chrome.list && \
-    ## 저장소 추가 후 다시 업데이트 및 Chrome 설치
+    echo "deb [arch=amd64 signed-by=/usr/share/keyrings/google-chrome-keyring.gpg] http://dl.google.com/linux/chrome/deb/ stable main" > /etc/apt/sources.list.d/google-chrome.list && \
     apt-get update && \
     apt-get install -y google-chrome-stable --no-install-recommends && \
-    \
-    ## 설치가 끝나고 사용하지 않는 설치파일 및 캐시 삭제
-    apt-get clean && \
-    rm -rf /var/lib/apt/lists/*
+    apt-get clean && rm -rf /var/lib/apt/lists/*
 
 ### Chrome drirver 설치
 RUN CHROME_MAJOR_VERSION=$(google-chrome --version | cut -d ' ' -f 3 | cut -d '.' -f 1) && \
-    ## 현재 설치된 Chrome의 주(Major) 버전을 확인합니다.
-    CHROMEDRIVER_URL="https://googlechromelabs.github.io/chrome-for-testing/LATEST_RELEASE_${CHROME_MAJOR_VERSION}" && \
-    ## 해당 주 버전에 맞는 최신 ChromeDriver 버전을 찾기 위한 URL을 구성합니다.
-    CHROME_DRIVER_VERSION=$(curl -sS ${CHROMEDRIVER_URL}) && \
-    ## 최신 버전을 다운로드합니다.
+    CHROME_DRIVER_VERSION=$(curl -sS https://googlechromelabs.github.io/chrome-for-testing/LATEST_RELEASE_${CHROME_MAJOR_VERSION}) && \
     wget https://storage.googleapis.com/chrome-for-testing-public/${CHROME_DRIVER_VERSION}/linux64/chromedriver-linux64.zip -O /tmp/chromedriver.zip && \
-    ## 압축을 해제하고 실행 가능한 위치로 이동합니다.
     unzip /tmp/chromedriver.zip -d /usr/local/bin/ && \
     mv /usr/local/bin/chromedriver-linux64/chromedriver /usr/local/bin/ && \
-    ## 임시 파일 및 디렉토리를 정리합니다.
     rm -rf /usr/local/bin/chromedriver-linux64 /tmp/chromedriver.zip && \
-    ## 실행 권한을 부여합니다.
-    chmod +x /usr/local/bin/chromedriver
-
-### Allure commandline 설치
-RUN ALLURE_VERSION="2.24.1" && \
-    wget https://github.com/allure-framework/allure2/releases/download/${ALLURE_VERSION}/allure-${ALLURE_VERSION}.tgz -O /tmp/allure.tgz && \
+    chmod +x /usr/local/bin/chromedriver && \
+    ### Allure 설치
+    wget https://github.com/allure-framework/allure2/releases/download/2.24.1/allure-2.24.1.tgz -O /tmp/allure.tgz && \
     tar -zxvf /tmp/allure.tgz -C /opt/ && \
-    ln -s /opt/allure-${ALLURE_VERSION}/bin/allure /usr/local/bin/allure && \
+    ln -s /opt/allure-2.24.1/bin/allure /usr/local/bin/allure && \
     rm /tmp/allure.tgz
+
+### Jenkins plugin 설치
+RUN jenkins-plugin-cli --plugins git gitlab-plugin workflow-aggregator credentials-binding junit allure-jenkins-plugin
 
 ### 가상환경 설치 및 세팅
 ENV VIRTUAL_ENV=/opt/venv
@@ -54,18 +37,8 @@ RUN python3 -m venv $VIRTUAL_ENV
 ENV PATH="$VIRTUAL_ENV/bin:$PATH"
 
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-
-
-### 필요 젠킨스 플러그인 설치
-RUN jenkins-plugin-cli --plugins \
-    git \
-    gitlab-plugin \
-    workflow-aggregator \
-    credentials-binding \
-    junit \
-    allure-jenkins-plugin
-
+RUN pip install --no-cache-dir -r requirements.txt || true
+RUN chown -R jenkins:jenkins /opt/allure-2.24.1
 
 USER jenkins
 
