@@ -60,13 +60,7 @@ pipeline {
                 always {
                     junit 'test_results_*.xml'
 
-                    allure([
-                        includeProperties: false,
-                        jdk: '',
-                        properties: [],
-                        reportBuildPolicy: 'ALWAYS',
-                        results: [[path: 'allure-results']]
-                    ])
+                    step([$class: 'AllureReportPublisher', results: [[path: 'allure-results']]])
                 }
             }
         }
