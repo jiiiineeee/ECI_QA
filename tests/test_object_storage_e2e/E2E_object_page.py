@@ -1,0 +1,101 @@
+from selenium.webdriver.common.by import By
+from pages.main_page import MainPage
+from utils import locator
+import time
+
+class E2EObjectPage(MainPage):
+    def __init__(self, driver):
+        super().__init__(driver)
+
+    def click_menu(self, menu_name):
+        elements = self.wait_visibility_all_element(locator.MENU_SPAN)
+        
+        for el in elements:
+            if menu_name in el.text:
+                self.driver.execute_script("arguments[0].click();", el)
+                return
+        raise Exception(f"'{menu_name}' 메뉴를 찾지 못했습니다.")
+
+    def go_to_dashboard(self):
+        self.click_menu("오브젝트 스토리지")
+        self.click_menu("대시보드")
+
+    def verify_url(self, text):
+        return self.wait_url_contains(text)
+    
+    def go_to_bucket_list(self):
+        self.click_menu("오브젝트 스토리지")
+        self.click_menu("버킷")
+
+    def bucket_list_displayed(self):
+        return self.verify_url("bucket")
+    
+    def go_to_user_list(self):
+        self.click_menu("사용자")
+
+    def user_list_displayed(self):
+        return self.verify_url("user")
+    
+    def create_bucket(self, bucket_name):
+        btn = self.wait_visibility_element(locator.CREATE_BUCKET_MENU_BTN)
+        self.driver.execute_script("arguments[0].click();", btn)
+        
+        name_input = self.wait_visibility_element(locator.BUCKET_NAME_INPUT)
+        name_input.send_keys(bucket_name)
+        
+        submit_btn = self.wait_visibility_element(locator.SUBMIT_BUCKET_BTN)
+        self.driver.execute_script("arguments[0].click();", submit_btn)
+
+    def get_created_bucket_name(self, expected_name): #버킷 생성 후 이름 확인
+        self.wait_text_in_element(locator.DETAIL_BUCKET_NAME, expected_name)
+        el = self.wait_visibility_element(locator.DETAIL_BUCKET_NAME)
+        return el.text.strip()
+    
+    def edit_bucket_size(self, new_size):
+        edit_btn = self.wait_visibility_element(locator.EDIT_BUCKET_BTN)
+        self.driver.execute_script("arguments[0].click();", edit_btn)
+        
+        size_input = self.wait_visibility_element(locator.SIZE_INPUT)
+        size_input.click()
+        from selenium.webdriver.common.keys import Keys
+        size_input.send_keys(Keys.CONTROL + "a")
+        size_input.send_keys(Keys.BACKSPACE)
+        size_input.send_keys(str(new_size))
+        
+        save_btn = self.wait_visibility_element(locator.SAVE_BTN)
+        self.driver.execute_script("arguments[0].click();", save_btn)
+
+    def is_bucket_size_updated(self, size): #사이즈 수정 검증
+        xpath = locator.SPECIFIC_SIZE_TEXT.format(size=size)
+        size_locator = (By.XPATH, xpath)
+        
+        try:
+            self.wait_visibility_element(size_locator)
+            return True
+        except:
+            return False
+        
+    def select_bucket_from_list(self, bucket_name):
+        for _ in range(3):
+            self.driver.refresh()
+            time.sleep(1) #생성 후 리스트에 반영 시간 걸림
+            
+            elements = self.wait_visibility_all_element(locator.BUCKET_NAME_IN_LIST)
+            
+            for el in elements:
+                if bucket_name == el.text.strip():
+                    self.driver.execute_script("arguments[0].click();", el)
+                    return
+            
+        raise Exception(f"목록에서 '{bucket_name}'을 끝내 찾을 수 없습니다.")
+
+    def verify_bucket_in_list(self, bucket_name): #목록확인
+        elements = self.wait_visibility_all_element(locator.BUCKET_NAME_IN_LIST)
+        return any(bucket_name == el.text.strip() for el in elements)
+    
+    def delete_bucket(self):
+        del_btn = self.wait_visibility_element(locator.DETAIL_DELETE_BTN) #버킷 삭제
+        self.driver.execute_script("arguments[0].click();", del_btn)
+        
+        confirm_btn = self.wait_visibility_element(locator.POPUP_DELETE_CONFIRM_BTN) #확인용 팝업창 삭제
+        self.driver.execute_script("arguments[0].click();", confirm_btn)

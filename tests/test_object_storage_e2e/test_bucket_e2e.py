@@ -1,37 +1,40 @@
-from pages.main_page import MainPage
+import pytest
+from tests.test_object_storage_e2e.E2E_object_page import E2EObjectPage
+import time
 
-class Testbuckete2e:
-    def test_navigate_to_buckets(self, browser_open):
-        main_page = MainPage(browser_open)
+class TestBucketE2E:
+    test_name = "team1-bucket-111"
 
-        main_page.click_object_storage() 
-        main_page.click_bucket_menu()
+    @pytest.fixture(autouse=True)
+    def setup(self, browser_open): # 테스트 시작 전 항상 버킷 목록 페이지로 이동
+        self.driver = browser_open
+        self.e2e_page = E2EObjectPage(self.driver)
+        
+        self.e2e_page.go_to_bucket_list()
 
-        assert main_page.is_bucket_page_visible(), "버킷 페이지 이동 실패"
+    def test_os003_create_bucket(self): # 버킷생성
+        self.e2e_page.create_bucket(self.test_name)
+        
+        created_name = self.e2e_page.get_created_bucket_name(self.test_name)
+        assert created_name == self.test_name
 
-        #---- 버킷 생성 ----
-        main_page.click_create_bucket_button()
+    def test_os004_edit_bucket(self): # 버킷수정
+        target_size = 30
+ 
+        self.e2e_page.select_bucket_from_list(self.test_name)
+        self.e2e_page.edit_bucket_size(target_size)
+
+        is_updated = self.e2e_page.is_bucket_size_updated(target_size)
+        
+        assert is_updated == True, f"화면에 {target_size} GB가 나타나지 않았습니다."
+
+    def test_os005_delete_bucket(self): # 버킷삭제
+        self.e2e_page.select_bucket_from_list(self.test_name)
+        self.e2e_page.delete_bucket()
+
+        time.sleep(1.5) # 목록에서 삭제되는데 시간필요
+        self.driver.refresh()
     
-        bucket_name = "team1-2025"
-        main_page.enter_bucket_name(bucket_name)
-        main_page.submit_bucket_creation()
-
-        assert main_page.is_bucket_created_successfully(), "버킷 생성 실패"
-
-        #---- 버킷 이름 수정 ----
-        main_page.click_edit_button()
+        is_exist = self.e2e_page.verify_bucket_in_list(self.test_name)
         
-        new_bucket_name = "team1-2026"
-        main_page.update_bucket_name(new_bucket_name)
-        main_page.click_save_button()
-
-        updated_title = main_page.get_bucket_title_text(new_bucket_name)
-        assert updated_title == new_bucket_name, f"수정 후 이름 불일치: {updated_title}"
-
-        # ---- 버킷 삭제 ----
-        main_page.delete_bucket()
-        assert main_page.is_delete_success_message_displayed(), "삭제 성공 메시지가 표시되지 않음"
-        
-        main_page.click_bucket_menu() 
-        
-        assert main_page.is_bucket_gone_from_list(new_bucket_name), f"리스트에 {new_bucket_name}이 남아있음"
+        assert is_exist == False, f"버킷 '{self.test_name}'이 삭제되지 않고 목록에 남아있습니다."
