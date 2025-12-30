@@ -120,23 +120,21 @@ def create_subnet_uuid(network_api, create_vn_uuid):
         network_api.delete_network_api(endpoint, subnet_id)
 
 @pytest.fixture
-def create_vn_uuid(network_api):
+def create_vn_uuid(network_api, request):
     endpoint = "virtual_network"
-    vn_id = None
-    
-    response = network_api.post_network_api(endpoint, **nic_base_payload)
- 
-    if response.status_code in [200, 201]:
-        vn_id = response.json().get("id")
-        print(f"\n가상 네트워크 ID: {vn_id}")
-    else:
-        print(f"\n상태코드: {response.status_code}, 사유: {response.text}")
+    target_name = getattr(request.node.instance, "test_name", "api-auto-default")
+    if hasattr(request, "param"): 
+        target_name = request.param
 
-    yield vn_id 
+    payload = {**nic_base_payload, "name": target_name}
+    
+    response = network_api.post_network_api(endpoint, **payload)
+    vn_id = response.json().get("id") if response.status_code in [200, 201] else None
+    
+    yield vn_id  # 기존처럼 vn_id만 반환하므로 API 테스트 코드는 그대로 유지됨
 
     if vn_id:
         network_api.delete_network_api(endpoint, vn_id)
-        print(f"\n가상 네트워크 삭제됨: {vn_id}")
 
 @pytest.fixture
 def network_E2E_set(browser_open):
