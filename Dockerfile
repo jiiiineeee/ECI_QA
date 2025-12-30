@@ -1,4 +1,4 @@
-FROM ubuntu:22.04
+FROM jenkins/jenkins:lts
 # #Docker 허브의 Jenkins lts 이미지를 불러옴
 USER root
 ENV DEBIAN_FRONTEND=noninteractive
@@ -7,8 +7,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y \
     python3 python3-pip python3-venv \
     curl wget unzip gnupg2 ca-certificates \
-    libglib2.0-0 libnss3 xvfb \
-    git \
+    libglib2.0-0 libnss3 xvfb git \
     --no-install-recommends
 
 # 4. Chrome 설치
@@ -25,9 +24,10 @@ RUN CHROME_MAJOR_VERSION=$(google-chrome --version | cut -d ' ' -f 3 | cut -d '.
     unzip /tmp/chromedriver.zip -d /usr/local/bin/ && \
     mv /usr/local/bin/chromedriver-linux64/chromedriver /usr/local/bin/ && \
     rm -rf /usr/local/bin/chromedriver-linux64 /tmp/chromedriver.zip && \
-    chmod +x /usr/local/bin/chromedriver && \
-    ### Allure 설치
-    wget https://github.com/allure-framework/allure2/releases/download/2.24.1/allure-2.24.1.tgz -O /tmp/allure.tgz && \
+    chmod +x /usr/local/bin/chromedriver
+
+### Allure 커맨드라인 설치
+RUN wget https://github.com/allure-framework/allure2/releases/download/2.24.1/allure-2.24.1.tgz -O /tmp/allure.tgz && \
     tar -zxvf /tmp/allure.tgz -C /opt/ && \
     ln -s /opt/allure-2.24.1/bin/allure /usr/local/bin/allure && \
     rm /tmp/allure.tgz
@@ -37,10 +37,8 @@ ENV VIRTUAL_ENV=/opt/venv
 RUN python3 -m venv $VIRTUAL_ENV
 ENV PATH="$VIRTUAL_ENV/bin:$PATH"
 
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt || true
-RUN chmod -R 777 /opt/venv
-
+RUN chown -R jenkins:jenkins /opt/venv
+RUN jenkins-plugin-cli --plugins git workflow-aggregator credentials-binding junit allure-jenkins-plugin
 
 ENTRYPOINT []
 USER root

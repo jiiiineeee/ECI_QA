@@ -1,10 +1,8 @@
 pipeline {
-    agent { dockerfile {
-        args '-u root'
-    } }
+    agent any
 
     environment {
-        VENV_DIR = '.venv'
+        VENV_PATH = '/opt/venv'
         VIRTUAL_DISPLAY_ARGS = '-screen 0 1920x1080x24'
     }
 
@@ -48,7 +46,6 @@ pipeline {
                 echo "테스트 실행 중: kanghaelee 브랜치"
                 withEnv(['CI_MODE=true']) {
                     sh '''
-                    . $VENV_DIR/bin/activate
                     xvfb-run --auto-servernum --server-args="$VIRTUAL_DISPLAY_ARGS" \
                         python -m pytest tests/test_network \
                         -v --maxfail=30 --disable-warnings \
@@ -73,7 +70,6 @@ pipeline {
                 echo "테스트 실행 중: SONWOOJIN 브랜치"
                 withEnv(['CI_MODE=true']) {
                     sh '''
-                    . $VENV_DIR/bin/activate
                     xvfb-run --auto-servernum --server-args="$VIRTUAL_DISPLAY_ARGS" \
                         python -m pytest tests/test_network/test.network.py \
                         -v --maxfail=30 --disable-warnings \
@@ -98,7 +94,6 @@ pipeline {
                 echo "테스트 실행 중: LeeHongJoo 브랜치"
                 withEnv(['CI_MODE=true']) {
                     sh '''
-                    . $VENV_DIR/bin/activate
                     xvfb-run --auto-servernum --server-args="$VIRTUAL_DISPLAY_ARGS" \
                         python -m pytest tests/test_block_storage \
                         -v --maxfail=30 --disable-warnings \
@@ -123,7 +118,6 @@ pipeline {
                 echo "테스트 실행 중: kimyejin 브랜치 "
                 withEnv(['CI_MODE=true']) {
                     sh '''
-                    . $VENV_DIR/bin/activate
                     xvfb-run --auto-servernum --server-args="$VIRTUAL_DISPLAY_ARGS" \
                         python -m pytest tests/test_compute \
                         -v --maxfail=30 --disable-warnings \
@@ -148,7 +142,6 @@ pipeline {
                 echo "테스트 실행 중: kimyoojin 브랜치"
                 withEnv(['CI_MODE=true']) {
                     sh '''
-                    . $VENV_DIR/bin/activate
                     xvfb-run --auto-servernum --server-args="$VIRTUAL_DISPLAY_ARGS" \
                         python -m pytest tests/test_network \
                         -v --maxfail=30 --disable-warnings \
@@ -174,7 +167,6 @@ pipeline {
                 echo "테스트 실행 중: 전체 테스트 스위트 실행"
                 withEnv(['CI_MODE=true']) {
                     sh '''
-                    . $VENV_DIR/bin/activate
                     xvfb-run --auto-servernum --server-args="$VIRTUAL_DISPLAY_ARGS" \
                         python -m pytest tests \
                         -v --maxfail=30 --disable-warnings \
