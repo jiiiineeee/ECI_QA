@@ -60,7 +60,8 @@ pipeline {
                 always {
                     junit 'test_results_*.xml'
 
-                    allure results: [[path: 'allure-results']]
+                    allure includeControlChart: false, 
+                           results: [[path: 'allure-results']]
                 }
             }
         }
