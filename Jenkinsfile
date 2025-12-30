@@ -1,6 +1,10 @@
 pipeline {
     agent any
 
+    options {
+        buildDiscarder(logRotator(numToKeepStr: '10'))
+    }
+
     environment {
         VENV_PATH = '/opt/venv'
         VIRTUAL_DISPLAY_ARGS = '-screen 0 1920x1080x24'
@@ -16,10 +20,8 @@ pipeline {
         stage('Checkout') {
             steps {
                 script {
-                    def branchToCheckout = env.BRANCH_NAME ?: 'SONWOOJIN' 
-                    git url: 'https://kdt-gitlab.elice.io/qa_track/class_02/qa-project2/team_1/team1_eci_project.git', 
-                        branch: branchToCheckout,
-                        credentialsId: 'gooreumi' 
+                    checkout scm 
+                    echo "현재 실행 브랜치: ${env.BRANCH_NAME}"
                 }
             }
         }
@@ -35,44 +37,43 @@ pipeline {
             }
         }
 
-
         stage('Test: kanghaelee (Network)') {
-            when { branch 'kanghaelee' }
+            when { expression { env.BRANCH_NAME?.equalsIgnoreCase('kanghaelee') } }
             steps {
                 executeTest("tests/test_network", "test_results_kanghaelee.xml")
             }
         }
 
         stage('Test: SONWOOJIN (Network File)') {
-            when { branch 'SONWOOJIN' }
+            when { expression { env.BRANCH_NAME?.equalsIgnoreCase('SONWOOJIN') } }
             steps {
                 executeTest("tests/test_network/test.network.py", "test_results_SONWOOJIN.xml")
             }
         }
 
         stage('Test: LeeHongJoo (Block Storage)') {
-            when { branch 'LeeHongJoo' }
+            when { expression { env.BRANCH_NAME?.equalsIgnoreCase('LeeHongJoo') } }
             steps {
                 executeTest("tests/test_block_storage", "test_results_LeeHongJoo.xml")
             }
         }
 
         stage('Test: kimyejin (Compute)') {
-            when { branch 'kimyejin' }
+            when { expression { env.BRANCH_NAME?.equalsIgnoreCase('kimyejin') } }
             steps {
                 executeTest("tests/test_compute", "test_results_kimyejin.xml")
             }
         }
 
         stage('Test: kimyoojin (Network)') {
-            when { branch 'kimyoojin' }
+            when { expression { env.BRANCH_NAME?.equalsIgnoreCase('kimyoojin') } }
             steps {
                 executeTest("tests/test_network", "test_results_kimyoojin.xml")
             }
         }
 
         stage('Test: Full Regression (Main)') {
-            when { branch 'main' }
+            when { expression { env.BRANCH_NAME?.equalsIgnoreCase('main') } }
             steps {
                 executeTest("tests", "test_results_main.xml")
             }
@@ -81,11 +82,15 @@ pipeline {
 
     post {
         always {
-            junit 'test_results_*.xml'
+            junit allowEmptyResults: true, testResults: 'test_results_*.xml'
             step([$class: 'AllureReportPublisher', results: [[path: 'allure-results']]])
         }
-        success { echo "✅ 테스트 성공" }
-        failure { echo "❌ 테스트 실패" }
+        success {
+            echo "✅ ${env.BRANCH_NAME} 브랜치 테스트 완료!"
+        }
+        failure {
+            echo "❌ 테스트 실패! Allure Report를 확인하세요."
+        }
     }
 }
 
