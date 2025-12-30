@@ -1,5 +1,7 @@
 pipeline {
-    agent { dockerfile true }
+    agent { dockerfile {
+        args '-u root'
+    } }
 
     environment {
         VENV_DIR = '.venv'

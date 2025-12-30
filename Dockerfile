@@ -38,7 +38,8 @@ ENV PATH="$VIRTUAL_ENV/bin:$PATH"
 
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt || true
-RUN chown -R jenkins:jenkins /opt/allure-2.24.1
+RUN chmod -R 777 /opt/venv
+
 
 ENTRYPOINT []
 USER root
