@@ -20,8 +20,13 @@ pipeline {
         stage('Checkout') {
             steps {
                 script {
-                    checkout scm 
-                    echo "현재 실행 브랜치: ${env.BRANCH_NAME}"
+                    def scmInfo = checkout scm
+       
+                    if (!env.BRANCH_NAME && scmInfo.GIT_BRANCH) {
+                        env.BRANCH_NAME = scmInfo.GIT_BRANCH.contains('/') ? scmInfo.GIT_BRANCH.split('/')[-1] : scmInfo.GIT_BRANCH
+                    }
+                    
+                    echo "확인된 브랜치: ${env.BRANCH_NAME}"
                 }
             }
         }
