@@ -60,8 +60,13 @@ pipeline {
                 always {
                     junit 'test_results_*.xml'
 
-                    allure includeControlChart: false, 
-                           results: [[path: 'allure-results']]
+                    allure([
+                        includeProperties: false,
+                        jdk: '',
+                        properties: [],
+                        reportBuildPolicy: 'ALWAYS',
+                        results: [[path: 'allure-results']]
+                    ])
                 }
             }
         }
