@@ -57,7 +57,7 @@ pipeline {
             post {
                 always {
                     junit 'test_results_SWJ.xml'
-                    allure includeProperties: false, jdk: '', results: [[path: 'allure-results']]
+                    allure includeProperties: false, results: [[path: 'allure-results']]
                 }
             }
         }
