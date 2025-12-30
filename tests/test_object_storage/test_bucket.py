@@ -1,8 +1,7 @@
 import pytest
-from data.object_payload import get_bucket_create_payload, get_bucket_update_payload
+from data.object_payload import get_bucket_create_payload
 
 @pytest.fixture
-
 def bucket_cleanup_list(api_client):
     created_bucket_ids = []
 
