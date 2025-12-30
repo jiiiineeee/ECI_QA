@@ -31,9 +31,11 @@ pipeline {
         stage('Set up Python Environment') {
             steps {
                 echo "가상환경 생성 및 의존성 설치중..."
-                sh '''
-                    python3 --version
-                    pip list
+                sh '''#!/bin/bash
+                    whoami
+                    env
+                    /opt/venv/bin/python3 --version
+                    /opt/venv/bin/pip list
                 '''
             }
         }
