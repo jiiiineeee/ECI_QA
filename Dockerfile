@@ -1,14 +1,18 @@
-FROM jenkins/jenkins:lts
+FROM ubuntu:22.04
 # #Docker 허브의 Jenkins lts 이미지를 불러옴
 USER root
+ENV DEBIAN_FRONTEND=noninteractive
 
 ### 필수 패키지 설치
 RUN apt-get update && apt-get install -y \
     python3 python3-pip python3-venv \
     curl wget unzip gnupg2 ca-certificates \
     libglib2.0-0 libnss3 xvfb \
-    --no-install-recommends && \
-    curl -fsSL https://dl.google.com/linux/linux_signing_key.pub | gpg --dearmor -o /usr/share/keyrings/google-chrome-keyring.gpg && \
+    git \
+    --no-install-recommends
+
+# 4. Chrome 설치
+RUN curl -fsSL https://dl.google.com/linux/linux_signing_key.pub | gpg --dearmor -o /usr/share/keyrings/google-chrome-keyring.gpg && \
     echo "deb [arch=amd64 signed-by=/usr/share/keyrings/google-chrome-keyring.gpg] http://dl.google.com/linux/chrome/deb/ stable main" > /etc/apt/sources.list.d/google-chrome.list && \
     apt-get update && \
     apt-get install -y google-chrome-stable --no-install-recommends && \
@@ -27,9 +31,6 @@ RUN CHROME_MAJOR_VERSION=$(google-chrome --version | cut -d ' ' -f 3 | cut -d '.
     tar -zxvf /tmp/allure.tgz -C /opt/ && \
     ln -s /opt/allure-2.24.1/bin/allure /usr/local/bin/allure && \
     rm /tmp/allure.tgz
-
-### Jenkins plugin 설치
-RUN jenkins-plugin-cli --plugins git gitlab-plugin workflow-aggregator credentials-binding junit allure-jenkins-plugin
 
 ### 가상환경 설치 및 세팅
 ENV VIRTUAL_ENV=/opt/venv
