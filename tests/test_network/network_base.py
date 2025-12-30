@@ -1,9 +1,34 @@
 import pytest
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.common.exceptions import TimeoutException
+
 from config.config import Config
+from pages.login_page import LoginPage
+from utils import locator
 
 
 # ======================================================
-# Network Base Helpers
+# Login Helper (E2E 공통)
+# ======================================================
+
+def ensure_logged_in(browser, timeout=20):
+    wait = WebDriverWait(browser, timeout)
+    browser.get(Config.LOGIN_URL)
+
+    try:
+        wait.until(EC.visibility_of_element_located(locator.USERNAME_INPUT))
+        LoginPage(browser).login()
+        wait.until(EC.visibility_of_element_located(locator.PROFILE_BTN))
+    except TimeoutException:
+        pass
+
+    # 아니면 이미 로그인된 상태
+    wait.until(EC.visibility_of_element_located(locator.PROFILE_BTN))
+
+
+# ======================================================
+# Network API Base Helpers
 # ======================================================
 
 def virtual_network_url() -> str:
@@ -35,6 +60,7 @@ def patch_firewall_rules(api_client, rules: list):
         virtual_network_url(),
         json={"firewall_rules": rules},
     )
+
     body = res.json() if res.content else {}
     return res, body
 
