@@ -29,6 +29,10 @@ pipeline {
         stage('Setup & Test') {
             steps {
                 script {
+                    withCredentials([file(credentialsId: 'team1_env', variable: 'ENV_FILE')]) {
+                        sh "cp \$ENV_FILE .env"
+                        echo ".env 파일 생성 완료!"
+                    }
                     echo "필수 패키지 설치 중 (requirements.txt)..."
                     sh "${VENV_PATH}/bin/pip install -r requirements.txt"
                     // 브랜치별로 실행할 테스트 경로 설정
