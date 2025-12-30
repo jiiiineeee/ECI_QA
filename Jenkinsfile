@@ -16,7 +16,7 @@ pipeline {
         stage('Checkout') {
             steps {
                 script {
-                    def branchToCheckout = env.BRANCH_NAME ?: 'main' 
+                    def branchToCheckout = env.BRANCH_NAME ?: 'SONWOOJIN' 
                     git url: 'https://kdt-gitlab.elice.io/qa_track/class_02/qa-project2/team_1/team1_eci_project.git', 
                         branch: branchToCheckout,
                         credentialsId: 'gooreumi' 
