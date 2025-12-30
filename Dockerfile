@@ -12,7 +12,6 @@ RUN apt-get update && \
     libnss3 \
     ## Xvfb 설치 (가상 디스플레이)
     xvfb \
-    xorg \
     --no-install-recommends && \
     ## Google Chrome 설치 로직 (저장소 추가)
     curl -fsSL https://dl.google.com/linux/linux_signing_key.pub | gpg --dearmor -o /usr/share/keyrings/google-chrome-keyring.gpg && \
