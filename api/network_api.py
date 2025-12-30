@@ -34,3 +34,14 @@ class NetworkAPI:
         print(f"Response JSON: {response.json()}") 
         return response
     
+    def get_uuid_name(self, endpoint, name):
+        response = self.get_network_api(f"{endpoint}?skip=0&count=20")
+        data = response.json()
+
+        for i in data:
+            if i.get("name") == name:
+                return i.get("id")
+        
+        return None
+
+    

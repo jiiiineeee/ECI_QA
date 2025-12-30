@@ -1,17 +1,5 @@
 import os
 import pytest
-from selenium import webdriver
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import WebDriverWait
-from api.network_api import NetworkAPI
-from pages.main_page import MainPage
-from utils import utils
-from dotenv import load_dotenv
-from data.network_payloads import (
-    allow_all_rule,
-    create_public_ip_payload,
-    detach_public_ip_payload,
-)
 
 get_uri = "?skip=0&count=20"
 payload = {}
