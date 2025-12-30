@@ -15,10 +15,8 @@ pipeline {
 
         stage('Checkout') {
             steps {
-                echo '코드 가져오는 중...'
                 script {
                     def branchToCheckout = env.BRANCH_NAME ?: 'main' 
-                    
                     git url: 'https://kdt-gitlab.elice.io/qa_track/class_02/qa-project2/team_1/team1_eci_project.git', 
                         branch: branchToCheckout,
                         credentialsId: 'gooreumi' 
@@ -26,58 +24,79 @@ pipeline {
             }
         }
 
-        stage('Setup & Test') {
+        stage('Prepare Environment') {
             steps {
                 script {
                     withCredentials([file(credentialsId: 'team1_env', variable: 'ENV_FILE')]) {
                         sh "cp \$ENV_FILE .env"
-                        echo ".env 파일 생성 완료!"
                     }
-                    echo "필수 패키지 설치 중 (requirements.txt)..."
                     sh "${VENV_PATH}/bin/pip install -r requirements.txt"
-                    // 브랜치별로 실행할 테스트 경로 설정
-                    def testPath = ""
-                    def reportName = "test_results_${env.BRANCH_NAME ?: 'default'}.xml"
-
-                    switch(env.BRANCH_NAME) {
-                        case 'kanghaelee': testPath = "tests/test_network"; break
-                        case 'SONWOOJIN':  testPath = "tests/test_network/test.network.py"; break
-                        case 'LeeHongJoo': testPath = "tests/test_block_storage"; break
-                        case 'kimyejin':   testPath = "tests/test_compute"; break
-                        case 'kimyoojin':  testPath = "tests/test_network"; break
-                        case 'main':       testPath = "tests"; break
-                        default:           testPath = "tests"; break
-                    }
-
-                    echo "실행 브랜치: ${env.BRANCH_NAME} -> 테스트 경로: ${testPath}"
-
-                    withEnv(['CI_MODE=true']) {
-                        sh """
-                        xvfb-run --auto-servernum --server-args="${VIRTUAL_DISPLAY_ARGS}" \
-                        python -m pytest ${testPath} \
-                        -v --maxfail=30 --disable-warnings \
-                        --junitxml=${reportName} \
-                        --alluredir=allure-results
-                        """
-                    }
                 }
             }
-            post {
-                always {
-                    junit 'test_results_*.xml'
+        }
 
-                    step([$class: 'AllureReportPublisher', results: [[path: 'allure-results']]])
-                }
+
+        stage('Test: kanghaelee (Network)') {
+            when { branch 'kanghaelee' }
+            steps {
+                executeTest("tests/test_network", "test_results_kanghaelee.xml")
+            }
+        }
+
+        stage('Test: SONWOOJIN (Network File)') {
+            when { branch 'SONWOOJIN' }
+            steps {
+                executeTest("tests/test_network/test.network.py", "test_results_SONWOOJIN.xml")
+            }
+        }
+
+        stage('Test: LeeHongJoo (Block Storage)') {
+            when { branch 'LeeHongJoo' }
+            steps {
+                executeTest("tests/test_block_storage", "test_results_LeeHongJoo.xml")
+            }
+        }
+
+        stage('Test: kimyejin (Compute)') {
+            when { branch 'kimyejin' }
+            steps {
+                executeTest("tests/test_compute", "test_results_kimyejin.xml")
+            }
+        }
+
+        stage('Test: kimyoojin (Network)') {
+            when { branch 'kimyoojin' }
+            steps {
+                executeTest("tests/test_network", "test_results_kimyoojin.xml")
+            }
+        }
+
+        stage('Test: Full Regression (Main)') {
+            when { branch 'main' }
+            steps {
+                executeTest("tests", "test_results_main.xml")
             }
         }
     }
 
     post {
-        success {
-            echo "✅ 모든 테스트 과정이 성공적으로 완료되었습니다."
+        always {
+            junit 'test_results_*.xml'
+            step([$class: 'AllureReportPublisher', results: [[path: 'allure-results']]])
         }
-        failure {
-            echo "❌ 테스트 중 오류가 발생했습니다."
-        }
+        success { echo "✅ 테스트 성공" }
+        failure { echo "❌ 테스트 실패" }
+    }
+}
+
+def executeTest(testPath, reportName) {
+    withEnv(['CI_MODE=true', "PYTHONPATH=${WORKSPACE}"]) {
+        sh """
+        xvfb-run --auto-servernum --server-args="${VIRTUAL_DISPLAY_ARGS}" \
+        ${VENV_PATH}/bin/python -m pytest ${testPath} \
+        -v --maxfail=30 --disable-warnings \
+        --junitxml=${reportName} \
+        --alluredir=allure-results
+        """
     }
 }
