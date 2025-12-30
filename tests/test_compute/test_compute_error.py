@@ -15,13 +15,13 @@ class TestComputeErrorCodes:
         payload = compute_vm_payload("team1-vm-409test")
         created_vm_ids = []
 
-        # 최대 3번 생성시도(각 인스턴스 할당량이 최대 2개까지임)
-        for i in range(3):
+        # 최대 5번 생성시도(각 인스턴스 할당량이 최대 5개까지임)
+        for i in range(5):
             res = api_client.post(f"{api_client.base_url}/compute/virtual_machine", json=payload)
-            print(f"409 vm 테스트 시도 {i+1}: status={res.status_code}, text={res.text}")
+            # print(f"409 vm 테스트 시도 {i+1}: status={res.status_code}, text={res.text}")
 
             if res.status_code == 409:
-                print(f"409 발생, 더 이상 생성 안함 (시도 {i+1})")
+                # print(f"409 발생, 더 이상 생성 안함 (시도 {i+1})")
                 break
 
             assert res.status_code in [200, 201], f"VM 생성 실패: {res.status_code}"
@@ -32,7 +32,7 @@ class TestComputeErrorCodes:
         for vm_id in created_vm_ids:
             try:
                 api_client.delete(f"{api_client.base_url}/compute/virtual_machine/{vm_id}")
-                print(f"cleanup 완료: {vm_id}")
+                # print(f"cleanup 완료: {vm_id}")
             except Exception as e:
                 print(f"cleanup 실패(409 VM 테스트): {e}")
 
