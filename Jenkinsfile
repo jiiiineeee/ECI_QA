@@ -29,6 +29,8 @@ pipeline {
         stage('Setup & Test') {
             steps {
                 script {
+                    echo "필수 패키지 설치 중 (requirements.txt)..."
+                    sh "${VENV_PATH}/bin/pip install -r requirements.txt"
                     // 브랜치별로 실행할 테스트 경로 설정
                     def testPath = ""
                     def reportName = "test_results_${env.BRANCH_NAME ?: 'default'}.xml"
