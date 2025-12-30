@@ -17,6 +17,7 @@ NO_RULE_TEXT = (By.CSS_SELECTOR, "p.MuiTypography-body1")
 CREATE_ICON = (By.CSS_SELECTOR, "[data-testid='plusIcon']")
 MODAL_CREATE_BTN = (By.CSS_SELECTOR, "button[type='submit']")
 PUBLIC_IP_TEXT = (By.CSS_SELECTOR, "h5[class*='MuiTypography-h5']")
+PUBLIC_IP_CARD = (By.CSS_SELECTOR, "div.MuiPaper-root")
 
 # 삭제
 DELETE_BTN = (By.CSS_SELECTOR, "button.MuiButton-outlinedError")

@@ -1,54 +1,79 @@
 import pytest
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
-
 from config.config import Config
-from pages.login_page import LoginPage
-from pages.public_ip_page import PublicIPPage
 
 
-@pytest.mark.e2e
-def test_public_ip_full_flow_e2e(browser):
-    """
-    NET-IP-01 ~ NET-IP-04
-    공인 IP 생성 → 조회 → 상세 확인 → 삭제 (E2E)
-    """
+BASE_URL = f"{Config.API_URL}/network/public_ip"
 
-    # 로그인
-    browser.get(Config.LOGIN_URL)
-    LoginPage(browser).login()
 
-    WebDriverWait(browser, 10).until(
-        EC.presence_of_element_located(
-            (By.CSS_SELECTOR, "[data-testid='sitemapIcon']")
-        )
+def public_ip_url(public_ip_id=None):
+    return f"{BASE_URL}/{public_ip_id}" if public_ip_id else BASE_URL
+
+
+# =========================
+# NET-IP-01 POST 생성
+# =========================
+def test_public_ip_post_create(api_client, session_state):
+    payload = {
+        "zone_id": Config.ZONE_ID,
+        "dr": False,
+        "ddos": True,
+        "tags": {}
+    }
+
+    res = api_client.post(public_ip_url(), json=payload)
+    assert res.status_code == 200
+
+    body = res.json()
+    assert "id" in body
+
+    session_state["public_ip_id"] = body["id"]
+
+
+# =========================
+# NET-IP-02 GET 조회
+# =========================
+def test_public_ip_get_list(api_client):
+    res = api_client.get(public_ip_url())
+    assert res.status_code == 200
+
+    body = res.json()
+    assert isinstance(body, list)
+
+    for item in body:
+        assert "id" in item
+        assert "ip" in item
+        assert item["status"] == "active"
+
+
+# =========================
+# NET-IP-03 PATCH 수정
+# (연결 해제: attached_network_interface_id = null)
+# =========================
+def test_public_ip_patch_detach(api_client, session_state):
+    public_ip_id = session_state.get("public_ip_id")
+    assert public_ip_id
+
+    payload = {
+        "attached_network_interface_id": None
+    }
+
+    res = api_client.patch(
+        public_ip_url(public_ip_id),
+        json=payload
     )
+    assert res.status_code == 200
 
-    # Public IP 화면
-    browser.get(f"{Config.LOGIN_URL}/network/public-ip")
-    public_ip_page = PublicIPPage(browser)
-    public_ip_page.wait_page_loaded()
+    body = res.json()
+    assert body["id"] == public_ip_id
 
-    # NET-IP-01 생성
-    public_ip_page.click_create()
-    public_ip_page.submit_create_modal()
 
-    created_ip = public_ip_page.get_created_public_ip()
-    assert created_ip
+# =========================
+# NET-IP-04 DELETE 삭제
+# (NIC 미연결 상태여야 함)
+# =========================
+def test_public_ip_delete(api_client, session_state):
+    public_ip_id = session_state.get("public_ip_id")
+    assert public_ip_id
 
-    # NET-IP-02 조회
-    assert created_ip in browser.page_source
-
-    # NET-IP-03 상세 확인
-    assert created_ip.count(".") == 3
-
-    # NET-IP-04 삭제
-    public_ip_page.delete_public_ip()
-
-    WebDriverWait(browser, 10).until_not(
-        EC.text_to_be_present_in_element(
-            (By.TAG_NAME, "body"),
-            created_ip
-        )
-    )
+    res = api_client.delete(public_ip_url(public_ip_id))
+    assert res.status_code == 200
