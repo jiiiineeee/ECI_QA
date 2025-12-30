@@ -7,7 +7,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y \
     python3 python3-pip python3-venv \
     curl wget unzip gnupg2 ca-certificates \
-    libglib2.0-0 libnss3 xvfb git \
+    libglib2.0-0 libnss3 xvfb xauth git \
     --no-install-recommends
 
 # 4. Chrome 설치
@@ -40,8 +40,9 @@ ENV PATH="$VIRTUAL_ENV/bin:$PATH"
 RUN chown -R jenkins:jenkins /opt/venv
 RUN jenkins-plugin-cli --plugins git workflow-aggregator credentials-binding junit allure-jenkins-plugin
 
-ENTRYPOINT []
-USER root
+USER jenkins
+
+ENTRYPOINT ["/usr/bin/tini", "--", "/usr/local/bin/jenkins.sh"]
 
 ### Chrome 드라이버 설치 (위치 이동 및 정리)
 
