@@ -52,7 +52,7 @@ pipeline {
         stage('Test: SONWOOJIN (Network File)') {
             when { expression { env.BRANCH_NAME?.equalsIgnoreCase('SONWOOJIN') } }
             steps {
-                executeTest("tests/test_network/test.network.py", "test_results_SONWOOJIN.xml")
+                executeTest("tests/test_network/test_network.py", "test_results_SONWOOJIN.xml")
             }
         }
 
