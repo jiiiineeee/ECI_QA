@@ -1,5 +1,5 @@
 pipeline {
-    agent any
+    agent { dockerfile true }
 
     environment {
         VENV_DIR = '.venv'
@@ -30,7 +30,7 @@ pipeline {
             steps {
                 echo "가상환경 생성 및 의존성 설치중..."
                 sh '''
-                    python3 --versin
+                    python3 --version
                     pip list
                 '''
             }
@@ -176,6 +176,8 @@ pipeline {
                         -v --maxfail=30 --disable-warnings \
                         --junitxml=test_results_user_a.xml \
                         --alluredir=allure-results
+                        '''
+                }
             }
             post {
                 always {
