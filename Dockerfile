@@ -17,7 +17,7 @@ RUN apt-get update && \
     ## Google Chrome 설치 로직 (저장소 추가)
     curl -fsSL https://dl.google.com/linux/linux_signing_key.pub | gpg --dearmor -o /usr/share/keyrings/google-chrome-keyring.gpg && \
     echo "deb [arch=amd64 signed-by=/usr/share/keyrings/google-chrome-keyring.gpg] http://dl.google.com/linux/chrome/deb/ stable main" \
-    > /etc/apt/sources.list.d/google-chrome.list \
+    > /etc/apt/sources.list.d/google-chrome.list && \
     ## 저장소 추가 후 다시 업데이트 및 Chrome 설치
     apt-get update && \
     apt-get install -y google-chrome-stable --no-install-recommends && \
