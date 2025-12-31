@@ -108,7 +108,7 @@ class TestNetworkError:
 # ======================================================
 
 def virtual_network_url():
-    return f"{Config.API_URL}/network/virtual_network/{VNET_ID}"
+    return f"{Config.API_URL}/network/virtual_network/{Config.VNET_ID}"
 
 
 def public_ip_url(public_ip_id=None):
@@ -220,7 +220,7 @@ class TestNetwork422:
 # ======================================================
 
 def virtual_network_url():
-    return f"{Config.API_URL}/network/virtual_network/{VNET_ID}"
+    return f"{Config.API_URL}/network/virtual_network/{Config.VNET_ID}"
 
 
 def public_ip_url(public_ip_id=None):
