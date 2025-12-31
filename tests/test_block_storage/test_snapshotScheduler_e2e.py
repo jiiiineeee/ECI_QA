@@ -5,7 +5,7 @@ from selenium.webdriver.common.by import By
 import platform
 from selenium.webdriver.common.keys import Keys
 
-from tests.test_block_storage.conftest import go_to_last_page, edit_name
+from tests.test_block_storage.conftest import go_to_last_page, edit_name, wait_for_invisibility_with_refresh
 from utils.utils import wait_until_block_storage_available
 
 class TestSnapshotSchedulerE2E():
@@ -34,7 +34,7 @@ class TestSnapshotSchedulerE2E():
         page = BasePage(browser_open)
 
         page.wait_clickable((By.XPATH, "//td[text()='snapshot-scheduler-t1']"), timeout=10).click()
-        page.edit_name("snapshot-scheduler-t1-1")
+        edit_name(browser_open, "snapshot-scheduler-t1-1")
         go_to_last_page(browser_open)
 
         assert page.wait_visibility_element((By.XPATH, "//h5[contains(text(), 'snapshot-scheduler-t1-1')]"), timeout=10), "스냅샷 스케줄러 수정 실패"
@@ -46,7 +46,7 @@ class TestSnapshotSchedulerE2E():
         page.wait_clickable((By.XPATH, "//button[text()='삭제']"), timeout=10).click()
         page.wait_clickable((By.XPATH, "//button[contains(@class, 'MuiButton-containedError') and text()='삭제']"), timeout=10).click()
 
-        assert page.wait_visibility_element((By.XPATH, "//span[text()='삭제 중']"), timeout=10), "스냅샷 스케줄러 삭제 실패"
+        assert wait_for_invisibility_with_refresh(browser_open, (By.XPATH, "//td[text()='snapshot-scheduler-t1-1']"), timeout=10, interval=2), "스냅샷 스케줄러 삭제 실패"
 
         storage_endpoint = f"{api_client.base_url}/storage/block_storage/"f"{block_storage_for_delete}"
         api_client.delete(storage_endpoint)
