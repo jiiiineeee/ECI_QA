@@ -7,6 +7,7 @@ from data.network_error_payloads import (
     INVALID_PUBLIC_IP_CASES,
     detach_public_ip_payload,
 )
+from config.config import Config
 
 class TestNetworkError:
     @pytest.fixture(autouse=True)
@@ -102,27 +103,16 @@ class TestNetworkError:
         assert response.status_code == 409
 
 
-load_dotenv()
-
-BASE_URL = os.getenv("BASE_URL")
-VNET_ID = os.getenv("VNET_ID")
-
-assert BASE_URL
-assert VNET_ID
-
-BASE_API_URL = f"{BASE_URL}/api/user/resource"
-
-
 # ======================================================
 # helpers
 # ======================================================
 
 def virtual_network_url():
-    return f"{BASE_API_URL}/network/virtual_network/{VNET_ID}"
+    return f"{Config.API_URL}/network/virtual_network/{VNET_ID}"
 
 
 def public_ip_url(public_ip_id=None):
-    base = f"{BASE_API_URL}/network/public_ip"
+    base = f"{Config.API_URL}/network/public_ip"
     return f"{base}/{public_ip_id}" if public_ip_id else base
 
 
@@ -224,27 +214,17 @@ class TestNetwork422:
         assert res.status_code == 422
         assert body.get("code") == expected_code
 
-load_dotenv()
-
-BASE_URL = os.getenv("BASE_URL")
-VNET_ID = os.getenv("VNET_ID")
-
-assert BASE_URL
-assert VNET_ID
-
-BASE_API_URL = f"{BASE_URL}/api/user/resource"
-
 
 # ======================================================
 # helpers
 # ======================================================
 
 def virtual_network_url():
-    return f"{BASE_API_URL}/network/virtual_network/{VNET_ID}"
+    return f"{Config.API_URL}/network/virtual_network/{VNET_ID}"
 
 
 def public_ip_url(public_ip_id=None):
-    base = f"{BASE_API_URL}/network/public_ip"
+    base = f"{Config.API_URL}/network/public_ip"
     return f"{base}/{public_ip_id}" if public_ip_id else base
 
 

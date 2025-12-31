@@ -3,7 +3,7 @@ from config.config import Config
 
 class UserAPI:
     def __init__(self,accessToken=None):
-        self.test_url = f"{Config.TEST_URL}"
+        self.TEST_URL = f"{Config.TEST_URL}"
         if accessToken:
             self.headers = {
                 "Authorization": f"Bearer {accessToken}"
@@ -14,7 +14,7 @@ class UserAPI:
             }
 
     def get_users(self, page=1):
-        endpoint = f"{self.test_url}/users"
+        endpoint = f"{self.TEST_URL}/users"
         params = {"page": page}
         
         # 헤더 추가: 크롬 브라우저인 척 위장하기

@@ -22,7 +22,7 @@ def block_storage(api_client): #블록 스토리지 생성 후 id 반환
         "image_id": None,
         "snapshot_id": None
     }
-    response = api_client.post(f"{api_client.base_url}/storage/block_storage",
+    response = api_client.post(f"{api_client.BASE_URL}/storage/block_storage",
     json=payload)        
     response.raise_for_status()
     storage_id = response.json()["id"]
@@ -30,7 +30,7 @@ def block_storage(api_client): #블록 스토리지 생성 후 id 반환
     yield storage_id
       
     api_client.delete( # 종료할 때 생성한 블록 스토리지 delete
-        f"{api_client.base_url}/storage/block_storage/{storage_id}"
+        f"{api_client.BASE_URL}/storage/block_storage/{storage_id}"
     )
        
 @pytest.fixture 
@@ -43,7 +43,7 @@ def block_storage_for_delete(api_client): # 삭제된거 다시 delete하면 오
         "image_id": None,
         "snapshot_id": None
     }        
-    response = api_client.post(f"{api_client.base_url}/storage/block_storage",
+    response = api_client.post(f"{api_client.BASE_URL}/storage/block_storage",
     json=payload)
     response.raise_for_status()
     storage_id = response.json()["id"]
@@ -63,7 +63,7 @@ def snapshot(api_client, block_storage):
         "block_storage_id": block_storage
     }
 
-    response = api_client.post(f"{api_client.base_url}/storage/block_storage/snapshot", json=payload)
+    response = api_client.post(f"{api_client.BASE_URL}/storage/block_storage/snapshot", json=payload)
     response.raise_for_status()
     snapshot_id = response.json()["id"]
         
@@ -71,7 +71,7 @@ def snapshot(api_client, block_storage):
     yield snapshot_id
 
     api_client.delete(
-        f"{api_client.base_url}/storage/block_storage/snapshot/{snapshot_id}"
+        f"{api_client.BASE_URL}/storage/block_storage/snapshot/{snapshot_id}"
     )
     wait_until_snapshot_deleted(api_client, snapshot_id, timeout=30) # 스냅샷 삭제 완료 대기 이후 block_storage에서 블록 스토리지 삭제
 
@@ -87,14 +87,14 @@ def snapshot_scheduler(api_client, block_storage):
         "max_snapshots":7
     }
 
-    response = api_client.post(f"{api_client.base_url}/storage/block_storage/snapshot_scheduler", json=payload)
+    response = api_client.post(f"{api_client.BASE_URL}/storage/block_storage/snapshot_scheduler", json=payload)
     response.raise_for_status()
     snapshot_scheduler_id = response.json()["id"]
 
     yield snapshot_scheduler_id
         
     api_client.delete(
-        f"{api_client.base_url}/storage/block_storage/snapshot_scheduler/{snapshot_scheduler_id}"
+        f"{api_client.BASE_URL}/storage/block_storage/snapshot_scheduler/{snapshot_scheduler_id}"
     )
 
 @pytest.fixture

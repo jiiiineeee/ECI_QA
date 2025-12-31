@@ -2,8 +2,8 @@ import pytest
 
 class TestObjectStorageDashboard:
     def test_get_dashboard_summary(self, api_client):
-        user_endpoint = f"{api_client.base_url}/storage/object_storage/user"
-        bucket_endpoint = f"{api_client.base_url}/storage/object_storage"
+        user_endpoint = f"{api_client.BASE_URL}/storage/object_storage/user"
+        bucket_endpoint = f"{api_client.BASE_URL}/storage/object_storage"
 
         # 사용자 현황 확인 (활성화된 사용자 수)
         user_res = api_client.get(user_endpoint, params={"filter_status": "activated"})

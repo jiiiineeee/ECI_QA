@@ -26,7 +26,7 @@ def get_any_vn_id(response):
 def wait_until_block_storage_available(api_client, block_storage, timeout=30):# 생성한 블록 스토리지 준비 완료 대기
     for _ in range(timeout):
         r = api_client.get(
-            f"{api_client.base_url}/storage/block_storage/{block_storage}"
+            f"{api_client.BASE_URL}/storage/block_storage/{block_storage}"
         )
             
         status = r.json().get("status")
@@ -40,7 +40,7 @@ def wait_until_block_storage_available(api_client, block_storage, timeout=30):# 
 def wait_until_snapshot_deleted(api_client, snapshot_id, timeout=30):
     for _ in range(timeout): # 삭제한 스냅샷 삭제 완료 대기
         r = api_client.get(
-            f"{api_client.base_url}/storage/block_storage/snapshot/{snapshot_id}"
+            f"{api_client.BASE_URL}/storage/block_storage/snapshot/{snapshot_id}"
         )
             
         status = r.json().get("status")

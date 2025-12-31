@@ -1,6 +1,28 @@
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
 class Config:
-    login_url = "https://qatrack.elice.io/eci"
-    test_url1 = "https://portal.gov.elice.cloud/api/user/resource"
-    test_url = "https://qatrack.elice.io/eci/"
-    base_url = "https://portal.gov.elice.cloud"
-    ACCESS_TOKEN = ""
+    # =====================
+    # auth
+    # =====================
+    TEST_ID = os.getenv("test_id")
+    TEST_PW = os.getenv("test_pw")
+
+    # =====================
+    # urls (official)
+    # =====================
+    BASE_URL = os.getenv("BASE_URL")
+    TEST_URL = os.getenv("TEST_URL")
+
+    API_URL = f"{BASE_URL}/api/user/resource"
+
+    # =====================
+    # network
+    # =====================
+    VNET_ID = os.getenv("VNET_ID")
+    ZONE_ID = os.getenv("ZONE_ID")
+
+    assert VNET_ID, "VNET_ID 누락 (.env 확인)"
+    assert ZONE_ID, "ZONE_ID 누락 (.env 확인)"
