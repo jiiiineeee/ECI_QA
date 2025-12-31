@@ -1,149 +1,124 @@
-from selenium.webdriver.common.by import By
-from selenium import webdriver
 from utils import locator
-from selenium.webdriver.support.wait import WebDriverWait
 from pages.base_page import BasePage
 from utils import locator
-import requests
 import os
-import time
-from selenium.webdriver.support import expected_conditions as EC
+from selenium.common.exceptions import TimeoutException
+from dotenv import load_dotenv
+load_dotenv()
 
 class ComputePage(BasePage):
-    #utils->locator.py
-    COMPUTE_MENU = (By.CSS_SELECTOR,'[data-testid="desktopIcon"]')
-
-    COM_DASHBOARD = (By.XPATH, '//span[text()="대시보드"]/ancestor::div[@role="button"]')
-    COM_DASHBOARD_TEXT = (By.CSS_SELECTOR, "h5.MuiTypography-h5")
-
-    VM_BTN = (By.XPATH, '//span[text()="가상머신"]/ancestor::div[@role="button"]')
-    VM_TEXT = (By.XPATH, "//h5[text()='가상머신']")
-    VM_CREATE = (By.CSS_SELECTOR, 'button svg[data-testid="plusIcon"]')
-    VM_NAME_INPUT = (By.CSS_SELECTOR,'input[type="text"][name="name"]')
-    VM_USER_NAME = (By.CSS_SELECTOR, 'input[type="text"][name="username"]')
-    VM_PASSWORD = (By.CSS_SELECTOR, 'input[type="password"][name="password"]')
-    VM_PW_CONFIRM = (By.CSS_SELECTOR, 'input[type="password"][name="confirmPassword"]')
-    VM_NEXT_BTN = (By.CSS_SELECTOR, 'div.MuiBox-root > button:nth-of-type(3)')
-    VM_SBN_BTN = (By.CSS_SELECTOR, 'button:has(svg[data-testid="plusIcon"])')
-    # VM_SBN_NAME = (By.CSS_SELECTOR,'div.MuiDrawer-paper input[placeholder="서브넷의 이름을 입력하세요"]')
-    VM_VN_BTN = (By.CSS_SELECTOR,'button:has(svg[data-testid="chevron-downIcon"])')
-    VM_SBN_CREATE = (By.CSS_SELECTOR,'div.MuiDrawer-paper button.MuiButton-containedPrimary')
-    VM_STORAGE = (By.XPATH,'//button[@role="tab"][contains(., "스토리지")]')
-    VM_BS_BTN = (By.XPATH, "//button[contains(., '새 블록 스토리지 생성')]")
-
-    VM_CONFIRM = (By.CSS_SELECTOR,'button.MuiLoadingButton-root.MuiButton-containedPrimary')
-    VM_SELECT = (By.XPATH,'//td[contains(text(), "Team1(E2E)")]')
-    # Selectors (각 행의 체크박스 span)
-    BS_CHECKBOX = (By.CSS_SELECTOR, "div[role='dialog'] tbody tr:nth-of-type(1) .MuiCheckbox-root")
-    NIC_CHECKBOX = (By.CSS_SELECTOR, "div[role='dialog'] tbody tr:nth-of-type(2) .MuiCheckbox-root")
-    SNET_CHECKBOX = (By.CSS_SELECTOR, "div[role='dialog'] tbody tr:nth-of-type(3) .MuiCheckbox-root")
-    VNET_CHECKBOX = (By.CSS_SELECTOR, "div[role='dialog'] tbody tr:nth-of-type(4) .MuiCheckbox-root")
-    # VM_DELETE
-    
-    VC_BTN = (By.XPATH, '//span[text()="가상 클러스터"]/ancestor::div[@role="button"]')
-    VC_TEXT = (By.XPATH, "//h5[text()='가상 클러스터']")
-    VC_CREATE = (By.CSS_SELECTOR, 'button:has([data-testid="plusIcon"])')
-    VC_SUBMIT =(By.CSS_SELECTOR,'button[type="submit"]')
-    VC_SELECT = (By.XPATH,'//td[contains(text(), "Team1(E2E)")]')
-    VC_UPDATE = (By.CSS_SELECTOR,'button.MuiButton-containedPrimary.MuiButton-sizeSmall')
-    VC_DELETE = (By.CSS_SELECTOR, 'button.MuiButton-outlinedError[type="button"]')
-    VC_CHECK = (By.CSS_SELECTOR,'div[role="dialog"] label.MuiFormControlLabel-root')
-    VC_DEL_CONFIRM =(By.CSS_SELECTOR,'button.MuiLoadingButton-root.MuiButton-colorError')
-    
-    
     def __init__(self,driver):
         super().__init__(driver)
     
     def is_loaded(self):
-        self.wait_visibility_element(self.COMPUTE_MENU)
+        self.wait_visibility_element(locator.COMPUTE_MENU)
     
     def open_compute_menu(self):
-        self.wait_visibility_element(self.COMPUTE_MENU).click()
+        self.wait_visibility_element(locator.COMPUTE_MENU).click()
 
 #-------------DASHBOARD------------
     def open_compute_dashboard(self):
         self.open_compute_menu()
-        self.wait_visibility_element(self.COM_DASHBOARD).click()
+        self.wait_visibility_element(locator.COM_DASHBOARD).click()
         
     def compute_dashboard_loaded(self):    
-        return self.wait_presence(self.COM_DASHBOARD_TEXT).is_displayed()
+        return self.wait_presence(locator.COM_DASHBOARD_TEXT).is_displayed()
     
 #---------------VM----------------    
     def open_compute_vm(self):
         self.open_compute_menu()        
-        self.wait_visibility_element(self.VM_BTN).click()
-    
-    def compute_vm_loaded(self):
-        return self.wait_presence(self.VM_TEXT).is_displayed()
-    
-  
-    def create_vm(self):
-        self.wait_visibility_element(self.VM_CREATE).click()
-        self.wait_presence(self.VM_NAME_INPUT).send_keys("Team1(E2E)-VM")
-        self.wait_visibility_element(self.VM_USER_NAME).send_keys("gooreumi")
-        self.wait_visibility_element(self.VM_PASSWORD).send_keys("VMcreateteam1")
-        self.wait_visibility_element(self.VM_PW_CONFIRM).send_keys("VMcreateteam1")
-        self.wait_clickable(self.VM_NEXT_BTN).click()
-        self.wait_clickable(self.VM_SBN_BTN).click()
-        self.wait_clickable(self.VM_VN_BTN).click()
-        self.wait_clickable(self.VM_SBN_CREATE).click()
-        self.wait_visibility_element(self.VM_STORAGE).click()
-        self.wait_presence(self.VM_BS_BTN).click()
-        self.wait_clickable(self.VM_SBN_CREATE).click()
-        time.sleep(10)
-        self.wait_clickable(self.VM_NEXT_BTN).click()
-        self.wait_clickable(self.VM_CONFIRM).click()
-        time.sleep(10)
-        # 생성
+        self.wait_visibility_element(locator.VM_BTN).click()
+       
+    def create_vm(self,
+                  vm_name = os.getenv("VM_NAME"),
+                  user_name = os.getenv("VM_USER_NAME"),
+                  user_pw = os.getenv("VM_PW")):
+        self.wait_visibility_element(locator.VM_CREATE).click()
+        self.wait_presence(locator.VM_NAME_INPUT).send_keys(vm_name)
+        self.wait_visibility_element(locator.VM_USER_NAME).send_keys(user_name)
+        self.wait_visibility_element(locator.VM_PASSWORD).send_keys(user_pw)
+        self.wait_visibility_element(locator.VM_PW_CONFIRM).send_keys(user_pw)
+        self.wait_clickable(locator.VM_NEXT_BTN).click()
+        self.wait_clickable(locator.VM_SBN_BTN).click()
+        self.wait_clickable(locator.VM_VN_BTN).click()
+        self.wait_clickable(locator.VM_OPTION_CREATE).click()
+        self.wait_invisibility_element(locator.VM_SBN_TEXT, timeout=10)
+        self.wait_clickable(locator.VM_NEXT_BTN).click()        
+        self.wait_presence(locator.VM_BS_BTN).click()
+        self.wait_clickable(locator.VM_OPTION_CREATE).click()
+        self.wait_invisibility_element(locator.VM_BS_TEXT,timeout=20)
+        self.wait_clickable(locator.VM_NEXT_BTN).click()
+        self.wait_clickable(locator.VM_CONFIRM).click()
+        return self.wait_visibility_element(locator.VM_START_BTN, timeout=30)
     
     def read_vm(self):
-        return self.wait_visibility_element(self.VM_SELECT).is_displayed()
+        return self.wait_visibility_element(locator.COM_SELECT).is_displayed()
     
-    def update_vm(self):
-        self.wait_visibility_element(self.VC_SELECT).click()
-        self.wait_clickable(self.VC_UPDATE).click()
-        self.wait_visibility_element(self.VM_NAME_INPUT).send_keys("update")
-        self.wait_clickable(self.VC_SUBMIT).click()
-
+    def update_vm(self,
+                  update_text=os.getenv("UPDATE_TEXT")):
+        self.wait_visibility_element(locator.COM_SELECT).click()
+        self.wait_clickable(locator.COM_UPDATE).click()
+        self.wait_visibility_element(locator.VM_NAME_INPUT).send_keys(update_text)
+        self.wait_clickable(locator.COM_SUBMIT).click()
+        self.wait_visibility_element(locator.VM_START_BTN,timeout=10)
+        element = self.wait_visibility_element(locator.COM_UPDATE_TEXT)
+        return element.text
+    
     def delete_vm(self):
-        self.wait_visibility_element(self.VC_DELETE).click()
-        self.wait_visibility_element(self.BS_CHECKBOX).click()
-        self.wait_visibility_element(self.NIC_CHECKBOX).click()
-        self.wait_visibility_element(self.SNET_CHECKBOX).click()
-        self.wait_visibility_element(self.VNET_CHECKBOX).click()
-        self.wait_clickable(self.VC_CHECK).click()
-        self.wait_clickable(self.VC_DEL_CONFIRM).click()
-        #알람뜨던데 alert 하ㅓ귀찮다....
-        time.sleep(30)
-
-        
-    
-    
-    
-    
+        self.wait_visibility_element(locator.COM_DELETE).click()
+        self.wait_visibility_element(locator.BS_CHECKBOX).click()
+        self.wait_visibility_element(locator.NIC_CHECKBOX).click()
+        self.wait_visibility_element(locator.SNET_CHECKBOX).click()
+        self.wait_visibility_element(locator.VNET_CHECKBOX).click()
+        self.wait_clickable(locator.COM_CHECK).click()
+        self.wait_clickable(locator.COM_DEL_CONFIRM).click()
+        try:
+            element = self.wait_visibility_element(locator.COM_DELETE_NOTI,timeout=60)
+            return element.is_displayed()
+        except TimeoutException:
+            raise TimeoutException(f"60초 대기후에도 삭제완료 알림창을 찾을 수 없음")
+        except Exception as e:
+            raise Exception(f"vm삭제중 예상치 못한 에러 발생:{e}")
+     
 #--------------VC---------------    
     def open_compute_vc(self):
         self.open_compute_menu()
-        self.wait_visibility_element(self.VC_BTN).click()
+        self.wait_visibility_element(locator.VC_BTN).click()
     
-    def create_compute_vc(self):
-        self.wait_visibility_element(self.VC_CREATE).click()
-        self.wait_presence(self.VM_NAME_INPUT).send_keys("Team1(E2E)-VC")
-        self.wait_clickable(self.VM_CONFIRM).click()
-
-    def read_compute_vc(self):
-        return self.wait_visibility_element(self.VC_SELECT).is_displayed()
+    def create_compute_vc(self,
+                          vc_name=os.getenv("VC_NAME")):
+        self.wait_visibility_element(locator.VC_CREATE).click()
+        self.wait_presence(locator.VM_NAME_INPUT).send_keys(vc_name)
+        self.wait_clickable(locator.VM_CONFIRM).click()
+        try:
+            element = self.wait_visibility_element(locator.COM_UPDATE, timeout=10)
+            return element.is_displayed()
+        except TimeoutException:
+            raise TimeoutException(f"10초 대기후에도 vc생성성공요소 찾지못함")
+        except Exception as e:
+            raise Exception(f"vc생성중 예상치 못한 에러 발생")
         
-    def update_compute_vc(self):
-        self.wait_visibility_element(self.VC_SELECT).click()
-        self.wait_clickable(self.VC_UPDATE).click()
-        self.wait_visibility_element(self.VM_NAME_INPUT).send_keys("update")
-        self.wait_clickable(self.VC_SUBMIT).click()
+    def read_compute_vc(self):
+        return self.wait_visibility_element(locator.COM_SELECT).is_displayed()
+        
+    def update_compute_vc(self,
+                          update_text=os.getenv("UPDATE_TEXT")):
+        self.wait_visibility_element(locator.COM_SELECT).click()
+        self.wait_clickable(locator.COM_UPDATE).click()
+        self.wait_visibility_element(locator.VM_NAME_INPUT).send_keys(update_text)
+        self.wait_clickable(locator.COM_SUBMIT).click()
+        self.wait_visibility_element(locator.VM_CONNECT_BTN,timeout=10)
+        element = self.wait_visibility_element(locator.COM_UPDATE_TEXT)
+        return element.text
     
     def delete_compute_vc(self):
-        self.wait_visibility_element(self.VC_DELETE).click()
-        self.wait_clickable(self.VC_CHECK).click()
-        self.wait_clickable(self.VC_DEL_CONFIRM).click()
-    
-    def compute_vc_loaded(self):
-        return self.wait_presence(self.VC_TEXT).is_displayed()
+        self.wait_visibility_element(locator.COM_DELETE).click()
+        self.wait_clickable(locator.COM_CHECK).click()
+        self.wait_clickable(locator.COM_DEL_CONFIRM).click()
+        try:
+            element = self.wait_visibility_element(locator.COM_DELETE_NOTI,timeout=30)
+            return element.is_displayed()
+        except TimeoutException:
+            raise TimeoutException(f"60초 대기후에도 삭제완료 알림창을 찾을 수 없음")
+        except Exception as e:
+            raise Exception(f"vc삭제중 예상치 못한 에러 발생:{e}")
