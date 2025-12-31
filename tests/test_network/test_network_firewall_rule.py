@@ -1,77 +1,79 @@
 import pytest
-from data.network_payloads import allow_all_rule
-
-from tests.test_network.network_base import (
-    patch_firewall_rules,
-    get_firewall_rules,
-)
+from config.config import Config
 
 
-# ======================================================
-# Firewall Rule Tests
-# ======================================================
+BASE_URL = f"{Config.API_URL}/network/public_ip"
 
-class TestNetFR:
 
-    def test_add_firewall_rule(self, api_client):
-        # NET-FR-01 방화벽 규칙 추가 (TCP)
-        rule = allow_all_rule()
-        rule["proto"] = "TCP"
+def public_ip_url(public_ip_id=None):
+    return f"{BASE_URL}/{public_ip_id}" if public_ip_id else BASE_URL
 
-        res, _ = patch_firewall_rules(api_client, [rule])
-        assert res.status_code == 200
 
-        res, rules = get_firewall_rules(api_client)
-        assert res.status_code == 200
-        assert len(rules) == 1
-        assert rules[0]["proto"] == "TCP"
-        assert rules[0]["action"] == "ACCEPT"
+# =========================
+# NET-IP-01 POST 생성
+# =========================
+def test_public_ip_post_create(api_client, session_state):
+    payload = {
+        "zone_id": Config.ZONE_ID,
+        "dr": False,
+        "ddos": True,
+        "tags": {}
+    }
 
-    def test_get_firewall_rules(self, api_client):
-        # NET-FR-02 방화벽 규칙 조회
-        rule = allow_all_rule()
-        rule["proto"] = "TCP"
+    res = api_client.post(public_ip_url(), json=payload)
+    assert res.status_code == 200
 
-        patch_firewall_rules(api_client, [rule])
+    body = res.json()
+    assert "id" in body
 
-        res, rules = get_firewall_rules(api_client)
-        assert res.status_code == 200
-        assert isinstance(rules, list)
-        assert len(rules) == 1
+    session_state["public_ip_id"] = body["id"]
 
-    def test_modify_firewall_rule(self, api_client):
-        # NET-FR-03 방화벽 규칙 수정 (UDP)
-        rule = allow_all_rule()
-        rule["proto"] = "UDP"
 
-        res, _ = patch_firewall_rules(api_client, [rule])
-        assert res.status_code == 200
+# =========================
+# NET-IP-02 GET 조회
+# =========================
+def test_public_ip_get_list(api_client):
+    res = api_client.get(public_ip_url())
+    assert res.status_code == 200
 
-        res, rules = get_firewall_rules(api_client)
-        assert rules[0]["proto"] == "UDP"
+    body = res.json()
+    assert isinstance(body, list)
 
-    def test_reorder_firewall_rules(self, api_client):
-        # NET-FR-05 방화벽 규칙 순서 변경
-        rule_tcp = allow_all_rule()
-        rule_tcp["proto"] = "TCP"
+    for item in body:
+        assert "id" in item
+        assert "ip" in item
+        assert item["status"] == "active"
 
-        rule_udp = allow_all_rule()
-        rule_udp["proto"] = "UDP"
 
-        res, _ = patch_firewall_rules(
-            api_client,
-            [rule_udp, rule_tcp],
-        )
-        assert res.status_code == 200
+# =========================
+# NET-IP-03 PATCH 수정
+# (연결 해제: attached_network_interface_id = null)
+# =========================
+def test_public_ip_patch_detach(api_client, session_state):
+    public_ip_id = session_state.get("public_ip_id")
+    assert public_ip_id
 
-        res, rules = get_firewall_rules(api_client)
-        assert rules[0]["proto"] == "UDP"
-        assert rules[1]["proto"] == "TCP"
+    payload = {
+        "attached_network_interface_id": None
+    }
 
-    def test_delete_firewall_rules(self, api_client):
-        # NET-FR-04 방화벽 규칙 삭제
-        res, _ = patch_firewall_rules(api_client, [])
-        assert res.status_code == 200
+    res = api_client.patch(
+        public_ip_url(public_ip_id),
+        json=payload
+    )
+    assert res.status_code == 200
 
-        res, rules = get_firewall_rules(api_client)
-        assert rules == []
+    body = res.json()
+    assert body["id"] == public_ip_id
+
+
+# =========================
+# NET-IP-04 DELETE 삭제
+# (NIC 미연결 상태여야 함)
+# =========================
+def test_public_ip_delete(api_client, session_state):
+    public_ip_id = session_state.get("public_ip_id")
+    assert public_ip_id
+
+    res = api_client.delete(public_ip_url(public_ip_id))
+    assert res.status_code == 200
