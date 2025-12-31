@@ -22,7 +22,7 @@ def browser():
 
 @pytest.fixture(scope="session")
 def browser_open(browser):
-    browser.get(Config.LOGIN_URL)
+    browser.get(Config.login_url)
     login_page = LoginPage(browser)
 
     main_page_instance = login_page.login()
@@ -54,7 +54,7 @@ def api_client(auth_token):
         "Content-Type": "application/json",
         "Accept": "*/*"
     })
-    session.base_url = f"{Config.API_URL}"
+    session.base_url = f"{Config.test_url1}"
     return session
 
 @pytest.fixture
