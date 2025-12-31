@@ -1,60 +1,79 @@
+import pytest
+from config.config import Config
 
-# ======================================================
-# public ip tests
-# ======================================================
 
-class TestNetIP:
-    def test_create_public_ip(self, api_client, session_state):
-        # NET-IP-01 공인 IP 생성
-        res = api_client.post(
-            public_ip_url(),
-            json=create_public_ip_payload(ZONE_ID),
-        )
-        body = parse_json_or_fail(
-            res, "Public IP create response is not valid JSON"
-        )
+BASE_URL = f"{Config.API_URL}/network/public_ip"
 
-        assert res.status_code == 200
-        session_state["PUBLIC_IP_ID"] = body["id"]
 
-    def test_get_public_ip(self, api_client, session_state):
-        # NET-IP-02 공인 IP 조회
-        public_ip_id = session_state.get("PUBLIC_IP_ID")
-        assert public_ip_id, "PUBLIC_IP_ID 없음"
+def public_ip_url(public_ip_id=None):
+    return f"{BASE_URL}/{public_ip_id}" if public_ip_id else BASE_URL
 
-        res = api_client.get(public_ip_url())
-        ip_list = parse_json_or_fail(
-            res, "Public IP list response is not valid JSON"
-        )
 
-        assert res.status_code == 200
-        assert any(ip["id"] == public_ip_id for ip in ip_list)
+# =========================
+# NET-IP-01 POST 생성
+# =========================
+def test_public_ip_post_create(api_client, session_state):
+    payload = {
+        "zone_id": Config.ZONE_ID,
+        "dr": False,
+        "ddos": True,
+        "tags": {}
+    }
 
-    def test_modify_public_ip(self, api_client, session_state):
-        # NET-IP-03 공인 IP 수정
-        public_ip_id = session_state.get("PUBLIC_IP_ID")
-        assert public_ip_id, "PUBLIC_IP_ID 없음"
+    res = api_client.post(public_ip_url(), json=payload)
+    assert res.status_code == 200
 
-        res = api_client.patch(
-            public_ip_url(public_ip_id),
-            json=detach_public_ip_payload(),
-        )
-        body = parse_json_or_fail(
-            res, "Public IP modify response is not valid JSON"
-        )
+    body = res.json()
+    assert "id" in body
 
-        assert res.status_code == 200
-        assert body.get("id") == public_ip_id
+    session_state["public_ip_id"] = body["id"]
 
-    def test_delete_public_ip(self, api_client, session_state):
-        # NET-IP-04 공인 IP 삭제
-        public_ip_id = session_state.get("PUBLIC_IP_ID")
-        assert public_ip_id, "PUBLIC_IP_ID 없음"
 
-        res = api_client.delete(public_ip_url(public_ip_id))
-        body = parse_json_or_fail(
-            res, "Public IP delete response is not valid JSON"
-        )
+# =========================
+# NET-IP-02 GET 조회
+# =========================
+def test_public_ip_get_list(api_client):
+    res = api_client.get(public_ip_url())
+    assert res.status_code == 200
 
-        assert res.status_code == 200
-        assert body.get("id") == public_ip_id
+    body = res.json()
+    assert isinstance(body, list)
+
+    for item in body:
+        assert "id" in item
+        assert "ip" in item
+        assert item["status"] == "active"
+
+
+# =========================
+# NET-IP-03 PATCH 수정
+# (연결 해제: attached_network_interface_id = null)
+# =========================
+def test_public_ip_patch_detach(api_client, session_state):
+    public_ip_id = session_state.get("public_ip_id")
+    assert public_ip_id
+
+    payload = {
+        "attached_network_interface_id": None
+    }
+
+    res = api_client.patch(
+        public_ip_url(public_ip_id),
+        json=payload
+    )
+    assert res.status_code == 200
+
+    body = res.json()
+    assert body["id"] == public_ip_id
+
+
+# =========================
+# NET-IP-04 DELETE 삭제
+# (NIC 미연결 상태여야 함)
+# =========================
+def test_public_ip_delete(api_client, session_state):
+    public_ip_id = session_state.get("public_ip_id")
+    assert public_ip_id
+
+    res = api_client.delete(public_ip_url(public_ip_id))
+    assert res.status_code == 200

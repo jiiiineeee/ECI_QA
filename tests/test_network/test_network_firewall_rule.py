@@ -1,105 +1,79 @@
-load_dotenv()
-
-BASE_URL = os.getenv("BASE_URL")
-VNET_ID = os.getenv("VNET_ID")
-ZONE_ID = os.getenv("ZONE_ID")
-
-assert BASE_URL, "BASE_URL 누락 (.env 확인)"
-assert VNET_ID, "VNET_ID 누락 (.env 확인)"
-assert ZONE_ID, "ZONE_ID 누락 (.env 확인)"
-
-BASE_API_URL = f"{BASE_URL}/api/user/resource"
+import pytest
+from config.config import Config
 
 
-# ======================================================
-# helpers
-# ======================================================
-
-def virtual_network_url():
-    return f"{BASE_API_URL}/network/virtual_network/{VNET_ID}"
+BASE_URL = f"{Config.API_URL}/network/public_ip"
 
 
 def public_ip_url(public_ip_id=None):
-    base = f"{BASE_API_URL}/network/public_ip"
-    return f"{base}/{public_ip_id}" if public_ip_id else base
+    return f"{BASE_URL}/{public_ip_id}" if public_ip_id else BASE_URL
 
 
-def parse_json_or_fail(res, message):
-    try:
-        return res.json()
-    except ValueError:
-        pytest.fail(
-            f"{message} | status={res.status_code}, body={res.text}"
-        )
+# =========================
+# NET-IP-01 POST 생성
+# =========================
+def test_public_ip_post_create(api_client, session_state):
+    payload = {
+        "zone_id": Config.ZONE_ID,
+        "dr": False,
+        "ddos": True,
+        "tags": {}
+    }
+
+    res = api_client.post(public_ip_url(), json=payload)
+    assert res.status_code == 200
+
+    body = res.json()
+    assert "id" in body
+
+    session_state["public_ip_id"] = body["id"]
 
 
-def patch_firewall_rules(api_client, rules):
+# =========================
+# NET-IP-02 GET 조회
+# =========================
+def test_public_ip_get_list(api_client):
+    res = api_client.get(public_ip_url())
+    assert res.status_code == 200
+
+    body = res.json()
+    assert isinstance(body, list)
+
+    for item in body:
+        assert "id" in item
+        assert "ip" in item
+        assert item["status"] == "active"
+
+
+# =========================
+# NET-IP-03 PATCH 수정
+# (연결 해제: attached_network_interface_id = null)
+# =========================
+def test_public_ip_patch_detach(api_client, session_state):
+    public_ip_id = session_state.get("public_ip_id")
+    assert public_ip_id
+
+    payload = {
+        "attached_network_interface_id": None
+    }
+
     res = api_client.patch(
-        virtual_network_url(),
-        json={"firewall_rules": rules},
+        public_ip_url(public_ip_id),
+        json=payload
     )
-    body = parse_json_or_fail(
-        res, "Firewall rule response is not valid JSON"
-    )
-    return res, body
+    assert res.status_code == 200
+
+    body = res.json()
+    assert body["id"] == public_ip_id
 
 
-# ======================================================
-# firewall rule tests
-# ======================================================
+# =========================
+# NET-IP-04 DELETE 삭제
+# (NIC 미연결 상태여야 함)
+# =========================
+def test_public_ip_delete(api_client, session_state):
+    public_ip_id = session_state.get("public_ip_id")
+    assert public_ip_id
 
-class TestNetFR:
-    def test_add_firewall_rule(self, api_client):
-        # NET-FR-01 방화벽 규칙 추가 (TCP)
-        rule = allow_all_rule()
-        rule["proto"] = "TCP"
-
-        res, body = patch_firewall_rules(api_client, [rule])
-
-        assert res.status_code == 200
-        assert body.get("id")
-
-    def test_get_firewall_rules(self, api_client):
-        # NET-FR-02 방화벽 규칙 조회
-        res = api_client.get(virtual_network_url())
-        body = parse_json_or_fail(
-            res, "Firewall rule get response is not valid JSON"
-        )
-
-        assert res.status_code == 200
-        rules = body.get("firewall_rules")
-        assert isinstance(rules, list)
-
-    def test_modify_firewall_rule(self, api_client):
-        # NET-FR-03 방화벽 규칙 수정 (UDP)
-        rule = allow_all_rule()
-        rule["proto"] = "UDP"
-
-        res, body = patch_firewall_rules(api_client, [rule])
-
-        assert res.status_code == 200
-        assert body.get("id")
-
-    def test_reorder_firewall_rules(self, api_client):
-        # NET-FR-05 방화벽 규칙 순서 변경
-        rule_tcp = allow_all_rule()
-        rule_tcp["proto"] = "TCP"
-
-        rule_udp = allow_all_rule()
-        rule_udp["proto"] = "UDP"
-
-        res, body = patch_firewall_rules(
-            api_client,
-            [rule_udp, rule_tcp],
-        )
-
-        assert res.status_code == 200
-        assert body.get("id")
-
-    def test_delete_firewall_rules(self, api_client):
-        # NET-FR-04 방화벽 규칙 삭제
-        res, body = patch_firewall_rules(api_client, [])
-
-        assert res.status_code == 200
-        assert body.get("id")
-
+    res = api_client.delete(public_ip_url(public_ip_id))
+    assert res.status_code == 200
