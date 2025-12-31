@@ -24,15 +24,19 @@ SAVE_BTN = (By.CSS_SELECTOR, "button[type='submit']")
 DISPLAYED_SIZE = (By.CSS_SELECTOR, "p.MuiTypography-root.MuiTypography-body2")
 BUCKET_NAME_IN_LIST = (By.CSS_SELECTOR, "p.MuiTypography-root.css-1isos28")
 SPECIFIC_SIZE_TEXT = "//p[contains(text(), '{size} GB')]"
-
-#상세페이지 삭제버튼
-DETAIL_DELETE_BTN = (By.CSS_SELECTOR, "button.MuiButton-outlinedError")
-# 팝업창 삭제버튼
+DETAIL_DELETE_BTN = (By.CSS_SELECTOR, "button.MuiButton-outlinedError") #팝업창
 POPUP_DELETE_CONFIRM_BTN = (By.CSS_SELECTOR, "button.MuiButton-containedError")
-# 사용자생성 팝업
 SUBMIT_USER_BTN = (By.CSS_SELECTOR, "button.MuiButton-containedPrimary:not([type='submit'])")
-# 팝업창 삭제버튼
 USER_CREATE_OPEN_BTN = (By.CSS_SELECTOR, "div.MuiBox-root button.MuiButton-containedPrimary")
+
 USER_EDIT_BTN = (By.CSS_SELECTOR, "button.MuiButton-containedPrimary") # 상세페이지 상단 '수정'
 USER_DELETE_OPEN_BTN = (By.CSS_SELECTOR, "button.MuiButton-outlinedError")
 USER_DELETE_CONFIRM_BTN = (By.CSS_SELECTOR, "div.MuiDialog-root button.MuiButton-containedError") #팝업내삭제버튼
+# 권한
+GRANT_ADD_OPEN_BTN = (By.XPATH, "//button[contains(., '권한 추가')]")
+SELECT_COMBOBOX = (By.CSS_SELECTOR, "div[role='combobox']")
+SELECT_LIST_ITEM = (By.CSS_SELECTOR, "li.MuiMenuItem-root")
+GRANTED_BUCKET_NAME = (By.CSS_SELECTOR, "table.MuiTable-root p.MuiTypography-body2")
+GRANT_EDIT_BTN = (By.CSS_SELECTOR, "button[aria-label='권한 수정']")
+GRANT_PERMISSION_TEXT = (By.XPATH, "//td[contains(@class, 'MuiTableCell-body')]")
+GRANT_DELETE_ICON = (By.CSS_SELECTOR, "button[aria-label='권한 삭제']")

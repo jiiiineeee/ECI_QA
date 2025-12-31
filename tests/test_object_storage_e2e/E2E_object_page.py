@@ -1,8 +1,9 @@
 from selenium.webdriver.common.by import By
 from pages.main_page import MainPage
 from utils import locator
-import time
 from selenium.webdriver.common.keys import Keys
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
 
 class E2EObjectPage(MainPage):
     def __init__(self, driver):
@@ -80,7 +81,6 @@ class E2EObjectPage(MainPage):
     def select_bucket_from_list(self, bucket_name):
         for _ in range(3):
             self.driver.refresh()
-            time.sleep(1) #생성 후 리스트에 반영 시간 걸림
             
             elements = self.wait_visibility_all_element(locator.BUCKET_NAME_IN_LIST)
             
@@ -130,3 +130,44 @@ class E2EObjectPage(MainPage):
         
         popup_del_btn = self.wait_visibility_element(locator.USER_DELETE_CONFIRM_BTN)
         self.driver.execute_script("arguments[0].click();", popup_del_btn)
+
+    def grant_permission(self, bucket_name, permission_type):
+        self.wait_visibility_element(locator.GRANT_ADD_OPEN_BTN).click()
+        dropdowns = self.wait_visibility_all_element(locator.SELECT_COMBOBOX)
+
+        dropdowns[0].click() # 첫 번째 버킷 선택
+        items = self.wait_visibility_all_element(locator.SELECT_LIST_ITEM)
+        for item in items:
+            if item.text.strip() == bucket_name:
+                item.click()
+                break
+        
+        dropdowns[1].click() # 두 번째 권한 선택
+        items = self.wait_visibility_all_element(locator.SELECT_LIST_ITEM)
+        for item in items:
+            if item.text.strip() == permission_type:
+                item.click()
+                break
+    
+        self.wait_visibility_element(locator.SAVE_BTN).click()
+
+    def edit_permission(self, new_permission_type):
+        self.wait_visibility_element(locator.GRANT_EDIT_BTN).click()
+
+        dropdowns = self.wait_visibility_all_element(locator.SELECT_COMBOBOX)
+        dropdowns[1].click()
+
+        items = self.wait_visibility_all_element(locator.SELECT_LIST_ITEM)
+        for item in items:
+            if item.text.strip() == new_permission_type:
+                item.click()
+                break
+
+        self.wait_visibility_element(locator.SAVE_BTN).click()
+
+    def delete_permission_and_wait(self):
+        self.wait_visibility_element(locator.GRANT_DELETE_ICON).click()
+        
+        # 2. 팝업창의 빨간색 [삭제] 버튼 클릭
+        # (로케이터 이름은 실제 파일에 정의된 것을 사용하세요)
+        self.wait_visibility_element(locator.USER_DELETE_CONFIRM_BTN).click()

@@ -6,7 +6,7 @@ from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.common.by import By
 
 class TestUserE2E:
-    test_user = "t1user20261"
+    test_user = "t1user"
 
     @pytest.fixture(autouse=True)
     def setup(self, browser_open):
@@ -52,5 +52,4 @@ class TestUserE2E:
                 break 
             except:
                 self.driver.refresh()
-
         assert is_deleted == True, f"사용자 삭제 실패"

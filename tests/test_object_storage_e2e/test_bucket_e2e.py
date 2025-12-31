@@ -1,9 +1,12 @@
 import pytest
 from tests.test_object_storage_e2e.E2E_object_page import E2EObjectPage
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support import expected_conditions as EC
 import time
 
 class TestBucketE2E:
-    test_name = "team1-bucket-1231"
+    test_name = "team1-bucket"
 
     @pytest.fixture(autouse=True)
     def setup(self, browser_open): # 테스트 시작 전 항상 버킷 목록 페이지로 이동
@@ -31,9 +34,12 @@ class TestBucketE2E:
         self.e2e_page.select_bucket_from_list(self.test_name)
         self.e2e_page.delete_bucket()
 
-        time.sleep(2) # 목록에서 삭제되는데 시간필요
-        self.driver.refresh()
-    
-        is_exist = self.e2e_page.verify_bucket_in_list(self.test_name)
-        
-        assert is_exist == False, f"버킷 '{self.test_name}'이 삭제되지 않고 목록에 남아있습니다."
+        is_deleted = False
+        for i in range(3):
+            self.driver.refresh()
+            bucket_locator = (By.XPATH, f"//td[contains(., '{self.test_name}')]")
+                
+            WebDriverWait(self.driver, 3).until(EC.invisibility_of_element_located(bucket_locator))
+            is_deleted = True
+            
+        assert is_deleted == True, f"버킷 '{self.test_name}' 삭제 실패 (목록에 여전히 남아있음)"
