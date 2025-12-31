@@ -35,7 +35,7 @@ class NetworkAPI:
         return response
     
     def get_uuid_name(self, endpoint, name):
-        response = self.get_network_api(f"{endpoint}?skip=0&count=50")
+        response = self.get_network_api(f"{endpoint}?skip=0&count=80")
         data = response.json()
 
         for i in data:

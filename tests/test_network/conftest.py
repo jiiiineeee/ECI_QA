@@ -80,41 +80,42 @@ def network_api(api_client):
     return NetworkAPI(api_client)
 
 @pytest.fixture
-def create_nic_uuid(network_api, create_subnet_uuid):
-    if not create_subnet_uuid:
+def create_nic_uuid(network_api, create_subnet_uuid, request):
+    subnet_id = create_subnet_uuid["id"] if isinstance(create_subnet_uuid, dict) else create_subnet_uuid
+    
+    if not subnet_id:
         return None
     
     endpoint = "network_interface"
-    nic_id = None
-    nic_base_payload["attached_subnet_id"] = create_subnet_uuid
-    
-    
-    response = network_api.post_network_api(endpoint, **nic_base_payload)
- 
-    if response.status_code in [200, 201]:
-        nic_id = response.json().get("id")
-        print(f"\nNIC ID: {nic_id}")
-    else:
-        print(f"\n상태코드: {response.status_code}, 사유: {response.text}")
+    target_name = request.param if hasattr(request, "param") else getattr(request.node.instance, "test_name", "team1-test-data")
 
-    yield nic_id
+    payload = {**nic_base_payload, "name": target_name, "attached_subnet_id": subnet_id}
+    
+    response = network_api.post_network_api(endpoint, **payload)
+    nic_id = response.json().get("id") if response.status_code in [200, 201] else None
+
+    yield {"id": nic_id, "name": target_name}
 
     if nic_id:
         network_api.delete_network_api(endpoint, nic_id)
         print(f"\n네트워크 인터페이스 삭제됨: {nic_id}")
 
 @pytest.fixture
-def create_subnet_uuid(network_api, create_vn_uuid):
-    if not create_vn_uuid:
+def create_subnet_uuid(network_api, create_vn_uuid, request):
+    vn_id = create_vn_uuid["id"] if isinstance(create_vn_uuid, dict) else create_vn_uuid
+    
+    if not vn_id:
         return None
 
     endpoint = "subnet"
-    nic_base_payload["attached_network_id"] =  create_vn_uuid
+    target_name = request.param if hasattr(request, "param") else getattr(request.node.instance, "test_name", "team1-test-data")
+
+    payload = {**nic_base_payload, "name": target_name, "attached_network_id": vn_id}
     
-    response = network_api.post_network_api(endpoint, **nic_base_payload)
+    response = network_api.post_network_api(endpoint, **payload)
     subnet_id = response.json().get("id") if response.status_code in [200, 201] else None
 
-    yield subnet_id 
+    yield {"id": subnet_id, "name": target_name}
 
     if subnet_id:
         network_api.delete_network_api(endpoint, subnet_id)
@@ -122,16 +123,13 @@ def create_subnet_uuid(network_api, create_vn_uuid):
 @pytest.fixture
 def create_vn_uuid(network_api, request):
     endpoint = "virtual_network"
-    target_name = getattr(request.node.instance, "test_name", "api-auto-default")
-    if hasattr(request, "param"): 
-        target_name = request.param
+  
+    target_name = request.param if hasattr(request, "param") else getattr(request.node.instance, "test_name", "team1-test-data")
 
     payload = {**nic_base_payload, "name": target_name}
-    
     response = network_api.post_network_api(endpoint, **payload)
     vn_id = response.json().get("id") if response.status_code in [200, 201] else None
-    
-    yield vn_id  # 기존처럼 vn_id만 반환하므로 API 테스트 코드는 그대로 유지됨
+    yield {"id": vn_id, "name": target_name}
 
     if vn_id:
         network_api.delete_network_api(endpoint, vn_id)
@@ -157,5 +155,6 @@ def network_E2E_cleanup(network_api):
         if uuid:
             network_api.delete_network_api(endpoint, uuid)
     yield _do_cleanup
+
 
     
