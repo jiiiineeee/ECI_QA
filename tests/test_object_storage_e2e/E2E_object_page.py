@@ -165,9 +165,24 @@ class E2EObjectPage(MainPage):
 
         self.wait_visibility_element(locator.SAVE_BTN).click()
 
-    def delete_permission_and_wait(self):
+    def select_user_from_list(self, user_name):
+        for _ in range(3):
+            self.driver.refresh()
+            # USER_NAME_LIST는 locator.py에 정의된 사용자 이름 리스트 로케이터
+            elements = self.wait_visibility_all_element(locator.USER_NAME_LIST)
+            for el in elements:
+                if user_name == el.text.strip():
+                    self.driver.execute_script("arguments[0].click();", el)
+                    return
+        raise Exception(f"사용자를 찾을수없음")
+
+    def delete_permission_and_wait(self, bucket_name):
+        self.driver.refresh()
         self.wait_visibility_element(locator.GRANT_DELETE_ICON).click()
-        
-        # 2. 팝업창의 빨간색 [삭제] 버튼 클릭
-        # (로케이터 이름은 실제 파일에 정의된 것을 사용하세요)
         self.wait_visibility_element(locator.USER_DELETE_CONFIRM_BTN).click()
+
+        try:
+            permission_row = (By.XPATH, f"//td[contains(., '{bucket_name}')]")
+            WebDriverWait(self.driver, 5).until(EC.invisibility_of_element_located(permission_row))
+        except:
+            self.driver.refresh()

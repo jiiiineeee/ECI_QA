@@ -40,3 +40,4 @@ GRANTED_BUCKET_NAME = (By.CSS_SELECTOR, "table.MuiTable-root p.MuiTypography-bod
 GRANT_EDIT_BTN = (By.CSS_SELECTOR, "button[aria-label='권한 수정']")
 GRANT_PERMISSION_TEXT = (By.XPATH, "//td[contains(@class, 'MuiTableCell-body')]")
 GRANT_DELETE_ICON = (By.CSS_SELECTOR, "button[aria-label='권한 삭제']")
+USER_NAME_LIST = (By.CSS_SELECTOR, "p.MuiTypography-root.css-1isos28")
