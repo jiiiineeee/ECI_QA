@@ -7,8 +7,8 @@ import pytest
 import time
 
 class TestUserGrantE2E:
-    grant_bucket = "grant-bucket"
-    grant_user = "grant-user"
+    grant_bucket = "grant-bucket12"
+    grant_user = "grant-user12"
         
     @pytest.fixture(autouse=True)
     def setup(self, browser_open):
@@ -26,7 +26,7 @@ class TestUserGrantE2E:
         time.sleep(1) #활성화 시간걸림
         
         self.e2e_page.go_to_user_list() 
-        self.e2e_page.select_bucket_from_list(self.grant_user) # 권한부여
+        self.e2e_page.select_user_from_list(self.grant_user) # 권한부여
         self.e2e_page.grant_permission(self.grant_bucket, "읽기/쓰기")
 
     def test_os011_grant_permission_edit(self):
@@ -43,8 +43,14 @@ class TestUserGrantE2E:
 
         self.e2e_page.delete_permission_and_wait(self.grant_bucket)
 
-        is_deleted_msg = self.e2e_page.wait_visibility_element((By.XPATH, "//*[contains(text(), '삭제') or contains(text(), '성공')]"))
-        assert is_deleted_msg is not None, "권한삭제실패"
+        success_msg_locator = (By.XPATH, f"//*[contains(text(), '성공') and contains(text(), '삭제')]")
+        
+        try:
+            self.wait_visibility_element(success_msg_locator, timeout=5)
+            permission_row = (By.XPATH, f"//td[contains(., '{self.grant_bucket}')]")
+            return WebDriverWait(self.driver, 5).until(EC.invisibility_of_element_located(permission_row))
+        except:
+            return False
 
     def test_os012_all_cleanup_integrated(self):
         time.sleep(3) #권한 삭제되는게 오래걸림

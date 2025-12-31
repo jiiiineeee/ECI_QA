@@ -6,7 +6,7 @@ from selenium.webdriver.support import expected_conditions as EC
 import time
 
 class TestBucketE2E:
-    test_name = "team1-bucket"
+    test_name = "team1-bucket11"
 
     @pytest.fixture(autouse=True)
     def setup(self, browser_open): # 테스트 시작 전 항상 버킷 목록 페이지로 이동
@@ -35,11 +35,15 @@ class TestBucketE2E:
         self.e2e_page.delete_bucket()
 
         is_deleted = False
-        for i in range(3):
-            self.driver.refresh()
-            bucket_locator = (By.XPATH, f"//td[contains(., '{self.test_name}')]")
-                
-            WebDriverWait(self.driver, 3).until(EC.invisibility_of_element_located(bucket_locator))
-            is_deleted = True
+        bucket_locator = (By.XPATH, f"//td[contains(., '{self.test_name}')]")
+        for i in range(5):
+            self.e2e_page.go_to_bucket_list() # 목록 갱신 (메뉴 클릭)
             
+            try:
+                WebDriverWait(self.driver, 3).until(EC.invisibility_of_element_located(bucket_locator))
+                is_deleted = True
+                break 
+            except:
+                time.sleep(1) # 서버 처리를 위한 아주 짧은 여유
+
         assert is_deleted == True, f"버킷 '{self.test_name}' 삭제 실패 (목록에 여전히 남아있음)"
