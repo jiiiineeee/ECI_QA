@@ -1,6 +1,7 @@
 import requests
 from config.config import Config
 import os
+from data import network_payloads
 
 class NetworkAPI:
     def __init__(self, session):
@@ -9,12 +10,7 @@ class NetworkAPI:
         self._name_count = 0
     
     def base_payload(self, **kwargs):
-        payload = {
-            "name": f"team1-test-{self._name_count}",
-            "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
-            "attached_subnet_id":"63eb39f1-1706-476c-aea4-c68a0fdfba72",
-            "dr":"false"
-        }
+        payload = network_payloads.network_nic_payload()
         payload.update(kwargs)
         return payload
 
@@ -37,4 +33,15 @@ class NetworkAPI:
         response = self.session.delete(f"{self.base_url}/{endpoint}/{uuid}")
         print(f"Response JSON: {response.json()}") 
         return response
+    
+    def get_uuid_name(self, endpoint, name):
+        response = self.get_network_api(f"{endpoint}?skip=0&count=80")
+        data = response.json()
+
+        for i in data:
+            if i.get("name") == name:
+                return i.get("id")
+        
+        return None
+
     

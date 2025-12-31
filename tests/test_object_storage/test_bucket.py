@@ -1,4 +1,5 @@
 import pytest
+from data.object_payload import get_bucket_create_payload, get_bucket_update_payload
 
 class TestBucketList: #Get
     def test_get_bucket_list_details(self, api_client):
@@ -37,12 +38,7 @@ class TestBucket: #Post
         for i in range(3):
             new_name = get_next_name("bucket")
     
-            payload = {
-                "name": new_name,
-                "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
-                "size_gib": 10,
-                "tags": {}
-            }
+            payload = get_bucket_create_payload(new_name)
             
             response = api_client.post(endpoint, json=payload)
             

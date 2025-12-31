@@ -1,3 +1,7 @@
+from datetime import datetime
+
+# data/network_payloads.py
+
 # ---------- Firewall rule payloads ----------
 
 def allow_all_rule():
@@ -25,4 +29,13 @@ def create_public_ip_payload(zone_id: str):
 def detach_public_ip_payload():
     return {
         "attached_network_interface_id": None,
+    }
+
+def network_nic_payload():
+    return {
+        "name": f"team1-test-data",
+        "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+        "dr":"false",
+        "network_gw":"192.168.0.1/24",
+        "network_cidr":"192.168.0.0/16"
     }

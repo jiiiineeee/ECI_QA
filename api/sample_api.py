@@ -1,5 +1,5 @@
 import requests
-from config.sample_config import Config
+from config.config import Config
 
 class UserAPI:
     def __init__(self,accessToken=None):
