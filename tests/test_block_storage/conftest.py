@@ -179,16 +179,22 @@ def go_to_last_page(driver):
             time.sleep(1)
             continue
 
-def create_blockstorage(driver, new_name):
-    name = driver.wait_visibility_element((By.NAME, "name"), timeout=10)
+def create_blockstorage(page, new_name):
+    name = page.wait_visibility_element((By.NAME, "name"), timeout=10)
     name.send_keys(cmd_key + "a")
     name.send_keys(Keys.BACKSPACE)
     name.send_keys(new_name)
-    driver.wait_clickable((By.XPATH, "//button[text()='생성']"), timeout=10).click()
+    page.wait_clickable((By.XPATH, "//button[text()='생성']"), timeout=10).click()
 
-def edit_name(driver, new_name):
-    name = driver.wait_visibility_element((By.NAME, "name"), timeout=10)
+def edit_name(page, new_name):
+    name = page.wait_visibility_element((By.NAME, "name"), timeout=10)
     name.send_keys(cmd_key + "a")
     name.send_keys(Keys.BACKSPACE)
+    page.wait_clickable((By.XPATH, "//button[text()='수정']"), timeout=10).click()
     name.send_keys(new_name)
-    driver.wait_clickable((By.XPATH, "//button[text()='저장']"), timeout=10).click()
+    page.wait_clickable((By.XPATH, "//button[text()='저장']"), timeout=10).click()
+
+def delete_block_storage(page):
+    page.wait_clickable((By.XPATH, "//td[text()='disk-t1-1']"), timeout=10).click()
+    page.wait_clickable((By.XPATH, "//button[text()='삭제']"), timeout=10).click()
+    page.wait_clickable((By.XPATH, "//button[contains(@class, 'MuiButton-containedError') and text()='삭제']"), timeout=10).click()

@@ -5,7 +5,7 @@ from selenium.webdriver.common.by import By
 import platform
 from selenium.webdriver.common.keys import Keys
 
-from tests.test_block_storage.conftest import create_blockstorage, goto_block_storage_page, goto_snapshot_page, wait_for_invisibility_with_refresh, go_to_last_page, edit_name
+from tests.test_block_storage.conftest import create_blockstorage, delete_block_storage, goto_block_storage_page, goto_snapshot_page, wait_for_invisibility_with_refresh, go_to_last_page, edit_name
 
 cmd_key = Keys.COMMAND if platform.system() == "Darwin" else Keys.CONTROL
 
@@ -27,7 +27,7 @@ class TestBlockStorageE2E:
         goto_block_storage_page(browser_open)
         go_to_last_page(browser_open)
         page.wait_clickable((By.XPATH, "//td[text()='disk-t1']"), timeout=10).click()
-        edit_name(browser_open, "disk-t1-1")
+        edit_name(page, "disk-t1-1")
 
         assert page.wait_visibility_element((By.XPATH, "//h5[contains(text(), 'disk-t1-1')]"), timeout=10), "블록 스토리지 수정 실패"
 
@@ -37,9 +37,7 @@ class TestBlockStorageE2E:
         goto_block_storage_page(browser_open)
         go_to_last_page(browser_open)
 
-        page.wait_clickable((By.XPATH, "//td[text()='disk-t1-1']"), timeout=10).click()
-        page.wait_clickable((By.XPATH, "//button[text()='삭제']"), timeout=10).click()
-        page.wait_clickable((By.XPATH, "//button[contains(@class, 'MuiButton-containedError') and text()='삭제']"), timeout=10).click()
+        delete_block_storage(page)
 
         assert wait_for_invisibility_with_refresh(browser_open, (By.XPATH, "//td[text()='disk-t1-1']"), timeout=10, interval=2), "블록 스토리지 삭제 실패"
 
