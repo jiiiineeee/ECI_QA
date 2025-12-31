@@ -2,7 +2,7 @@ import pytest
 
 class TestError:
         def test_bs_error_409(self, api_client, block_storage_for_delete):# 이미 삭제된 블록 스토리지 삭제 시도
-                storage_endpoint = f"{api_client.base_url}/storage/block_storage/"f"{block_storage_for_delete}"
+                storage_endpoint = f"{api_client.BASE_URL}/storage/block_storage/"f"{block_storage_for_delete}"
                 
                 response = api_client.delete(storage_endpoint) # 첫번째 삭제 시도
                 print("STATUS_CODE:", response.status_code)
@@ -14,7 +14,7 @@ class TestError:
                 assert response.status_code == 409
 
         def test_snapshot_error_409_1(self, api_client, snapshot):# 이미 삭제중인 스냅샷 삭제 시도
-                storage_endpoint = f"{api_client.base_url}/storage/block_storage/snapshot/{snapshot}"
+                storage_endpoint = f"{api_client.BASE_URL}/storage/block_storage/snapshot/{snapshot}"
 
                 response = api_client.delete(storage_endpoint)
                 print("STATUS_CODE:", response.status_code)
@@ -32,7 +32,7 @@ class TestError:
                 "block_storage_id":"12345678901234567890123456789012"
                 }   
 
-                storage_endpoint = f"{api_client.base_url}/storage/block_storage/snapshot"
+                storage_endpoint = f"{api_client.BASE_URL}/storage/block_storage/snapshot"
                 response = api_client.post(storage_endpoint, json=payload)
 
                 print("STATUS_CODE::", response.status_code)
@@ -46,7 +46,7 @@ class TestError:
                 "block_storage_id":"12345678901234567890123456789012"
                 }   
 
-                storage_endpoint = f"{api_client.base_url}/storage/block_storage/snapshot"
+                storage_endpoint = f"{api_client.BASE_URL}/storage/block_storage/snapshot"
                 response = api_client.post(storage_endpoint, json=payload)
 
                 print("STATUS_CODE::", response.status_code)
@@ -63,7 +63,7 @@ class TestError:
                 "tags":{}
                 }   
 
-                storage_endpoint = f"{api_client.base_url}/storage/block_storage/snapshot_scheduler"
+                storage_endpoint = f"{api_client.BASE_URL}/storage/block_storage/snapshot_scheduler"
                 response = api_client.post(storage_endpoint, json=payload)
 
                 print("STATUS_CODE::", response.status_code)
@@ -80,7 +80,7 @@ class TestError:
                 "snapshot_id": None
                 }
 
-                storage_endpoint = f"{api_client.base_url}/storage/block_storage"
+                storage_endpoint = f"{api_client.BASE_URL}/storage/block_storage"
                 response = api_client.post(storage_endpoint, json=payload)
 
                 print("STATUS_CODE::", response.status_code)
@@ -94,7 +94,7 @@ class TestError:
                 "block_storage_id":"123"
                 }   
 
-                storage_endpoint = f"{api_client.base_url}/storage/block_storage/snapshot"
+                storage_endpoint = f"{api_client.BASE_URL}/storage/block_storage/snapshot"
                 response = api_client.post(storage_endpoint, json=payload)
 
                 print("STATUS_CODE::", response.status_code)
@@ -108,7 +108,7 @@ class TestError:
                 "block_storage_id":"123"
                 }   
 
-                storage_endpoint = f"{api_client.base_url}/storage/block_storage/snapshot_scheduler"
+                storage_endpoint = f"{api_client.BASE_URL}/storage/block_storage/snapshot_scheduler"
                 response = api_client.post(storage_endpoint, json=payload)
 
                 print("STATUS_CODE::", response.status_code)

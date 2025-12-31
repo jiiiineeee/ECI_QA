@@ -1,4 +1,3 @@
-# config/config.py
 import os
 from dotenv import load_dotenv
 
@@ -14,8 +13,8 @@ class Config:
     # =====================
     # urls (official)
     # =====================
-    BASE_URL = os.getenv("BASE_URL")        # portal
-    LOGIN_URL = os.getenv("LOGIN_URL")      # login entry
+    BASE_URL = os.getenv("BASE_URL")
+    TEST_URL = os.getenv("TEST_URL")
 
     API_URL = f"{BASE_URL}/api/user/resource"
 

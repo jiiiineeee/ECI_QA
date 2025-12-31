@@ -2,6 +2,7 @@ import os
 import pytest
 import requests
 from dotenv import load_dotenv
+from config.config import Config
 
 load_dotenv()
 
@@ -13,8 +14,6 @@ EXPIRED_API_TOKEN = os.getenv("EXPIRED_API_TOKEN")
 assert BASE_URL, "BASE_URL 누락 (.env 확인)"
 assert VNET_ID, "VNET_ID 누락 (.env 확인)"
 
-BASE_API_URL = f"{BASE_URL}/api/user/resource"
-
 
 # ======================================================
 # helpers
@@ -22,7 +21,7 @@ BASE_API_URL = f"{BASE_URL}/api/user/resource"
 
 def protected_url():
     # ✅ 인증/권한/에러 규약이 안정적인 리소스 API
-    return f"{BASE_API_URL}/network/virtual_network/{VNET_ID}"
+    return f"{Config.API_URL}/network/virtual_network/{VNET_ID}"
 
 
 def parse_json_or_text(res):
@@ -120,7 +119,7 @@ class TestRoutingError404:
     def test_404_wrong_path(self):
         # ER-404-01
         res = requests.get(
-            f"{BASE_API_URL}/network/virtual_net/{VNET_ID}"
+            f"{Config.API_URL}/network/virtual_net/{VNET_ID}"
         )
 
         body = parse_json_or_text(res)

@@ -3,7 +3,7 @@ from data.object_payload import get_bucket_create_payload, get_bucket_update_pay
 
 class TestBucketList: #Get
     def test_get_bucket_list_details(self, api_client):
-        endpoint = f"{api_client.base_url}/storage/object_storage"
+        endpoint = f"{api_client.BASE_URL}/storage/object_storage"
         params = {"count": 50}
 
         response = api_client.get(endpoint, params=params)
@@ -33,7 +33,7 @@ class TestBucketList: #Get
 
 class TestBucket: #Post
     def test_create_bucket_simple(self, api_client, get_next_name):
-        endpoint = f"{api_client.base_url}/storage/object_storage"
+        endpoint = f"{api_client.BASE_URL}/storage/object_storage"
         
         for i in range(3):
             new_name = get_next_name("bucket")
@@ -62,7 +62,7 @@ class TestBucketPatch: #patch
         #print(f"\n[INFO] 패치 대상 버킷: {bucket_name} (ID: {bucket_id})")
 
         # PATCH
-        patch_url = f"{api_client.base_url}/storage/object_storage/{bucket_id}"
+        patch_url = f"{api_client.BASE_URL}/storage/object_storage/{bucket_id}"
         payload = {"size_gib": 20}
         
         patch_response = api_client.patch(patch_url, json=payload)
@@ -84,7 +84,7 @@ class TestBucketDelete: #Delete
         #print(f"\n삭제 시도할 버킷: {bucket_name} (ID: {bucket_id})")
 
         # 삭제 요청
-        delete_url = f"{api_client.base_url}/storage/object_storage/{bucket_id}"
+        delete_url = f"{api_client.BASE_URL}/storage/object_storage/{bucket_id}"
         response = api_client.delete(delete_url)
 
         assert response.status_code in [200, 202, 204], f"삭제 실패: {response.text}"
