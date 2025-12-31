@@ -1,6 +1,4 @@
 import pytest
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
 
 from config.config import Config
 from pages.public_ip_page import PublicIPPage
@@ -8,42 +6,69 @@ from tests.test_network.network_base import ensure_logged_in
 
 
 @pytest.mark.e2e
-def test_public_ip_full_flow_e2e(browser):
-    wait = WebDriverWait(browser, 20)
+class TestPublicIPE2E:
+
+    @pytest.fixture(scope="class")
+    def session_state(self):
+        """
+        테스트 간 공유 상태
+        """
+        return {}
+
+    @pytest.fixture(autouse=True)
+    def setup(self, browser):
+        self.browser = browser
+
+        # 로그인 보장
+        ensure_logged_in(self.browser)
+
+        # 공인 IP 리스트 이동
+        self.browser.get(f"{Config.LOGIN_URL}/network/public-ip")
+        self.page = PublicIPPage(self.browser)
+        self.page.wait_page_loaded()
 
     # ======================
-    # 1. 로그인 보장
+    # NET-IP-E2E-01 생성
     # ======================
-    ensure_logged_in(browser)
+    def test_add_public_ip(self, session_state):
+        created_ip = self.page.create_public_ip_and_get_new_ip()
+        assert created_ip
+
+        session_state["public_ip"] = created_ip
 
     # ======================
-    # 2. 공인 IP 리스트 이동
+    # NET-IP-E2E-02 조회
     # ======================
-    browser.get(f"{Config.LOGIN_URL}/network/public-ip")
-    page = PublicIPPage(browser)
-    page.wait_page_loaded()
+    def test_get_public_ip(self, session_state):
+        ip = session_state.get("public_ip")
+        assert ip
+
+        # 리스트에 존재하는지만 확인
+        self.page.open_public_ip_by_ip(ip)
 
     # ======================
-    # 3. 생성 + 방금 생성된 IP 확보
+    # NET-IP-E2E-03 수정
+    # (NIC 연결 → 해제)
     # ======================
-    created_ip = page.create_public_ip_and_get_new_ip()
+    def test_modify_public_ip(self, session_state):
+        ip = session_state.get("public_ip")
+        assert ip
+
+        # 상세 진입
+        self.page.open_public_ip_by_ip(ip)
+
+        # NIC 연결
+        self.page.attach_network_interface()
+
+        # 이미 상세 화면이므로 다시 찾지 말고 바로 수정
+        self.page.detach_network_interface()
 
     # ======================
-    # 4. 방금 생성한 IP 상세 진입
+    # NET-IP-E2E-04 삭제
     # ======================
-    page.open_public_ip_by_ip(created_ip)
+    def test_delete_public_ip(self, session_state):
+        ip = session_state.get("public_ip")
+        assert ip
 
-    # ======================
-    # 5. 수정 1회차 → NIC 연결
-    # ======================
-    page.attach_network_interface()
-
-    # ======================
-    # 6. 수정 2회차 → NIC 해제
-    # ======================
-    page.detach_network_interface()
-
-    # ======================
-    # 7. 삭제
-    # ======================
-    page.delete_public_ip()
+        self.page.open_public_ip_by_ip(ip)
+        self.page.delete_public_ip()

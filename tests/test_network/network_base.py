@@ -11,23 +11,34 @@ from utils import locator
 # ======================================================
 # Login Helper (E2E 공통)
 # ======================================================
-
-def ensure_logged_in(browser, timeout=5):
+def ensure_logged_in(browser, timeout=10):
+    """
+    - 이미 로그인된 경우: 아무것도 안 함
+    - 로그인 안 된 경우: 로그인 페이지 이동 → 로그인 수행
+    """
     wait = WebDriverWait(browser, timeout)
 
-    # 현재 페이지에서 이미 로그인 여부 먼저 확인
-    if browser.find_elements(*locator.PROFILE_BTN):
+    if (
+        Config.LOGIN_URL in browser.current_url
+        and browser.find_elements(*locator.PROFILE_BTN)
+    ):
         return
 
-    # 로그인 안 된 경우에만 로그인 페이지 이동
     browser.get(Config.LOGIN_URL)
 
     try:
-        wait.until(EC.visibility_of_element_located(locator.USERNAME_INPUT))
+        wait.until(
+            EC.visibility_of_element_located(locator.USERNAME_INPUT)
+        )
+
         LoginPage(browser).login()
-        wait.until(EC.visibility_of_element_located(locator.PROFILE_BTN))
+
+        wait.until(
+            EC.visibility_of_element_located(locator.PROFILE_BTN)
+        )
+
     except TimeoutException:
-        raise AssertionError("로그인 실패")
+        raise AssertionError("로그인 실패 (ensure_logged_in)")
 
 
 # ======================================================

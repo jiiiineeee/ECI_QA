@@ -27,6 +27,9 @@ MODAL_CREATE_BTN=(By.CSS_SELECTOR,"button[type='submit']")
 PUBLIC_IP_TABLE_ROWS=(By.CSS_SELECTOR,"tbody.MuiTableBody-root tr")
 PUBLIC_IP_ROW_IP_CELL=(By.CSS_SELECTOR,"td:first-child")
 
+ZONE_DROPDOWN = (By.CSS_SELECTOR, "div.MuiSelect-select")
+ZONE_OPTION = (By.CSS_SELECTOR, "li.MuiMenuItem-root")
+
 NIC_AUTOCOMPLETE_INPUT=(By.CSS_SELECTOR,"input.MuiAutocomplete-input")
 NIC_DROPDOWN_BTN=(By.CSS_SELECTOR,"button[aria-label='Open']")
 NIC_OPTION=(By.CSS_SELECTOR,"li[role='option']")
