@@ -2,6 +2,7 @@ from selenium.webdriver.common.by import By
 from pages.main_page import MainPage
 from utils import locator
 import time
+from selenium.webdriver.common.keys import Keys
 
 class E2EObjectPage(MainPage):
     def __init__(self, driver):
@@ -31,6 +32,7 @@ class E2EObjectPage(MainPage):
         return self.verify_url("bucket")
     
     def go_to_user_list(self):
+        self.click_menu("오브젝트 스토리지")
         self.click_menu("사용자")
 
     def user_list_displayed(self):
@@ -99,3 +101,32 @@ class E2EObjectPage(MainPage):
         
         confirm_btn = self.wait_visibility_element(locator.POPUP_DELETE_CONFIRM_BTN) #확인용 팝업창 삭제
         self.driver.execute_script("arguments[0].click();", confirm_btn)
+
+    def create_user(self, user_name):
+        create_btn = self.wait_visibility_element(locator.USER_CREATE_OPEN_BTN)
+        self.driver.execute_script("arguments[0].click();", create_btn)
+        
+        name_input = self.wait_visibility_element(locator.BUCKET_NAME_INPUT)
+        name_input.send_keys(user_name)
+        
+        submit_btn = self.wait_visibility_element(locator.SAVE_BTN)
+        self.driver.execute_script("arguments[0].click();", submit_btn)
+    
+    def edit_user_name(self, new_name):
+        edit_btn = self.wait_visibility_element(locator.USER_EDIT_BTN)
+        self.driver.execute_script("arguments[0].click();", edit_btn)
+    
+        name_input = self.wait_visibility_element(locator.BUCKET_NAME_INPUT)
+        name_input.send_keys(Keys.CONTROL + "a")
+        name_input.send_keys(Keys.BACKSPACE)
+        name_input.send_keys(new_name)
+        
+        save_btn = self.wait_visibility_element(locator.SAVE_BTN) 
+        self.driver.execute_script("arguments[0].click();", save_btn)
+        
+    def delete_user(self):
+        detail_del_btn = self.wait_visibility_element(locator.USER_DELETE_OPEN_BTN)
+        self.driver.execute_script("arguments[0].click();", detail_del_btn)
+        
+        popup_del_btn = self.wait_visibility_element(locator.USER_DELETE_CONFIRM_BTN)
+        self.driver.execute_script("arguments[0].click();", popup_del_btn)

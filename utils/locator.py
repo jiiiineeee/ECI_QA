@@ -20,7 +20,7 @@ EDIT_BUCKET_BTN = (By.XPATH, "//button[text()='수정']")
 
 # 버킷 사이즈 수정 관련
 SIZE_INPUT = (By.NAME, "sizeGib")
-SAVE_BTN = (By.XPATH, "//button[text()='저장']")
+SAVE_BTN = (By.CSS_SELECTOR, "button[type='submit']")
 DISPLAYED_SIZE = (By.CSS_SELECTOR, "p.MuiTypography-root.MuiTypography-body2")
 BUCKET_NAME_IN_LIST = (By.CSS_SELECTOR, "p.MuiTypography-root.css-1isos28")
 SPECIFIC_SIZE_TEXT = "//p[contains(text(), '{size} GB')]"
@@ -29,3 +29,10 @@ SPECIFIC_SIZE_TEXT = "//p[contains(text(), '{size} GB')]"
 DETAIL_DELETE_BTN = (By.CSS_SELECTOR, "button.MuiButton-outlinedError")
 # 팝업창 삭제버튼
 POPUP_DELETE_CONFIRM_BTN = (By.CSS_SELECTOR, "button.MuiButton-containedError")
+# 사용자생성 팝업
+SUBMIT_USER_BTN = (By.CSS_SELECTOR, "button.MuiButton-containedPrimary:not([type='submit'])")
+# 팝업창 삭제버튼
+USER_CREATE_OPEN_BTN = (By.CSS_SELECTOR, "div.MuiBox-root button.MuiButton-containedPrimary")
+USER_EDIT_BTN = (By.CSS_SELECTOR, "button.MuiButton-containedPrimary") # 상세페이지 상단 '수정'
+USER_DELETE_OPEN_BTN = (By.CSS_SELECTOR, "button.MuiButton-outlinedError")
+USER_DELETE_CONFIRM_BTN = (By.CSS_SELECTOR, "div.MuiDialog-root button.MuiButton-containedError") #팝업내삭제버튼
