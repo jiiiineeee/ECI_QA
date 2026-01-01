@@ -11,7 +11,7 @@ class TestVirtualMachine:
         vm_id = created_vm
         assert vm_id is not None, "VM 생성 실패: ID가 None임"
         # 생성 후 GET으로 실제 존재 여부 확인
-        endpoint = f"{api_client.base_url}/compute/virtual_machine/{vm_id}"
+        endpoint = f"{api_client.BASE_URL}/compute/virtual_machine/{vm_id}"
         res = api_client.get(endpoint)
         assert res.status_code == 200, f"생성 후 VM 조회 실패: {res.text}"
         try:
@@ -23,7 +23,7 @@ class TestVirtualMachine:
 
     def test_get_vm_list(self, api_client):
         # vm 목록 조회
-        endpoint = f"{api_client.base_url}/compute/virtual_machine"
+        endpoint = f"{api_client.BASE_URL}/compute/virtual_machine"
         response = api_client.get(endpoint)
         assert response.status_code == 200, f"VM 목록 조회 실패: {response.text}"
         try:
@@ -34,7 +34,7 @@ class TestVirtualMachine:
 
     def test_get_vm(self, api_client, created_vm):
         # 생성된 VM id가 목록에 있는지 확인
-        endpoint =  f"{api_client.base_url}/compute/virtual_machine/{created_vm}"
+        endpoint =  f"{api_client.BASE_URL}/compute/virtual_machine/{created_vm}"
         response = api_client.get(endpoint)
         assert response.status_code == 200, f"VM 단건 조회 실패: {response.text}"
         try:
@@ -47,7 +47,7 @@ class TestVirtualMachine:
     
     def test_patch_vm(self, api_client, created_vm):
         vm_id = created_vm
-        endpoint = f"{api_client.base_url}/compute/virtual_machine/{vm_id}"
+        endpoint = f"{api_client.BASE_URL}/compute/virtual_machine/{vm_id}"
         payload = compute_patch_name("team01-vm")  # 바꾸고 싶은 값
         response = api_client.patch(endpoint, json=payload)
         assert response.status_code in [200, 204], f"수정 실패: {response.text}"
@@ -62,7 +62,7 @@ class TestVirtualMachine:
     
     def test_delete_vm(self, api_client, created_vm):
         vm_id = created_vm
-        endpoint = f"{api_client.base_url}/compute/virtual_machine/{vm_id}"
+        endpoint = f"{api_client.BASE_URL}/compute/virtual_machine/{vm_id}"
         # DELETE 요청
         response = api_client.delete(endpoint)
         assert response.status_code in [200, 202, 204], f"VM 삭제 실패: {response.text}"

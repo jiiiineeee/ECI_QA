@@ -3,7 +3,7 @@ from data.object_payload import get_user_grant_payload as create_grant_payload
 
 class TestUserGrantList: #get
     def test_get_user_grant_details(self, api_client):
-        endpoint = f"{api_client.base_url}/storage/object_storage/user_grant"
+        endpoint = f"{api_client.BASE_URL}/storage/object_storage/user_grant"
         params = {"count": 50}
 
         response = api_client.get(endpoint, params=params)
@@ -20,7 +20,7 @@ class TestUserGrantList: #get
 class TestUserGrantPost: #post
     def test_create_user_grant(self, api_client, ready_resource_set):
 
-        grant_endpoint = f"{api_client.base_url}/storage/object_storage/user_grant"
+        grant_endpoint = f"{api_client.BASE_URL}/storage/object_storage/user_grant"
 
         res = ready_resource_set
 
@@ -51,7 +51,7 @@ class TestUserGrantPost: #post
 class TestUserGrantPatch: #patch
     def test_patch_team1_user_grant(self, api_client, ready_resource_set):
 
-        grant_endpoint = f"{api_client.base_url}/storage/object_storage/user_grant"
+        grant_endpoint = f"{api_client.BASE_URL}/storage/object_storage/user_grant"
         
         res = ready_resource_set
         print(f"\n준비 완료: {res['user_name']},{res['bucket_name']}")
@@ -82,7 +82,7 @@ class TestUserGrantPatch: #patch
 class TestUserGrantDelete: #delete
     def test_delete_team1_user_grant(self, api_client, ready_resource_set):
 
-        grant_endpoint = f"{api_client.base_url}/storage/object_storage/user_grant"
+        grant_endpoint = f"{api_client.BASE_URL}/storage/object_storage/user_grant"
 
         res = ready_resource_set
         target_user_name = res['user_name']

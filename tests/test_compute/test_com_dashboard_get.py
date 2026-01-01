@@ -2,7 +2,7 @@ import pytest
 
 class TestComputeDashboard:
     def test_get_com_dashboard(self, api_client):
-        vm_endpoint = f"{api_client.base_url}/compute/virtual_machine"
+        vm_endpoint = f"{api_client.BASE_URL}/compute/virtual_machine"
         res = api_client.get(vm_endpoint)
         assert res.status_code == 200
         try:

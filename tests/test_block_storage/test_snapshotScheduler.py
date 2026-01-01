@@ -12,7 +12,7 @@ class TestSnapshotScheduler:
 
 
     def test_get_snapshot(self, api_client):
-        storage_endpoint = f"{api_client.base_url}/storage/block_storage/snapshot_scheduler"
+        storage_endpoint = f"{api_client.BASE_URL}/storage/block_storage/snapshot_scheduler"
         response = api_client.get(storage_endpoint)
 
         print("RESPONSE:", response.text)
@@ -23,7 +23,7 @@ class TestSnapshotScheduler:
             "name": "snapshot-scheduler-t1-1",
         }
 
-        storage_endpoint = f"{api_client.base_url}/storage/block_storage/snapshot_scheduler/{snapshot_scheduler}"
+        storage_endpoint = f"{api_client.BASE_URL}/storage/block_storage/snapshot_scheduler/{snapshot_scheduler}"
         response = api_client.patch(storage_endpoint, json=payload)
 
         print("RESPONSE:", response.text)
@@ -31,7 +31,7 @@ class TestSnapshotScheduler:
     
     
     def test_delete_snapshot_scheduler(self, api_client, snapshot_scheduler):
-        storage_endpoint = f"{api_client.base_url}/storage/block_storage/snapshot_scheduler/{snapshot_scheduler}"
+        storage_endpoint = f"{api_client.BASE_URL}/storage/block_storage/snapshot_scheduler/{snapshot_scheduler}"
         response = api_client.delete(storage_endpoint)
 
         print("RESPONSE:", response.text)

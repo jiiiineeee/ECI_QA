@@ -27,12 +27,12 @@ def ensure_logged_in(browser, timeout=10):
     wait = WebDriverWait(browser, timeout)
 
     if (
-        Config.LOGIN_URL in browser.current_url
+        Config.TEST_URL in browser.current_url
         and browser.find_elements(*locator.PROFILE_BTN)
     ):
         return
 
-    browser.get(Config.LOGIN_URL)
+    browser.get(Config.TEST_URL)
 
     try:
         wait.until(

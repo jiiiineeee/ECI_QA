@@ -48,5 +48,5 @@ class TestSnapshotSchedulerE2E():
 
         assert wait_for_invisibility_with_refresh(browser_open, (By.XPATH, "//td[text()='snapshot-scheduler-t1-1']"), timeout=10, interval=2), "스냅샷 스케줄러 삭제 실패"
 
-        storage_endpoint = f"{api_client.base_url}/storage/block_storage/"f"{block_storage_for_delete}"
+        storage_endpoint = f"{api_client.BASE_URL}/storage/block_storage/"f"{block_storage_for_delete}"
         api_client.delete(storage_endpoint)

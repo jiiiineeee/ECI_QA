@@ -4,7 +4,7 @@ from data.object_payload import get_user_create_payload, get_user_patch_payload
 
 class TestUserList: #get
     def test_get_user_list_details(self, api_client):
-        endpoint = f"{api_client.base_url}/storage/object_storage/user"
+        endpoint = f"{api_client.BASE_URL}/storage/object_storage/user"
         params = {"count": 50}
 
         response = api_client.get(endpoint, params=params)
@@ -24,7 +24,7 @@ class TestUserList: #get
 
 class TestUser: #post
     def test_create_user(self, api_client, get_next_name):
-        endpoint = f"{api_client.base_url}/storage/object_storage/user"
+        endpoint = f"{api_client.BASE_URL}/storage/object_storage/user"
         
         for i in range(3):
             new_name = get_next_name("user")
@@ -56,7 +56,7 @@ class TestUserPatch: #patch
         print(f"\n사용자 이름 수정 시도: {old_name} -> {new_name}")
 
         # PATCH
-        url = f"{api_client.base_url}/storage/object_storage/user/{user_id}"
+        url = f"{api_client.BASE_URL}/storage/object_storage/user/{user_id}"
         response = api_client.patch(url, json={"name": new_name})
 
         assert response.status_code == 200, f"PATCH 실패: {response.text}"
@@ -73,7 +73,7 @@ class TestUserDelete: #delete
         user_id = target_user.get('id')
         user_name = target_user.get('name')
         
-        user_endpoint = f"{api_client.base_url}/storage/object_storage/user"
+        user_endpoint = f"{api_client.BASE_URL}/storage/object_storage/user"
 
         print(f"\n삭제 테스트 대상 사용자: {user_name}")
 

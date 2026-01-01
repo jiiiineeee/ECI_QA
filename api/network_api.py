@@ -6,7 +6,7 @@ from data import network_payloads
 class NetworkAPI:
     def __init__(self, session):
         self.session = session
-        self.base_url = f"{self.session.base_url}/network"
+        self.BASE_URL = f"{self.session.BASE_URL}/network"
         self._name_count = 0
     
     def base_payload(self, **kwargs):
@@ -15,22 +15,22 @@ class NetworkAPI:
         return payload
 
     def get_network_api(self, endpoint):
-        return self.session.get(f"{self.base_url}/{endpoint}")
+        return self.session.get(f"{self.BASE_URL}/{endpoint}")
     
     def post_network_api(self, endpoint, **kwargs):
         payload = self.base_payload(**kwargs)
-        response = self.session.post(f"{self.base_url}/{endpoint}", json=payload)
+        response = self.session.post(f"{self.BASE_URL}/{endpoint}", json=payload)
         print(f"Response JSON: {response.json()}") 
         return response
     
     def patch_network_api(self, endpoint, uuid, **kwargs):
         payload = self.base_payload(**kwargs)
-        response = self.session.patch(f"{self.base_url}/{endpoint}/{uuid}", json=payload)
+        response = self.session.patch(f"{self.BASE_URL}/{endpoint}/{uuid}", json=payload)
         print(f"Response JSON: {response.json()}") 
         return response
     
     def delete_network_api(self, endpoint, uuid):
-        response = self.session.delete(f"{self.base_url}/{endpoint}/{uuid}")
+        response = self.session.delete(f"{self.BASE_URL}/{endpoint}/{uuid}")
         print(f"Response JSON: {response.json()}") 
         return response
     

@@ -9,7 +9,7 @@ from data.object_payload import (
 class TestBucketException:
     # [409] 이미 존재하는 이름으로 버킷 생성 예외 케이스 테스트
     def test_bucket_duplicate_name_error_409(self, api_client, get_next_name):
-        endpoint = f"{api_client.base_url}/storage/object_storage"
+        endpoint = f"{api_client.BASE_URL}/storage/object_storage"
         
         duplicate_name = get_next_name("dup-bucket-test")
         
@@ -35,7 +35,7 @@ class TestBucketException:
 
     # [409] 이미 존재하는 이름으로 사용자 생성 예외 케이스 테스트
     def test_user_duplicate_name_error_409(self, api_client, get_next_name):
-        endpoint = f"{api_client.base_url}/storage/object_storage/user"
+        endpoint = f"{api_client.BASE_URL}/storage/object_storage/user"
         
         # 첫 번째 사용자 생성
         duplicate_name = get_next_name("dup-user-test")
@@ -63,14 +63,14 @@ class TestBucketException:
     # [409] 버킷이 비활성 상태일 때 사용자 권한 생성 예외 케이스 테스트
     def test_grant_user_error_409(self, api_client, ready_resource_set):  
 
-        grant_endpoint = f"{api_client.base_url}/storage/object_storage/user_grant"
+        grant_endpoint = f"{api_client.BASE_URL}/storage/object_storage/user_grant"
 
         res = ready_resource_set
         bucket_id = res['bucket_id']
         user_id = res['user_id']
 
         # 사용자를 삭제하여 비활성 상태 유도
-        user_endpoint = f"{api_client.base_url}/storage/object_storage/user/{user_id}"
+        user_endpoint = f"{api_client.BASE_URL}/storage/object_storage/user/{user_id}"
         api_client.delete(user_endpoint)
 
         payload = get_user_grant_payload(res['bucket_id'], res['user_id'])
@@ -90,7 +90,7 @@ class TestBucketException:
 class TestBucketValidationError:
     # [422] 버킷 생성 시 허용 데이터 범위 미달 예외 테스트
     def test_bucket_size_error_422(self, api_client, get_next_name):
-        endpoint = f"{api_client.base_url}/storage/object_storage"
+        endpoint = f"{api_client.BASE_URL}/storage/object_storage"
         new_name = get_next_name("min-size-test")
         
         # size_gib를 허용 범위(1 이상) 미만인 0으로 설정
@@ -105,7 +105,7 @@ class TestBucketValidationError:
 
     # [422] 공백 이름으로 사용자 생성 시 에러 테스트
     def test_user_empty_name_error_422(self, api_client):   
-        endpoint = f"{api_client.base_url}/storage/object_storage/user"
+        endpoint = f"{api_client.BASE_URL}/storage/object_storage/user"
         
         payload = get_user_create_payload("")
 
@@ -117,7 +117,7 @@ class TestBucketValidationError:
     # [422] 권한 수정 시 잘못된 권한 값 입력 예외 테스트
     def test_patch_grant_permission_error_422(self, api_client, ready_resource_set):
 
-        grant_endpoint = f"{api_client.base_url}/storage/object_storage/user_grant"
+        grant_endpoint = f"{api_client.BASE_URL}/storage/object_storage/user_grant"
         
         # 정상적인 권한을 먼저 생성
         res = ready_resource_set

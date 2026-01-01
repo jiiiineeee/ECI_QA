@@ -22,7 +22,7 @@ def browser():
 
 @pytest.fixture(scope="session")
 def browser_open(browser):
-    browser.get(Config.LOGIN_URL)
+    browser.get(Config.TEST_URL)
     login_page = LoginPage(browser)
 
     main_page_instance = login_page.login()
@@ -54,7 +54,7 @@ def api_client(auth_token):
         "Content-Type": "application/json",
         "Accept": "*/*"
     })
-    session.base_url = f"{Config.API_URL}"
+    session.BASE_URL = f"{Config.API_URL}"
     return session
 
 @pytest.fixture
@@ -162,7 +162,7 @@ def team1_bucket_manager(api_client, get_next_name):
     created_ids = []
 
     def _get_or_create_bucket():
-        endpoint = f"{api_client.base_url}/storage/object_storage"
+        endpoint = f"{api_client.BASE_URL}/storage/object_storage"
         
         while True:
             target_name = get_next_name(target_type="bucket") 
@@ -192,7 +192,7 @@ def team1_bucket_manager(api_client, get_next_name):
     yield _get_or_create_bucket
 
     for b_id in created_ids:
-        api_client.delete(f"{api_client.base_url}/storage/object_storage/{b_id}")
+        api_client.delete(f"{api_client.BASE_URL}/storage/object_storage/{b_id}")
 
 @pytest.fixture
 def team1_user_manager(api_client, get_next_name):
@@ -200,7 +200,7 @@ def team1_user_manager(api_client, get_next_name):
     created_ids = []
 
     def _get_or_create_user():
-        endpoint = f"{api_client.base_url}/storage/object_storage/user"
+        endpoint = f"{api_client.BASE_URL}/storage/object_storage/user"
         
         for _ in range(3):
             target_name = get_next_name(target_type="user") 
@@ -233,7 +233,7 @@ def team1_user_manager(api_client, get_next_name):
 
     # 테스트 종료 후 자동 삭제
     for u_id in created_ids:
-        api_client.delete(f"{api_client.base_url}/storage/object_storage/user/{u_id}")
+        api_client.delete(f"{api_client.BASE_URL}/storage/object_storage/user/{u_id}")
 
 @pytest.fixture
 def ready_resource_set(api_client, team1_bucket_manager, team1_user_manager):
@@ -245,8 +245,8 @@ def ready_resource_set(api_client, team1_bucket_manager, team1_user_manager):
     if 'remove_from_manager' in bucket: bucket['remove_from_manager']()
     if 'remove_from_manager' in user: user['remove_from_manager']()
     
-    bucket_endpoint = f"{api_client.base_url}/storage/object_storage"
-    user_endpoint = f"{api_client.base_url}/storage/object_storage/user"
+    bucket_endpoint = f"{api_client.BASE_URL}/storage/object_storage"
+    user_endpoint = f"{api_client.BASE_URL}/storage/object_storage/user"
     
     # 활성화 대기 로직
     is_ready = False

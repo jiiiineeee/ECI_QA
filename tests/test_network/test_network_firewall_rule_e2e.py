@@ -5,7 +5,6 @@ from pages.firewall_rule_page import FirewallRulePage
 from tests.test_network.network_base import ensure_logged_in
 
 
-@pytest.mark.e2e
 class TestFirewallRuleE2E:
 
     @pytest.fixture(autouse=True)
@@ -21,7 +20,7 @@ class TestFirewallRuleE2E:
         # 방화벽 룰 페이지 진입
         # ======================
         self.browser.get(
-            f"{Config.LOGIN_URL}/network/virtual-network/{Config.VNET_ID}"
+            f"{Config.TEST_URL}/network/virtual-network/{Config.VNET_ID}"
         )
 
         self.page = FirewallRulePage(self.browser)

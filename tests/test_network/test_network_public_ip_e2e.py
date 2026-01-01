@@ -5,7 +5,6 @@ from pages.public_ip_page import PublicIPPage
 from tests.test_network.network_base import ensure_logged_in
 
 
-@pytest.mark.e2e
 class TestPublicIPE2E:
 
     @pytest.fixture(scope="class")
@@ -23,7 +22,7 @@ class TestPublicIPE2E:
         ensure_logged_in(self.browser)
 
         # 공인 IP 리스트 이동
-        self.browser.get(f"{Config.LOGIN_URL}/network/public-ip")
+        self.browser.get(f"{Config.TEST_URL}/network/public-ip")
         self.page = PublicIPPage(self.browser)
         self.page.wait_page_loaded()
 
