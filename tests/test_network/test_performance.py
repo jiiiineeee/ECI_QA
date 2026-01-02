@@ -25,7 +25,7 @@ def test_elice_performance(auth_token, user_count=300):
     report_path = os.path.join(base_report_dir, run_id) # 폴더로 생성됨
 
 
-    jmeter_bin = "/Users/son-ujin/documents/apache-jmeter-5.6.3/bin/jmeter"
+    jmeter_bin = "C:\\qa\\apache-jmeter-5.6.3\\bin\\jmeter.bat"
 
     if os.path.exists(result_path): os.remove(result_path)
     if os.path.isdir(report_path): shutil.rmtree(report_path)
