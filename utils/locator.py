@@ -84,6 +84,7 @@ GRANT_EDIT_BTN = (By.CSS_SELECTOR, "button[aria-label='권한 수정']")
 GRANT_PERMISSION_TEXT = (By.XPATH, "//td[contains(@class, 'MuiTableCell-body')]")
 GRANT_DELETE_ICON = (By.CSS_SELECTOR, "button[aria-label='권한 삭제']")
 USER_NAME_LIST = (By.CSS_SELECTOR, "p.MuiTypography-root.css-1isos28")
+USER_CREATE_OPEN_BTN = (By.XPATH, "//button[contains(., '사용자 생성')]")
 
 # 방화벽 규칙
 FIREWALL_RULE_ROWS=(By.CSS_SELECTOR,"tbody.MuiTableBody-root tr")
