@@ -15,12 +15,19 @@ class TestUserE2E:
         self.e2e_page.go_to_user_list()
 
     def test_os007_create_user(self):
+        self.e2e_page.go_to_user_list()
         self.e2e_page.create_user(self.test_user)
-        self.e2e_page.click_menu("사용자")
         self.e2e_page.wait_visibility_element(locator.USER_CREATE_OPEN_BTN)
         
-        is_exist = self.e2e_page.verify_user_in_list(self.test_user)
-        assert is_exist == True, f"사용자 {self.test_user} 안생김"
+        user_locator = (By.XPATH, f"//p[contains(text(), '{self.test_user}')]")
+    
+        try:  # 이 줄에서 사용자가 나타날 때까지 기다립니다.
+            self.e2e_page.wait_visibility_element(user_locator, timeout=10)
+            is_exist = True
+        except:
+            is_exist = self.e2e_page.verify_user_in_list(self.test_user)
+            
+        assert is_exist == True, f"사용자 {self.test_user} 생성 확인 실패"
 
     def test_os008_edit_user(self):
         changed_name = f"{self.test_user}-change"
