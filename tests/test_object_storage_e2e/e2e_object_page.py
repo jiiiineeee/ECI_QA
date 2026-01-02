@@ -175,7 +175,7 @@ class E2EObjectPage(MainPage):
         
         while time.time() - start_time < timeout_sec:
             try:
-                self.go_to_user_list()
+                self.driver.refresh()
                 user_row_locator = (By.XPATH, f"//tr[contains(., '{user_name}')]")
                 row = self.wait_visibility_element(user_row_locator, timeout=5)
 
@@ -204,3 +204,23 @@ class E2EObjectPage(MainPage):
                 pass
         raise Exception(f"버킷 권한 삭제 실패")
     
+    
+    def select_user_from_delete(self, user_name, timeout_sec=30):
+        import time
+        start_time = time.time()
+        
+        while time.time() - start_time < timeout_sec:
+            try:
+                self.go_to_user_list() 
+                
+                # 2. 이름이 포함된 행 찾기
+                user_row_locator = (By.XPATH, f"//tr[contains(., '{user_name}')]")
+                row = self.wait_visibility_element(user_row_locator, timeout=5)
+                
+                # 3. 상태 체크 없이 이름 링크 바로 클릭
+                name_link = row.find_element(By.XPATH, f".//p[contains(text(), '{user_name}')]")
+                self.driver.execute_script("arguments[0].click();", name_link)
+                return True
+            except:
+                break
+        raise Exception(f"클린업을 위한 사용자 '{user_name}'를 찾을 수 없습니다.")
