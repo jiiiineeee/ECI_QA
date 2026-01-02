@@ -1,6 +1,5 @@
 from utils import locator
 from pages.base_page import BasePage
-from utils import locator
 import os
 from selenium.common.exceptions import TimeoutException
 from dotenv import load_dotenv
@@ -76,9 +75,9 @@ class ComputePage(BasePage):
             element = self.wait_visibility_element(locator.COM_DELETE_NOTI,timeout=60)
             return element.is_displayed()
         except TimeoutException:
-            raise TimeoutException(f"60초 대기후에도 삭제완료 알림창을 찾을 수 없음")
+            raise TimeoutException("60초 대기후에도 삭제완료 알림창을 찾을 수 없음")
         except Exception as e:
-            raise Exception(f"vm삭제중 예상치 못한 에러 발생:{e}")
+            raise Exception("vm삭제중 예상치 못한 에러 발생:{e}")
      
 #--------------VC---------------    
     def open_compute_vc(self):
@@ -94,9 +93,9 @@ class ComputePage(BasePage):
             element = self.wait_visibility_element(locator.COM_UPDATE, timeout=10)
             return element.is_displayed()
         except TimeoutException:
-            raise TimeoutException(f"10초 대기후에도 vc생성성공요소 찾지못함")
+            raise TimeoutException("10초 대기후에도 vc생성성공요소 찾지못함")
         except Exception as e:
-            raise Exception(f"vc생성중 예상치 못한 에러 발생")
+            raise Exception("vc생성중 예상치 못한 에러 발생")
         
     def read_compute_vc(self):
         return self.wait_visibility_element(locator.COM_SELECT).is_displayed()
@@ -104,6 +103,7 @@ class ComputePage(BasePage):
     def update_compute_vc(self,
                           update_text=os.getenv("UPDATE_TEXT")):
         self.wait_visibility_element(locator.COM_SELECT).click()
+        self.wait_visibility_element(locator.VM_CONNECT_BTN,timeout=10)
         self.wait_clickable(locator.COM_UPDATE).click()
         self.wait_visibility_element(locator.VM_NAME_INPUT).send_keys(update_text)
         self.wait_clickable(locator.COM_SUBMIT).click()
@@ -119,6 +119,6 @@ class ComputePage(BasePage):
             element = self.wait_visibility_element(locator.COM_DELETE_NOTI,timeout=30)
             return element.is_displayed()
         except TimeoutException:
-            raise TimeoutException(f"60초 대기후에도 삭제완료 알림창을 찾을 수 없음")
+            raise TimeoutException("60초 대기후에도 삭제완료 알림창을 찾을 수 없음")
         except Exception as e:
-            raise Exception(f"vc삭제중 예상치 못한 에러 발생:{e}")
+            raise Exception("vc삭제중 예상치 못한 에러 발생:{e}")

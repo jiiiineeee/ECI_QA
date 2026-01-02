@@ -26,7 +26,7 @@ class TestComputeE2E:
         compute_page = ComputePage(browser_open)
         compute_page.open_compute_vc()
         vc_create = compute_page.create_compute_vc()
-        assert vc_create is True,"vm생성실패"
+        assert vc_create is True,"vc생성실패"
         compute_page.open_compute_vc()
         assert compute_page.read_compute_vc(),f"vc조회실패"
         vc_update = compute_page.update_compute_vc()
