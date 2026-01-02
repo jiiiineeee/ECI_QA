@@ -175,7 +175,7 @@ class E2EObjectPage(MainPage):
         
         while time.time() - start_time < timeout_sec:
             try:
-                self.go_to_user_list()
+                self.driver.refresh()
                 user_row_locator = (By.XPATH, f"//tr[contains(., '{user_name}')]")
                 row = self.wait_visibility_element(user_row_locator, timeout=5)
 
