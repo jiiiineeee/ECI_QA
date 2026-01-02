@@ -48,9 +48,7 @@ def block_storage_for_delete(api_client): # 삭제된거 다시 delete하면 오
     response.raise_for_status()
     storage_id = response.json()["id"]
     
-
     yield storage_id
-
 
 
 @pytest.fixture
@@ -97,42 +95,7 @@ def snapshot_scheduler(api_client, block_storage):
         f"{api_client.BASE_URL}/storage/block_storage/snapshot_scheduler/{snapshot_scheduler_id}"
     )
 
-@pytest.fixture
-def block_storage_e2e(browser_open):
-    cmd_key = Keys.COMMAND if platform.system() == "Darwin" else Keys.CONTROL
-    name = "disk-t1"
-    page = BasePage(browser_open)
 
-    page.wait_clickable((By.XPATH, "(//div[@role='button'][.//span[contains(text(), '블록 스토리지')]])[1]"), timeout=10).click()
-    page.wait_clickable((By.XPATH, "(//div[@role='button'][.//span[contains(text(), '블록 스토리지')]])[2]"), timeout=10).click()
-
-    page.wait_clickable((By.XPATH, "//button[text()='블록 스토리지 생성']"), timeout=10).click()
-    
-    name_input = page.wait_visibility_element((By.NAME, "name"), timeout=10)
-    name_input.send_keys(cmd_key + "a")
-    name_input.send_keys(Keys.BACKSPACE)
-    name_input.send_keys(name)
-    page.wait_clickable((By.XPATH, "//button[text()='생성']"), timeout=10).click()
-
-    page.wait_clickable((By.XPATH, "//td[text()='disk-t1']"), timeout=10).click()
-    assert page.wait_visibility_element((By.XPATH, "//span[text()='준비됨']"), timeout=10), "블록 스토리지 생성 실패"
-
-    yield name
-
-def goto_block_storage_page(browser_open):
-    page = BasePage(browser_open)
-    
-    page.wait_clickable((By.XPATH, "(//div[@role='button'][.//span[contains(text(), '블록 스토리지')]])[2]"), timeout=10).click()
-
-def goto_snapshot_page(browser_open):
-    page = BasePage(browser_open)
-    
-    page.wait_clickable((By.XPATH, "(//div[@role='button'][.//span[contains(text(), '스냅샷')]])"), timeout=10).click()
-
-def goto_snapshot_scheduler_page(browser_open):
-    page = BasePage(browser_open)
-    page.wait_clickable((By.XPATH, "(//div[@role='button'][.//span[contains(text(), '블록 스토리지')]])[1]"), timeout=10).click()
-    page.wait_clickable((By.XPATH, "(//div[@role='button'][.//span[contains(text(), '스냅샷 스케줄러')]])"), timeout=10).click()
 
 def wait_for_invisibility_with_refresh(driver, locator, timeout=10, interval=2):
     start_time = time.time()
@@ -187,14 +150,16 @@ def create_blockstorage(page, new_name):
     page.wait_clickable((By.XPATH, "//button[text()='생성']"), timeout=10).click()
 
 def edit_name(page, new_name):
+    page.wait_clickable((By.XPATH, "//button[text()='수정']"), timeout=10).click()
     name = page.wait_visibility_element((By.NAME, "name"), timeout=10)
     name.send_keys(cmd_key + "a")
     name.send_keys(Keys.BACKSPACE)
-    page.wait_clickable((By.XPATH, "//button[text()='수정']"), timeout=10).click()
     name.send_keys(new_name)
     page.wait_clickable((By.XPATH, "//button[text()='저장']"), timeout=10).click()
 
 def delete_block_storage(page):
-    page.wait_clickable((By.XPATH, "//td[text()='disk-t1-1']"), timeout=10).click()
     page.wait_clickable((By.XPATH, "//button[text()='삭제']"), timeout=10).click()
     page.wait_clickable((By.XPATH, "//button[contains(@class, 'MuiButton-containedError') and text()='삭제']"), timeout=10).click()
+
+def goto_page_by_name(page, name):
+    page.wait_clickable((By.XPATH, f"//td[text()='{name}']"), timeout=10).click()
