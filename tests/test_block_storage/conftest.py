@@ -9,6 +9,7 @@ from selenium.webdriver.common.keys import Keys
 import time
 from selenium.common.exceptions import TimeoutException, NoSuchElementException
 from selenium.common.exceptions import ElementClickInterceptedException
+from utils import locator
 
 cmd_key = Keys.COMMAND if platform.system() == "Darwin" else Keys.CONTROL
 
@@ -143,23 +144,22 @@ def go_to_last_page(driver):
             continue
 
 def create_blockstorage(page, new_name):
-    name = page.wait_visibility_element((By.NAME, "name"), timeout=10)
+    name = page.wait_visibility_element(locator.BS_NAME_INPUT, timeout=10)
     name.send_keys(cmd_key + "a")
     name.send_keys(Keys.BACKSPACE)
     name.send_keys(new_name)
-    page.wait_clickable((By.XPATH, "//button[text()='생성']"), timeout=10).click()
+    page.wait_clickable(locator.BS_SUBMIT_BTN, timeout=10).click()
 
 def edit_name(page, new_name):
-    page.wait_clickable((By.XPATH, "//button[text()='수정']"), timeout=10).click()
-    name = page.wait_visibility_element((By.NAME, "name"), timeout=10)
+    page.wait_clickable(locator.BS_EDIT_BTN, timeout=10).click()
+    name = page.wait_visibility_element(locator.BS_NAME_INPUT, timeout=10)
     name.send_keys(cmd_key + "a")
     name.send_keys(Keys.BACKSPACE)
     name.send_keys(new_name)
-    page.wait_clickable((By.XPATH, "//button[text()='저장']"), timeout=10).click()
+    page.wait_clickable(locator.BS_SAVE_BTN, timeout=10).click()
 
 def delete_block_storage(page):
-    page.wait_clickable((By.XPATH, "//button[text()='삭제']"), timeout=10).click()
-    page.wait_clickable((By.XPATH, "//button[contains(@class, 'MuiButton-containedError') and text()='삭제']"), timeout=10).click()
-
+    page.wait_clickable(locator.BS_DELETE_BTN, timeout=10).click()
+    page.wait_clickable(locator.BS_DELETE_CONFIRM_BTN, timeout=10).click()
 def goto_page_by_name(page, name):
     page.wait_clickable((By.XPATH, f"//td[text()='{name}']"), timeout=10).click()

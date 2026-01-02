@@ -125,11 +125,16 @@ BS_CREATE_BTN = (By.XPATH, "//button[text()='블록 스토리지 생성']")
 BS_SUBMIT_BTN = (By.XPATH, "//button[text()='생성']")
 BS_EDIT_BTN = (By.XPATH, "//button[text()='수정']")
 BS_DELETE_BTN = (By.XPATH, "//button[text()='삭제']")
+BS_SAVE_BTN = (By.XPATH, "//button[text()='저장']")
+BS_DELETE_CONFIRM_BTN = (By.XPATH, "//button[contains(@class, 'MuiButton-containedError') and text()='삭제']")
 
 BS_NAME_INPUT = (By.NAME, "name")
+
 SNAPSHOT_CREATE_BTN = (By.XPATH, "//button[text()='스냅샷 생성']")
 SNAPSHOT_SEL_BS = (By.CSS_SELECTOR, "input[placeholder='블록 스토리지를 선택하세요']")
 SNAPSHOT_SEL_BS_T1 = (By.XPATH, "//li[contains(@class, 'MuiAutocomplete-option') and contains(., 'disk-t1')]")
+
+SNAPSHOT_SCHEDULER_CREATE_BTN = (By.XPATH, "//button[text()='스케줄러 생성']")
 
 
 DISK_T1 = (By.XPATH, "//td[text()='disk-t1']")
@@ -137,5 +142,7 @@ DISK_T1_1 = (By.XPATH, "//td[text()='disk-t1-1']")
 SNAPSHOT_T1_BS = (By.XPATH, "//td[.//p[contains(text(), 'snapshot-1')]]")
 SNAPSHOT_T1 = (By.XPATH, "//td[text()='snapshot-t1']")
 SNAPSHOT_T1_1 = (By.XPATH, "//td[text()='snapshot-t1-1']")
+SNAPSHOT_SCHEDULER_T1 = (By.XPATH, "//td[text()='snapshot-scheduler-t1']")
+SNAPSHOT_SCHEDULER_T1_1 = (By.XPATH, "//td[text()='snapshot-scheduler-t1-1']")
 
 STATUS_DELETING = (By.XPATH, "//span[text()='삭제중']")

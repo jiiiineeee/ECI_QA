@@ -20,7 +20,7 @@ def test_elice_performance(auth_token):
     result_path = os.path.join(curr_dir, "result.jtl")
     report_path = os.path.join(curr_dir, "dashboard_report")
 
-    jmeter_bin = "/Users/son-ujin/documents/apache-jmeter-5.6.3/bin/jmeter"
+    jmeter_bin = "C:\\qa\\apache-jmeter-5.6.3\\bin\\jmeter.bat"
 
     if os.path.exists(result_path): os.remove(result_path)
     if os.path.isdir(report_path): shutil.rmtree(report_path)
