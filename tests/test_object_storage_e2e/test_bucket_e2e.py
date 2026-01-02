@@ -6,7 +6,7 @@ from selenium.webdriver.support import expected_conditions as EC
 import time
 
 class TestBucketE2E:
-    test_name = "team1-bucket11"
+    test_name = "t1bucket"
 
     @pytest.fixture(autouse=True)
     def setup(self, browser_open): # 테스트 시작 전 항상 버킷 목록 페이지로 이동

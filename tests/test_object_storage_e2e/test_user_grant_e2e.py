@@ -7,8 +7,8 @@ import pytest
 import time
 
 class TestUserGrantE2E:
-    grant_bucket = "grant-bucket12"
-    grant_user = "grant-user12"
+    grant_bucket = "grant-bucket"
+    grant_user = "grant-user"
         
     @pytest.fixture(autouse=True)
     def setup(self, browser_open):
