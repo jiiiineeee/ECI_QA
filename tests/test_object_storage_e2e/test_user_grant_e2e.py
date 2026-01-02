@@ -1,5 +1,5 @@
 from selenium.webdriver.common.by import By
-from tests.test_object_storage_e2e.E2E_object_page import E2EObjectPage
+from tests.test_object_storage_e2e.e2e_object_page import E2EObjectPage
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 from utils import locator
@@ -7,8 +7,8 @@ import pytest
 import time
 
 class TestUserGrantE2E:
-    grant_bucket = "grant-bucket12"
-    grant_user = "grant-user12"
+    grant_bucket = "grant-bucket1"
+    grant_user = "grant-user1"
         
     @pytest.fixture(autouse=True)
     def setup(self, browser_open):
@@ -83,5 +83,3 @@ class TestUserGrantE2E:
             is_deleted = True
 
         assert is_deleted == True, f"버킷 '{self.grant_bucket}' 삭제 실패 (목록에 여전히 남아있음)"
-
-        tests_object_storage
