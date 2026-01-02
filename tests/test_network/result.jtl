@@ -1,2 +1,0 @@
-timeStamp,elapsed,label,responseCode,responseMessage,threadName,dataType,success,failureMessage,bytes,sentBytes,grpThreads,allThreads,URL,Latency,IdleTime,Connect
-1767328971268,2243,get_network,200,OK,쓰레드 그룹 1-1,text,true,,2724,426,1,1,https://portal.gov.elice.cloud/api/user/resource/network/network_interface?skip=0&count=20,2203,0,2054

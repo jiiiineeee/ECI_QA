@@ -36,7 +36,7 @@ class BaseNetworkTest:
                 if uuid:
                     return uuid 
 
-                next_btn = self.np.wait_presence(locator.NEXT_BTN)
+                next_btn = self.np.wait_presence(locator.NEXT_BTN, 30)
                 is_disabled = next_btn.get_attribute("disabled") is not None or "Mui-disabled" in next_btn.get_attribute("class")
                 if is_disabled:
                     break 

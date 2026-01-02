@@ -2,13 +2,13 @@ import os
 import pytest
 
 get_uri = "?skip=0&count=20"
-payload = {}
-
 class TestNIC:
     endpoint = "network_interface"
 
     def test_post_nic(self, network_api, create_subnet_uuid):
-        payload["attached_subnet_id"] = create_subnet_uuid["id"] 
+        payload = network_api.base_payload(
+            attached_subnet_id=create_subnet_uuid["id"]
+        )
         response = network_api.post_network_api(TestNIC.endpoint, **payload)
         assert response.status_code == 200, f"post 요청 실패: {response.text}"
 
@@ -33,7 +33,9 @@ class TestSubnet:
     endpoint = "subnet"
     
     def test_post_subnet(self, network_api, create_vn_uuid):
-        payload["attached_network_id"] = create_vn_uuid["id"]
+        payload = network_api.base_payload(
+            attached_network_id=create_vn_uuid["id"]
+        )
         subnet_response = network_api.post_network_api(TestSubnet.endpoint, **payload)
         assert subnet_response.status_code == 200, "post 요청 실패" 
         uuid = subnet_response.json().get("id")
@@ -60,6 +62,7 @@ class TestVN:
     endpoint = "virtual_network"
     
     def test_post_vn(self, network_api):
+        payload = network_api.base_payload()
         response = network_api.post_network_api(TestVN.endpoint, **payload)
         assert response.status_code == 200, f"200 응답 실패: {response.text}"
         

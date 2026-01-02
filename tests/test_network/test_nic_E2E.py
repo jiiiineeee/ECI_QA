@@ -2,7 +2,7 @@ import pytest
 from selenium.webdriver.common.by import By
 from utils import locator
 import time
-from tests.test_network.nic_E2E_base_test import BaseNetworkTest
+from tests.test_network.nic_e2e_base_test import BaseNetworkTest
 import random
 
 class TestNetworkNIC(BaseNetworkTest):
