@@ -1,5 +1,5 @@
 import pytest
-from tests.test_object_storage_e2e.E2E_object_page import E2EObjectPage
+from tests.test_object_storage_e2e.e2e_object_page import E2EObjectPage
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
