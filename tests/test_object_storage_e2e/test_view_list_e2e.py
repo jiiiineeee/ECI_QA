@@ -1,5 +1,5 @@
 import pytest
-from tests.test_object_storage_e2e.E2E_object_page import E2EObjectPage
+from tests.test_object_storage_e2e.e2e_object_page import E2EObjectPage
 import time
 
 class TestDashboardE2E:
