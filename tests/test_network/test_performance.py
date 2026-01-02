@@ -2,6 +2,7 @@ import subprocess
 import os
 import shutil
 import pytest
+import datetime
 
 def get_project_root():
     current_path = os.path.abspath(__file__)
@@ -11,14 +12,18 @@ def get_project_root():
             return current_path
     return os.path.dirname(os.path.abspath(__file__))
 
-def test_elice_performance(auth_token):
+def test_elice_performance(auth_token, user_count=300):
     root_dir = get_project_root()
-    
+    timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+    run_id = f"report_u{user_count}_{timestamp}"
     jmx_path = os.path.join(root_dir, "data", "gooreumi_get_api_test_copy.jmx")
-
     curr_dir = os.path.dirname(os.path.abspath(__file__))
-    result_path = os.path.join(curr_dir, "result.jtl")
-    report_path = os.path.join(curr_dir, "dashboard_report")
+    base_report_dir = os.path.join(root_dir, "reports")
+    if not os.path.exists(base_report_dir): os.makedirs(base_report_dir)
+    
+    result_path = os.path.join(base_report_dir, f"{run_id}.jtl")
+    report_path = os.path.join(base_report_dir, run_id) # 폴더로 생성됨
+
 
     jmeter_bin = "/Users/son-ujin/documents/apache-jmeter-5.6.3/bin/jmeter"
 
@@ -30,7 +35,8 @@ def test_elice_performance(auth_token):
         "-t", jmx_path,
         "-l", result_path,
         "-e", "-o", report_path,
-        f"-Jtoken={auth_token}"
+        f"-Jtoken={auth_token}",
+        f"-Juser={user_count}"
     ]
 
     print(f"\n🚀 프로젝트 루트: {root_dir}")
