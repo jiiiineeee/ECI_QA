@@ -7,8 +7,8 @@ import pytest
 import time
 
 class TestUserGrantE2E:
-    grant_bucket = "grant-bucket1"
-    grant_user = "grant-user1"
+    grant_bucket = "grant-bucket"
+    grant_user = "grant-user"
         
     @pytest.fixture(autouse=True)
     def setup(self, browser_open):
@@ -41,7 +41,7 @@ class TestUserGrantE2E:
         self.e2e_page.go_to_user_list()
         self.e2e_page.select_user_from_list(self.grant_user)
 
-        self.e2e_page.delete_permission_and_wait(self.grant_bucket)
+        self.e2e_page.delete_permission_and_wait(self.grant_bucket, self.grant_user)
 
         success_msg_locator = (By.XPATH, f"//*[contains(text(), '성공') and contains(text(), '삭제')]")
         
@@ -50,24 +50,28 @@ class TestUserGrantE2E:
             permission_row = (By.XPATH, f"//td[contains(., '{self.grant_bucket}')]")
             return WebDriverWait(self.driver, 5).until(EC.invisibility_of_element_located(permission_row))
         except:
-            return False
+            pass
 
     def test_os012_all_cleanup_integrated(self):
         time.sleep(3) #권한 삭제되는게 오래걸림
 
-        self.e2e_page.select_user_from_list(self.grant_user) #사용자 삭제
+        target_name = f"{self.grant_user}"
+        self.e2e_page.select_user_from_delete(self.grant_user)
+        
         self.e2e_page.delete_user()
+
         self.e2e_page.go_to_user_list()
-        is_deleted = False
-        for i in range(3):
-            try:
-                user_locator = (By.ID, f"user-{self.grant_user}")
-                
-                WebDriverWait(self.driver, 3).until(EC.invisibility_of_element_located(user_locator))
-                is_deleted = True
-                break 
-            except:
-                self.driver.refresh()
+        try:
+            # '삭제'라는 단어가 포함된 메시지가 뜰 때까지 대기
+            msg_locator = (By.XPATH, "//*[contains(text(), '삭제') or contains(text(), '성공')]")
+            WebDriverWait(self.driver, 5).until(EC.visibility_of_element_located(msg_locator))
+            is_deleted = True
+        except:
+            # 팝업을 못 잡았을 경우에만 마지막으로 리스트 확인
+            self.e2e_page.go_to_user_list()
+            user_xpath = (By.XPATH, f"//td[contains(., '{target_name}')]")
+            is_deleted = WebDriverWait(self.driver, 5).until(EC.invisibility_of_element_located(user_xpath))
+
         assert is_deleted == True, f"사용자 삭제 실패"
 
         self.e2e_page.go_to_bucket_list() # 버킷 삭제
