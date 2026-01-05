@@ -2,6 +2,7 @@ import os
 import pytest
 
 get_uri = "?skip=0&count=20"
+
 class TestNIC:
     endpoint = "network_interface"
 
@@ -10,6 +11,8 @@ class TestNIC:
             attached_subnet_id=create_subnet_uuid["id"]
         )
         response = network_api.post_network_api(TestNIC.endpoint, **payload)
+        uuid = response.json().get("id")
+        network_api.delete_network_api(self.endpoint, uuid)
         assert response.status_code == 200, f"post 요청 실패: {response.text}"
 
     def test_get_nic(self, network_api):
@@ -27,7 +30,6 @@ class TestNIC:
         uuid = create_nic_uuid["id"] if isinstance(create_nic_uuid, dict) else create_nic_uuid
         response = network_api.delete_network_api(TestNIC.endpoint, uuid)
         assert response.status_code == 200, "delete 요청 실패"
-
 
 class TestSubnet:
     endpoint = "subnet"
