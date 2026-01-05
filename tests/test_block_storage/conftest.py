@@ -1,18 +1,8 @@
 import pytest
-from utils.utils import wait_until_block_storage_available, wait_until_snapshot_deleted
 
-from pages.base_page import BasePage
-from selenium.webdriver.common.by import By
-from selenium.webdriver.common.keys import Keys
-import platform
-from selenium.webdriver.common.keys import Keys
-import time
-from selenium.common.exceptions import TimeoutException, NoSuchElementException
-from selenium.common.exceptions import ElementClickInterceptedException
-from utils import locator
+from pages.block_storage_page import BlockStoragePage
 from data.block_storage_payload import create_block_storage_payload, create_snapshot_payload, create_snapshot_scheduler_payload
 
-cmd_key = Keys.COMMAND if platform.system() == "Darwin" else Keys.CONTROL
 
 @pytest.fixture
 def block_storage(api_client): #블록 스토리지 생성 후 id 반환
@@ -41,7 +31,7 @@ def block_storage_for_delete(api_client): # 삭제된거 다시 delete하면 오
 
 @pytest.fixture
 def snapshot(api_client, block_storage):
-    wait_until_block_storage_available(api_client, block_storage, timeout=30)
+    BlockStoragePage.wait_until_block_storage_available(api_client, block_storage, timeout=30)
 
     payload = create_snapshot_payload(block_storage)
 
@@ -55,12 +45,11 @@ def snapshot(api_client, block_storage):
     api_client.delete(
         f"{api_client.BASE_URL}/storage/block_storage/snapshot/{snapshot_id}"
     )
-    wait_until_snapshot_deleted(api_client, snapshot_id, timeout=30) # 스냅샷 삭제 완료 대기 이후 block_storage에서 블록 스토리지 삭제
+    BlockStoragePage.wait_until_snapshot_deleted(api_client, snapshot_id, timeout=30) # 스냅샷 삭제 완료 대기 이후 block_storage에서 블록 스토리지 삭제
 
 @pytest.fixture
 def snapshot_scheduler(api_client, block_storage):
-    wait_until_block_storage_available(api_client, block_storage, timeout=30)
-
+    BlockStoragePage.wait_until_block_storage_available(api_client, block_storage, timeout=30)
     payload = create_snapshot_scheduler_payload(block_storage)
     
     response = api_client.post(f"{api_client.BASE_URL}/storage/block_storage/snapshot_scheduler", json=payload)
@@ -72,26 +61,40 @@ def snapshot_scheduler(api_client, block_storage):
     api_client.delete(
         f"{api_client.BASE_URL}/storage/block_storage/snapshot_scheduler/{snapshot_scheduler_id}"
     )
-
-
-
-def wait_for_invisibility_with_refresh(driver, locator, timeout=10, interval=2):
+'''
+def wait_for_visibility_with_refresh(driver, locator, timeout=10, interval=2):
     start_time = time.time()
     
     while time.time() - start_time < timeout:
         try:
             # 요소가 있는지 확인
             element = driver.find_element(*locator)
-            if not element.is_displayed():
-                return True # 요소가 있지만 숨겨진 상태면 성공
+            if element.is_displayed():
+                return True # 요소가 보여지고 있으면 성공
         except NoSuchElementException:
             return True # 요소가 아예 없으면 삭제 완료로 간주
             
-        # 아직 요소가 남아있다면 새로고침 후 대기
         driver.refresh()
         time.sleep(interval) 
         
     raise TimeoutException(f"{timeout}초 내에 요소가 사라지지 않았습니다.")
+
+def wait_for_invisibility_with_refresh(driver, locator, timeout=10, interval=2):
+    start_time = time.time()
+    
+    while time.time() - start_time < timeout:
+        try:
+            # 1. 일단 현재 화면에서 요소가 사라졌는지 아주 짧게(예: 1~2초) 확인
+            WebDriverWait(driver, interval).until(EC.invisibility_of_element_located(locator))
+            return True
+        except TimeoutException:
+            # 2. 지정된 interval 동안 안 사라졌다면 새로고침 실행
+            print(f"요소가 아직 존재함. 새로고침 시도... (경과: {int(time.time() - start_time)}초)")
+            driver.refresh()
+            # 3. 새로고침 후 페이지가 안정화될 때까지 아주 잠시 대기
+            time.sleep(1) 
+            
+    raise TimeoutException(f"{timeout}초 동안 {locator} 요소가 사라지지 않았습니다.")
 
 def go_to_last_page(driver):
     while True:
@@ -140,3 +143,4 @@ def delete_block_storage(page):
     page.wait_clickable(locator.BS_DELETE_CONFIRM_BTN, timeout=10).click()
 def goto_page_by_name(page, name):
     page.wait_clickable((By.XPATH, f"//td[text()='{name}']"), timeout=10).click()
+'''

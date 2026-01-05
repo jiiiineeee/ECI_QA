@@ -1,5 +1,4 @@
 import pytest
-import time
 
 from data.block_storage_payload import edit_snapshot_payload
 
