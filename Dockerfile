@@ -1,4 +1,4 @@
-FROM jenkins/jenkins:lts
+FROM jenkins/jenkins:2.528.3-jdk17
 USER root
 ENV DEBIAN_FRONTEND=noninteractive
 
@@ -56,9 +56,7 @@ ENTRYPOINT ["/usr/bin/tini", "--", "/usr/local/bin/jenkins.sh"]
 # (apt 오류가 난다면: docker build -t gooreumi_team-jenkins:lts --no-cache .)
 
 #----------------로컬 Jenkins 실행-------------------------
-# docker run -d -p 8080:8080 -p 50000:50000 \
-#     -v jenkins_home:/var/jenkins_home \
-#     --name gooreumi_team-jenkins gooreumi_team-jenkins:lts
+# docker-compose.yml 파일 참고하세요!!
 
 #----------------컨테이너 멈추기-----------------------------
 # docker stop gooreumi_team-jenkins
