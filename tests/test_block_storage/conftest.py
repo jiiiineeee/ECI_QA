@@ -10,19 +10,13 @@ import time
 from selenium.common.exceptions import TimeoutException, NoSuchElementException
 from selenium.common.exceptions import ElementClickInterceptedException
 from utils import locator
+from data.block_storage_payload import create_block_storage_payload, create_snapshot_payload, create_snapshot_scheduler_payload
 
 cmd_key = Keys.COMMAND if platform.system() == "Darwin" else Keys.CONTROL
 
 @pytest.fixture
 def block_storage(api_client): #블록 스토리지 생성 후 id 반환
-    payload = {
-        "name": "disk-t1",
-        "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
-        "size_gib": 10,
-        "dr": False,
-        "image_id": None,
-        "snapshot_id": None
-    }
+    payload = create_block_storage_payload()
     response = api_client.post(f"{api_client.BASE_URL}/storage/block_storage",
     json=payload)        
     response.raise_for_status()
@@ -36,14 +30,7 @@ def block_storage(api_client): #블록 스토리지 생성 후 id 반환
        
 @pytest.fixture 
 def block_storage_for_delete(api_client): # 삭제된거 다시 delete하면 오류가 발생할 수 있어서 삭제 전용으로 생성
-    payload = {
-        "name": "disk-t1",
-        "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
-        "size_gib": 10,
-        "dr": False,            
-        "image_id": None,
-        "snapshot_id": None
-    }        
+    payload = create_block_storage_payload()
     response = api_client.post(f"{api_client.BASE_URL}/storage/block_storage",
     json=payload)
     response.raise_for_status()
@@ -56,11 +43,7 @@ def block_storage_for_delete(api_client): # 삭제된거 다시 delete하면 오
 def snapshot(api_client, block_storage):
     wait_until_block_storage_available(api_client, block_storage, timeout=30)
 
-    payload = {
-        "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
-        "name": "snapshot-t1",
-        "block_storage_id": block_storage
-    }
+    payload = create_snapshot_payload(block_storage)
 
     response = api_client.post(f"{api_client.BASE_URL}/storage/block_storage/snapshot", json=payload)
     response.raise_for_status()
@@ -78,14 +61,8 @@ def snapshot(api_client, block_storage):
 def snapshot_scheduler(api_client, block_storage):
     wait_until_block_storage_available(api_client, block_storage, timeout=30)
 
-    payload = {
-        "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
-        "name": "snapshot-scheduler-t1",
-        "block_storage_id": block_storage,
-        "cron_expression":"2 4 * * *",
-        "max_snapshots":7
-    }
-
+    payload = create_snapshot_scheduler_payload(block_storage)
+    
     response = api_client.post(f"{api_client.BASE_URL}/storage/block_storage/snapshot_scheduler", json=payload)
     response.raise_for_status()
     snapshot_scheduler_id = response.json()["id"]

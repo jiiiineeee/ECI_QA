@@ -1,6 +1,8 @@
 import pytest
 import time
 
+from data.block_storage_payload import edit_snapshot_payload
+
 class TestSnapshot:
 
     
@@ -18,9 +20,7 @@ class TestSnapshot:
 
 
     def test_patch_snapshot(self, api_client, snapshot):
-        payload = {
-            "name": "snapshot-t1-1",
-        }
+        payload = edit_snapshot_payload()
 
 
         storage_endpoint = f"{api_client.BASE_URL}/storage/block_storage/snapshot/"f"{snapshot}"

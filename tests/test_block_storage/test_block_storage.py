@@ -1,4 +1,6 @@
 import pytest
+from data.block_storage_payload import edit_block_storage_payload
+
 
 class TestBlockStorage:
     
@@ -17,9 +19,7 @@ class TestBlockStorage:
     
     def test_patch_block_storage(self, api_client, block_storage):
         
-        payload = {
-            "name": "disk-t1-1",
-        }
+        payload = edit_block_storage_payload()
 
         storage_endpoint = f"{api_client.BASE_URL}/storage/block_storage/"f"{block_storage}"
         response = api_client.patch(storage_endpoint, json=payload)

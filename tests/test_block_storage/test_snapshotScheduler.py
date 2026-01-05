@@ -1,11 +1,11 @@
 import pytest
 import time
 
+from data.block_storage_payload import edit_snapshot_scheduler_payload
+
 
 class TestSnapshotScheduler:
 
-    
-        
     def test_post_snapshot_scheduler(self, snapshot_scheduler):
         print("Created Snapshot Scheduler ID:", snapshot_scheduler)
         assert snapshot_scheduler is not None, snapshot_scheduler.response.text
@@ -19,9 +19,7 @@ class TestSnapshotScheduler:
         assert response.status_code == 200
     
     def test_patch_snapshot_scheduler(self, api_client, snapshot_scheduler):
-        payload = {
-            "name": "snapshot-scheduler-t1-1",
-        }
+        payload = edit_snapshot_scheduler_payload()
 
         storage_endpoint = f"{api_client.BASE_URL}/storage/block_storage/snapshot_scheduler/{snapshot_scheduler}"
         response = api_client.patch(storage_endpoint, json=payload)
