@@ -65,7 +65,7 @@ class TestFirewallRuleE2E:
     def test_reorder_firewall_rule(self):
         assert self.page.get_rule_count() >= 2
 
-        self.page.reorder_first_two_rules()
+        self.page.reorder_first_two_rule()
 
     # ======================
     # NET-FR-E2E-05 규칙 삭제

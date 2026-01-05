@@ -64,7 +64,7 @@ class TestNetworkError:
     def test_subnet_409_error(self, network_api, create_vn_uuid):
         try:
             self.payload["network_gw"] = "192.168.0.1/12"
-            self.payload["attached_network_id"] = create_vn_uuid
+            self.payload["attached_network_id"] = create_vn_uuid["id"]
 
             response = network_api.post_network_api("subnet", **self.payload)
             if response.status_code not in [409]:

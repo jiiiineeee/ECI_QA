@@ -21,7 +21,7 @@ class FirewallRulePage(BasePage):
     def get_rule_count(self):
         return len(self._rows())
 
-    def has_rules(self):
+    def has_rule(self):
         return self.get_rule_count() > 0
 
     def _open_first_rule_menu(self):
@@ -94,7 +94,7 @@ class FirewallRulePage(BasePage):
     # -------------------------
     # NET-FR-03: reorder (1 ↔ 2)
     # -------------------------
-    def reorder_first_two_rules(self):
+    def reorder_first_two_rule(self):
         rows = self._rows()
         assert len(rows) >= 2, "reorder 대상 부족"
 
