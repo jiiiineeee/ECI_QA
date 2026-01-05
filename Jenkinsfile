@@ -51,6 +51,8 @@ pipeline {
         stage('Test: SONWOOJIN') {
             when { expression { env.BRANCH_NAME.equalsIgnoreCase('SONWOOJIN') } }
             steps { executeTest("tests/test_network/test_network.py", "SONWOOJIN") }
+            steps { executeTest("tests/test_network/test_network_e2e", "SONWOOJIN") }
+            steps { executeTest("tests/test_network/test_nic_perf.py", "SONWOOJIN") }
         }
 
         stage('Test: LeeHongJoo') {
