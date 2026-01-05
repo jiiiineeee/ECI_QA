@@ -1,8 +1,0 @@
-timeStamp,elapsed,label,responseCode,responseMessage,threadName,dataType,success,failureMessage,bytes,sentBytes,grpThreads,allThreads,URL,Latency,IdleTime,Connect
-1767610925926,383,DELETE Public IP,200,OK,Thread Group 1-1,text,false,"Test failed: URL expected to equal /
-
-****** received  : [[[https://portal.gov.elice.cloud/%20/api/user/resource/network/public_ip/80b99444-e058-4249-85fa-8da30...]]]0
-
-****** comparison: [[[20                                                                                                     ]]]0
-
-/",4634,387,1,1,https://portal.gov.elice.cloud/%20/api/user/resource/network/public_ip/80b99444-e058-4249-85fa-8da30dd55450%20%20%20%20%20%20%20%20%20%20%20,378,0,359

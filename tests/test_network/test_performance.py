@@ -56,8 +56,10 @@ def test_elice_performance(auth_token):
     for jmx in jmx_files:
         jmx_path = os.path.join(root_dir, "data", jmx)
 
-        result_path = os.path.join(curr_dir, "result.jtl")
-        report_path = os.path.join(curr_dir, "dashboard_report")
+        name = os.path.splitext(jmx)[0]
+
+        result_path = os.path.join(curr_dir, f"{name}.jtl")
+        report_path = os.path.join(curr_dir, f"{name}_report")
 
         if os.path.exists(result_path):
             os.remove(result_path)
