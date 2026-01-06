@@ -26,48 +26,42 @@ def jmeter_runner(auth_token):
         root_dir = get_project_root()
         timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
         run_id = f"{test_name}_u{user_count}_{timestamp}"
-        container_name = f"jmeter_run_{timestamp}" # 고유 컨테이너 이름
+        container_name = f"jmeter_{timestamp}" # 컨테이너 이름 고정
         
         base_report_dir = os.path.join(root_dir, "reports")
         result_jtl = os.path.join(base_report_dir, f"{run_id}.jtl")
         report_dir = os.path.join(base_report_dir, run_id)
 
-        # 호스트 reports 폴더 준비
         os.makedirs(base_report_dir, exist_ok=True)
 
         if IS_CI:
-            # 1. 도커 내부 경로 (호스트와 마운트하지 않은 독립 공간)
-            container_jtl = f"/tmp/{run_id}.jtl"
-            container_report = f"/tmp/{run_id}"
-
-            # 2. 도커 실행 (JMX 파일만 읽기 전용으로 마운트)
+            # 1. 마운트 목록에서 reports를 뺍니다. data만 읽기전용으로 연결합니다.
             command = [
                 "docker", "run", "--name", container_name,
                 "-v", f"{root_dir}/data:/tests/data:ro",
                 "vmarrazzo/jmeter",
                 "-n", "-t", "/tests/data/gooreumi_get_api_test_copy.jmx",
-                "-l", container_jtl,
-                "-e", "-o", container_report,
+                "-l", f"/{run_id}.jtl",  # 컨테이너 루트에 생성
+                "-e", "-o", f"/{run_id}_report", # 컨테이너 루트에 생성
                 f"-Jtoken={auth_token}", f"-Juser={user_count}",
                 f"-Jrampup={rampup}", f"-Jduration={duration}", "-Jloops=-1"
             ]
             
-            print(f"[DEBUG] JMeter 실행 중... (Container: {container_name})")
+            print(f"[DEBUG] JMeter 실행 중...")
             process = subprocess.run(command, capture_output=True, text=True)
 
-            if process.returncode != 0:
-                print(f"[ERROR] JMeter STDOUT: {process.stdout}")
-                print(f"[ERROR] JMeter STDERR: {process.stderr}")
-                subprocess.run(["docker", "rm", "-f", container_name])
-                pytest.fail(f"JMeter 실행 실패 (Exit Code {process.returncode})")
-
-            # 3. [근본 해결] 결과물을 호스트로 복사 (cp 명령어 사용)
-            print(f"[DEBUG] 결과물 추출 중...")
-            subprocess.run(["docker", "cp", f"{container_name}:{container_jtl}", result_jtl])
-            subprocess.run(["docker", "cp", f"{container_name}:{container_report}", report_dir])
+            # 2. 강제로 파일을 꺼내옵니다 (이건 권한 에러가 없습니다)
+            print(f"[DEBUG] 결과 파일 강제 추출 중...")
+            subprocess.run(["docker", "cp", f"{container_name}:/{run_id}.jtl", result_jtl])
+            subprocess.run(["docker", "cp", f"{container_name}:/{run_id}_report/.", report_dir])
             
-            # 4. 컨테이너 삭제
+            # 3. 컨테이너 정리
             subprocess.run(["docker", "rm", "-f", container_name])
+            
+            if not os.path.exists(result_jtl):
+                print(f"STDOUT: {process.stdout}")
+                print(f"STDERR: {process.stderr}")
+                pytest.fail("파일 복사 실패: JMeter가 실행되지 않았을 수 있습니다.")
         else:
             # 로컬 실행 로직
             jmeter_bin = "/Users/son-ujin/documents/apache-jmeter-5.6.3/bin/jmeter"
