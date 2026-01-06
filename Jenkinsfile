@@ -73,6 +73,7 @@ pipeline {
         always {
             junit allowEmptyResults: true, testResults: 'test_results_*.xml'
             allure includeProperties: false, results: [[path: 'allure-results']]
+            archiveArtifacts artifacts: 'reports/**', allowEmptyArchive: tru
         }
     }
 }
