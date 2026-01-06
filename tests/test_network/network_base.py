@@ -6,15 +6,7 @@ from selenium.common.exceptions import TimeoutException
 from config.config import Config
 from pages.login_page import LoginPage
 from utils import locator
-from config.logging_config import setup_logger
 
-@pytest.fixture
-def logger(request):
-    """
-    테스트 함수 단위 logger
-    logger name = 테스트 함수명
-    """
-    return setup_logger(request.node.name)
 
 # ======================================================
 # Login Helper (E2E 공통)

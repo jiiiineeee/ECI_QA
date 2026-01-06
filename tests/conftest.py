@@ -7,7 +7,6 @@ from pages.login_page import LoginPage
 from pages.main_page import MainPage
 from config.config import Config
 import requests
-from api.network_api import NetworkAPI
 from utils import locator
 import os
 from dotenv import load_dotenv
@@ -191,17 +190,6 @@ def api_client(auth_token):
     })
     session.BASE_URL = f"{Config.API_URL}"
     return session
-
-@pytest.fixture
-def network_api(api_client):
-    return NetworkAPI(api_client)
-
-
-@pytest.fixture(scope="session")
-def session_state():
-    """API 테스트 간 공유 상태 (ex. PUBLIC_IP_ID)"""
-
-    return {}
 
 @pytest.fixture(autouse=True)
 def auto_log_setup(request):

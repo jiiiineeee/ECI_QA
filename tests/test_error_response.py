@@ -3,6 +3,8 @@ import pytest
 import requests
 from dotenv import load_dotenv
 from config.config import Config
+from utils.logger import Log
+
 
 load_dotenv()
 

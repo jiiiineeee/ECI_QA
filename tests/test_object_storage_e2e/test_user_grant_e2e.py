@@ -5,6 +5,7 @@ from selenium.webdriver.support.ui import WebDriverWait
 from utils import locator
 import pytest
 import time
+from utils.logger import Log
 
 class TestUserGrantE2E:
     grant_bucket = "grant-bucket"

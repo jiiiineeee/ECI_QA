@@ -1,5 +1,6 @@
 import pytest
 from config.config import Config
+from utils.logger import Log
 
 
 BASE_URL = f"{Config.API_URL}/network/public_ip"
