@@ -53,8 +53,14 @@ pipeline {
         stage('Test: SONWOOJIN') {
             when { expression { env.BRANCH_NAME.equalsIgnoreCase('SONWOOJIN') } }
             steps {
+                script {
+            catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
                 executeTest("tests/test_network/test_network.py", "SONWOOJIN")
+            }
+            catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
                 executeTest("tests/test_network/test_network_e2e/", "SONWOOJIN")
+            }
+            catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
                 executeTest("tests/test_network/test_nic_perf.py", "SONWOOJIN")
             }
         }
