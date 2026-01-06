@@ -1,8 +1,11 @@
 import pytest
+from config.logging_config import setup_logger
 from data.compute_payloads import (
     compute_vm_payload,
     compute_vc_payload
     )
+
+com_conf_logger = setup_logger("COM_CONFTEST")
 
 #----------Fixture----------
 @pytest.fixture(scope="function")
