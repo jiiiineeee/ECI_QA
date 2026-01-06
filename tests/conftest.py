@@ -30,7 +30,9 @@ def pytest_runtest_makereport(item, call):
     rep = outcome.get_result()
     
     # 로거용 결과 기록 (passed, failed 등을 저장)
-    if rep.when == "call":
+    if rep.failed:
+        test_results[item.nodeid] = "failed"
+    elif rep.when == "call":
         test_results[item.nodeid] = rep.outcome
 
     # 얼루어용 실패 시 스크린샷 캡처
