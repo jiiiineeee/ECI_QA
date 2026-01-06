@@ -22,37 +22,6 @@ def validate_res(res):
 
 @pytest.fixture
 def jmeter_runner(auth_token):
-    드디어 마지막 단추입니다. 아까 실패했던 원인은 shell=True와 sh -c가 결합되면서 따옴표가 깨져 인자가 전달되지 않았기 때문입니다.
-
-가장 단순하고 강력한 리스트 기반 subprocess.run 방식으로 회귀하되, JMeter가 리포트를 쓸 수 있도록 파이썬에서 폴더와 빈 파일을 미리 생성해주는 로직을 넣었습니다. 이 코드로 덮어씌우시면 됩니다.
-
-🛠️ tests/test_network/test_nic_perf.py (최종 풀코드)
-Python
-
-import subprocess
-import os
-import shutil
-import pytest
-import datetime
-import csv
-import math
-import time
-
-IS_CI = os.getenv("CI", "false").lower() == "true"
-
-MAX_CAPACITY = 5
-TARGET_P95 = 2000
-TARGET_ERR = 1.0
-
-def get_project_root():
-    return os.getcwd()
-
-def validate_res(res):
-    assert res['err'] < TARGET_ERR, f"에러율 초과: {res['err']:.2f}%"
-    assert res['p95'] <= TARGET_P95, f"P95 초과: {res['p95']}ms"
-
-@pytest.fixture
-def jmeter_runner(auth_token):
     def _run(test_name, user_count, rampup, duration):
         root_dir = get_project_root()
         timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
