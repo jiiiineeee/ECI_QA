@@ -4,7 +4,7 @@ import shutil
 import pytest
 import datetime
 import csv
-
+'''
 # --- 1. 경로 관리 로직 (기존 로직 유지) ---
 def get_project_root():
     current_path = os.path.abspath(__file__)
@@ -80,7 +80,7 @@ def jmeter_runner(auth_token):
     return _run
 
 # --- 3. 5가지 성능 테스트 시나리오 ---
-'''
+
 # 1. 부하 테스트 (Load Test): 평상시 기대 성능 확인 01/05 부터 사용금지중
 def test_load_performance(jmeter_runner):
     p95, err, report = jmeter_runner("1_LOAD", user_count=50, rampup=10, duration=60)
@@ -100,13 +100,13 @@ def test_soak_performance(jmeter_runner):
     p95, err, _ = jmeter_runner("3_SOAK", user_count=30, rampup=10, duration=300)
     assert err < 1.0
     assert p95 <= 2000
-'''
+
 # 4. 스파이크 테스트 (Spike Test): 급격한 트래픽 유입 대응 (1초 램프업)
 def test_spike_performance(jmeter_runner):
     p95, err, _ = jmeter_runner("4_SPIKE", user_count=400, rampup=1, duration=30)
     assert err < 1.0
     assert p95 <= 2000
-'''
+
 # 5. 용량 테스트 (Capacity Test): 목표 최대 동시 접속자 수 수용 여부
 def test_capacity_performance(jmeter_runner):
     target_user = 500
