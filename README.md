@@ -12,12 +12,12 @@
 ## 👥 팀 구성
 
 | 역할 | 이름  |
-| -- | --- |
+| --  | ---  |
 | 팀장 | 강해리 |
 | 팀원 | 손우진 |
-|    | 김예진 |
-|    | 김유진 |
-|    | 이홍주 |
+| 팀원 | 김예진 |
+| 팀원 | 김유진 |
+| 팀원 | 이홍주 |
 
 ---
 
@@ -50,7 +50,7 @@
 
 ## 🛠 기술 스택
 
-| 구분               | 기술                              |
+| 구분               | 기술                            |
 | ---------------- | ------------------------------- |
 | Language         | Python 3.14+                    |
 | Test Framework   | pytest                          |
@@ -58,7 +58,9 @@
 | API Test         | requests                        |
 | Performance Test | Apache JMeter                   |
 | CI/CD            | Jenkins                         |
-| Environment      | Docker, Linux (Headless Chrome) |
+| Environment      | Docker & Docker-compose, Linux (Headless Chrome)
+| Reports          | Allure                          |
+| Tools & Utils    | ngrok, Postman
 
 ---
 
@@ -138,19 +140,23 @@ team1_eci_project/
 │  └─ config.py                   # 환경/URL/공통 설정 및 assert
 │
 ├─ data/
-│  ├─ block_payloads.py
-│  ├─ compute_payloads.py
-│  ├─ network_payloads.py
-│  └─ object_payloads.py
+│  ├─ block_payloads.py           # Block Storage API 요청용 JSON 데이터 템플릿
+│  ├─ compute_payloads.py         # VM 생성 및 제어용 API 요청 데이터
+│  ├─ network_payloads.py         # NIC, VNET, Subnet 등 네트워크 자원 생성 데이터
+│  └─ object_payloads.py          # Bucket 및 Object 관리용 API 데이터
 │
-├─ pages/
+├─ pages/                         # Page Object Model (POM) 기반 UI 객체 레이어
 │  ├─ base_page.py                # 공통 wait / action / util
-│  ├─ login_page.py
+│  ├─ login_page.py               # 사용자 인증 및 로그인 시나리오 구현
 │  ├─ main_page.py                # 실제 로그인 플로우 기반 토큰 추출
-│  ├─ compute_page.py
-│  ├─ firewall_rule_page.py
-│  └─ public_ip_page.py
+│  ├─ compute_page.py             # 가상 머신 리스트 및 상세 제어 POM
+│  ├─ firewall_rule_page.py       # 방화벽 설정 POM
+│  └─ public_ip_page.py           # 공인 IP 할당 및 연결 관리 POM
 │
+│
+├─ reports/                       # 테스트 결과 리포트 저장
+│  ├─ logs/                       # 로그 파일 저장
+│                  
 ├─ tests/
 │  ├─ conftest.py                 # 전역 fixture (browser, auth, api)
 │  │
@@ -168,10 +174,11 @@ team1_eci_project/
 │  ├─ logger.py                   # 공통 로깅 유틸
 │  └─ utils.py                    # 공통 헬퍼 함수
 │
-├─ .env
-├─ Dockerfile
-├─ Jenkinsfile
-├─ pytest.ini
-├─ requirements.txt
+├─ .env                           # 계정 정보 및 API Key 등 보안 민감 환경 변수 관리        
+├─ docker-compose.yml             # Jenkins, Selenium 등 앱 환경 통합 실행 설정
+├─ Dockerfile                     # Python 3.14+ 및 테스트 의존성 환경 이미지 빌드 설정
+├─ Jenkinsfile                    # CI/CD 파이프라인 (빌드-테스트-리포트) 정의
+├─ pytest.ini                     # Pytest 설정 (경로, 로그 포맷, 기본 실행 옵션)      
+├─ requirements.txt               # 프로젝트 라이브러리 목록 
 └─ README.md
 ```
