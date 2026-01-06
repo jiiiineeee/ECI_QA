@@ -41,7 +41,7 @@ def jmeter_runner(auth_token):
         if IS_CI:
             command = [
                 "docker", "run", "--rm",
-                "-u", "root",
+                "-u", "0:0",
                 "-v", f"{root_dir}:/tests",
                 "vmarrazzo/jmeter", 
                 "-n", "-t", "/tests/data/gooreumi_get_api_test_copy.jmx",
