@@ -40,6 +40,10 @@ class TestNetworkError:
             "network_cidr":"192.168.0.0/16"
         }
 
+# ======================================================
+# vnet_errors
+# ======================================================
+
     def test_vn_422_error(self, network_api):
         try:
             self.payload["network_cidr"] = "192.168.0.0/1"
@@ -70,6 +74,10 @@ class TestNetworkError:
 
         assert last_response is not None
         assert last_response.status_code == 409
+
+# ======================================================
+# subnet_errors
+# ======================================================
     
     def test_subnet_422_error(self, network_api, create_vn_uuid):
         try:
@@ -77,7 +85,7 @@ class TestNetworkError:
             self.payload["purpose"] = "nothing"
             response = network_api.post_network_api("subnet", **self.payload)
             if response.status_code not in [422]:
-                print(response.status_code)
+                
                 raise Exception("422응답 실패")
         except Exception as e:
             raise e
@@ -90,20 +98,23 @@ class TestNetworkError:
 
             response = network_api.post_network_api("subnet", **self.payload)
             if response.status_code not in [409]:
-                print(response.status_code)
+                
                 raise Exception("409응답 실패")
         except Exception as e:
             raise e
         assert response.status_code == 409
 
-        
+# ======================================================
+# nic_errors
+# ======================================================
+
     def test_nic_422_error(self, network_api):
         try:
             self.payload["attached_subnet_id"] = "nothing"
 
             response = network_api.post_network_api("network_interface", **self.payload)
             if response.status_code not in [422]:
-                print(response.status_code)
+                
                 raise Exception("409응답 실패")
         except Exception as e:
             raise e
@@ -118,7 +129,6 @@ class TestNetworkError:
 
             response = network_api.post_network_api("network_interface", **self.payload)
             if response.status_code not in [409]:        
-                print(f"{response.status_code}")
                 raise Exception("409응답 실패")
         except Exception as e:
             raise e
