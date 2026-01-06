@@ -3,9 +3,12 @@ pipeline {
 
     options {
         buildDiscarder(logRotator(numToKeepStr: '10'))
+        disableConcurrentBuilds()
     }
 
     environment {
+        CI_MODE = 'true'
+        CI = 'true'
         VENV_PATH = '/opt/venv'
         VIRTUAL_DISPLAY_ARGS = '-screen 0 1920x1080x24'
     }
@@ -21,12 +24,8 @@ pipeline {
             steps {
                 script {
                     def scmInfo = checkout scm
-       
-                    if (!env.BRANCH_NAME && scmInfo.GIT_BRANCH) {
-                        env.BRANCH_NAME = scmInfo.GIT_BRANCH.contains('/') ? scmInfo.GIT_BRANCH.split('/')[-1] : scmInfo.GIT_BRANCH
-                    }
-                    
-                    echo "확인된 브랜치: ${env.BRANCH_NAME}"
+                    env.BRANCH_NAME = env.BRANCH_NAME ?: (scmInfo.GIT_BRANCH.contains('/') ? scmInfo.GIT_BRANCH.split('/')[-1] : scmInfo.GIT_BRANCH)
+                    echo "Current Branch: ${env.BRANCH_NAME}"
                 }
             }
         }
@@ -34,6 +33,10 @@ pipeline {
         stage('Prepare Environment') {
             steps {
                 script {
+                    sh "sudo chmod 666 /var/run/docker.sock || true"
+                    
+                    sh "rm -rf reports && mkdir -p reports && chmod 777 reports"
+                    
                     withCredentials([file(credentialsId: 'team1_env', variable: 'ENV_FILE')]) {
                         sh "cp \$ENV_FILE .env"
                     }
@@ -42,70 +45,51 @@ pipeline {
             }
         }
 
-        stage('Test: kanghaelee (Network)') {
-            when { expression { env.BRANCH_NAME?.equalsIgnoreCase('kanghaelee') } }
-            steps {
-                executeTest("tests/test_network", "test_results_kanghaelee.xml")
-            }
+        stage('Test: kanghaelee') {
+            when { expression { env.BRANCH_NAME.equalsIgnoreCase('kanghaelee') } }
+            steps { executeTest("tests/test_network", "kanghaelee") }
         }
 
-        stage('Test: SONWOOJIN (Network File)') {
-            when { expression { env.BRANCH_NAME?.equalsIgnoreCase('SONWOOJIN') } }
+        stage('Test: SONWOOJIN') {
+            when { expression { env.BRANCH_NAME.equalsIgnoreCase('SONWOOJIN') } }
             steps {
-                executeTest("tests/test_network/test_network.py", "test_results_SONWOOJIN.xml")
-            }
+                    script {
+                catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
+                    executeTest("tests/test_network/test_network.py", "SONWOOJIN")}
+                catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
+                    executeTest("tests/test_network/test_network_e2e/", "SONWOOJIN")}
+                catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
+                    executeTest("tests/test_network/test_nic_perf.py", "SONWOOJIN")}
+                }
+            }  
+        }
+        stage('Test: LeeHongJoo') {
+            when { expression { env.BRANCH_NAME.equalsIgnoreCase('LeeHongJoo') } }
+            steps { executeTest("tests/test_block_storage", "LeeHongJoo") }
         }
 
-        stage('Test: LeeHongJoo (Block Storage)') {
-            when { expression { env.BRANCH_NAME?.equalsIgnoreCase('LeeHongJoo') } }
-            steps {
-                executeTest("tests/test_block_storage", "test_results_LeeHongJoo.xml")
-            }
-        }
-
-        stage('Test: kimyejin (Compute)') {
-            when { expression { env.BRANCH_NAME?.equalsIgnoreCase('kimyejin') } }
-            steps {
-                executeTest("tests/test_compute", "test_results_kimyejin.xml")
-            }
-        }
-
-        stage('Test: kimyoojin (Network)') {
-            when { expression { env.BRANCH_NAME?.equalsIgnoreCase('kimyoojin') } }
-            steps {
-                executeTest("tests/test_network", "test_results_kimyoojin.xml")
-            }
-        }
-
-        stage('Test: Full Regression (Main)') {
-            when { expression { env.BRANCH_NAME?.equalsIgnoreCase('main') } }
-            steps {
-                executeTest("tests", "test_results_main.xml")
-            }
+        stage('Test: main') {
+            when { expression { env.BRANCH_NAME.equalsIgnoreCase('main') } }
+            steps { executeTest("tests", "main") }
         }
     }
 
     post {
         always {
             junit allowEmptyResults: true, testResults: 'test_results_*.xml'
-            step([$class: 'AllureReportPublisher', results: [[path: 'allure-results']]])
-        }
-        success {
-            echo "✅ ${env.BRANCH_NAME} 브랜치 테스트 완료!"
-        }
-        failure {
-            echo "❌ 테스트 실패! Allure Report를 확인하세요."
+            allure includeProperties: false, results: [[path: 'allure-results']]
+            archiveArtifacts artifacts: 'reports/**', allowEmptyArchive: true
         }
     }
 }
 
-def executeTest(testPath, reportName) {
-    withEnv(['CI_MODE=true', "PYTHONPATH=${WORKSPACE}"]) {
+def executeTest(testPath, userName) {
+    withEnv(["PYTHONPATH=${WORKSPACE}"]) {
         sh """
         xvfb-run --auto-servernum --server-args="${VIRTUAL_DISPLAY_ARGS}" \
         ${VENV_PATH}/bin/python -m pytest ${testPath} \
-        -v --maxfail=30 --disable-warnings \
-        --junitxml=${reportName} \
+        -v --maxfail=5 \
+        --junitxml=test_results_${userName}.xml \
         --alluredir=allure-results
         """
     }

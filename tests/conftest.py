@@ -1,33 +1,158 @@
 import pytest
 from selenium import webdriver
 from selenium.webdriver.common.by import By
-from selenium.webdriver.chrome import options
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.chrome.options import Options
 from pages.login_page import LoginPage
 from pages.main_page import MainPage
 from config.config import Config
 import requests
 from api.network_api import NetworkAPI
-import re
-import json
+from utils import locator
 import os
 from dotenv import load_dotenv
 import random
+import allure
+import subprocess
+import os
+import pytest
+import datetime
+import csv
+import math
+
+IS_CI = os.getenv("CI", "false").lower() == "true"
+
+@pytest.fixture(scope="session")
+def jmeter_runner(auth_token):
+    def _run(test_name, user_count, rampup, duration, jmx_name="network_interface.jmx"):
+        root_dir = os.getcwd()
+
+        if os.getenv("CI", "false").lower() == "true":
+            # CI 환경: Dockerfile 경로
+            jmeter_bin = "/opt/jmeter/bin/jmeter"
+        else:
+            # 로컬 환경: .env 파일의 LOCAL_JMETER_PATH 우선, 없으면 기본 명령어 호출
+            jmeter_bin = os.getenv("LOCAL_JMETER_PATH", "jmeter")
+        
+        if jmeter_bin != "jmeter" and not os.path.exists(jmeter_bin):
+            pytest.fail(f"JMeter를 찾을 수 없습니다. 경로를 확인하세요: {jmeter_bin}")
+        
+        # --- 테스트 실행 로직 시작 ---
+        timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+        run_id = f"{test_name}_u{user_count}_{timestamp}"
+        
+        base_report_dir = os.path.join(root_dir, "reports")
+        result_jtl = os.path.join(base_report_dir, f"{run_id}.jtl")
+        report_dir = os.path.join(base_report_dir, run_id)
+        
+        os.makedirs(report_dir, exist_ok=True)
+        jmx_path = os.path.join(root_dir, "data", jmx_name)
+
+        command = [
+            jmeter_bin, "-n",
+            "-t", jmx_path,
+            "-l", result_jtl,
+            "-e", "-o", report_dir,
+            f"-Jtoken={auth_token}",
+            f"-Juser={user_count}",
+            f"-Jrampup={rampup}",
+            f"-Jduration={duration}",
+            "-Jloops=-1"
+        ]
+
+        print(f"\n[PERF] Running: {test_name} with {user_count} users")
+        process = subprocess.run(command, capture_output=True, text=True)
+
+        if process.returncode != 0:
+            pytest.fail(f"JMeter 실행 실패: {process.stderr}")
+
+        # 결과 데이터 파싱 및 통계 계산
+        elapsed_times = []
+        errors = 0
+        with open(result_jtl, mode='r', encoding='utf-8') as f:
+            reader = csv.DictReader(f)
+            for row in reader:
+                try:
+                    elapsed_times.append(int(row['elapsed']))
+                    if row['success'].lower() == 'false':
+                        errors += 1
+                except (KeyError, ValueError, TypeError):
+                    continue
+        
+        total_samples = len(elapsed_times)
+        if total_samples == 0: 
+            return {"p95": 0, "err": 0, "max": 0, "count": 0, "dir": report_dir}
+
+        elapsed_times.sort()
+        p95_idx = max(0, math.ceil(total_samples * 0.95) - 1)
+        
+        return {
+            "p95": elapsed_times[p95_idx],
+            "err": (errors / total_samples) * 100,
+            "max": elapsed_times[-1],
+            "count": total_samples,
+            "dir": report_dir
+        }
+    return _run
 
 @pytest.fixture(scope="session")
 def browser():
-    driver = webdriver.Chrome()
+    chrome_options = Options()
+    is_ci_mode = os.environ.get("CI_MODE") == "true"
+    if is_ci_mode:
+        print("CI환경에서 테스트 실행")
+        chrome_options.page_load_strategy = 'normal'
+        chrome_options.add_argument("--headless=new") 
+        chrome_options.add_argument("--no-sandbox")
+        chrome_options.add_argument("--disable-dev-shm-usage")
+        chrome_options.add_argument("--window-size=1920,1080")
+        chrome_options.add_argument("--disable-gpu")
+        chrome_options.add_argument("--disable-extensions")
+        chrome_options.add_argument("--disable-site-isolation-trials")
+    else:
+        # 로컬 전체화면
+        chrome_options.page_load_strategy = 'normal'
 
+    driver = webdriver.Chrome(options=chrome_options)
     yield driver
     driver.quit()
+
+@pytest.hookimpl(tryfirst=True, hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+    outcome = yield
+    rep = outcome.get_result()
+    if rep.failed:
+        try:
+            if "browser" in item.funcargs:
+                driver = item.funcargs["browser"]
+                allure.attach(
+                    driver.get_screenshot_as_png(),
+                    name=f"fail_screenshot_{rep.when}",
+                    attachment_type=allure.attachment_type.PNG
+                )
+        except Exception as e:
+            print(f"스크린샷 촬영 실패: {e}")
 
 @pytest.fixture(scope="session")
 def browser_open(browser):
     browser.get(Config.TEST_URL)
-    login_page = LoginPage(browser)
-
-    main_page_instance = login_page.login()
+    wait = WebDriverWait(browser, 40)
     
-    assert main_page_instance.page_load(), "로그인 실패"
+    try:
+        wait.until(lambda d: d.find_elements(*locator.USERNAME_INPUT) or d.find_elements(*locator.PROFILE_BTN))
+        
+        if browser.find_elements(*locator.USERNAME_INPUT):
+            print("[DEBUG] 로그인 진행")
+            login_page = LoginPage(browser)
+            main_page_instance = login_page.login()
+        else:
+            print("[DEBUG] 세션 유지됨 - 바로 메인으로")
+            main_page_instance = MainPage(browser)
+
+        assert main_page_instance.page_load(), "메인 페이지 로드 실패"
+        
+    except Exception as e:
+        pytest.fail(f"환경 준비 중 오류 발생: {e}")
     
     yield browser
 
@@ -43,6 +168,7 @@ def auth_token(browser_open):
         pytest.fail("브라우저에서 토큰을 가져오지 못했습니다.")
         
     return token
+
 
 @pytest.fixture
 def api_client(auth_token):
@@ -61,78 +187,6 @@ def api_client(auth_token):
 def network_api(api_client):
     return NetworkAPI(api_client)
 
-@pytest.fixture
-def create_nic_uuid(network_api, create_subnet_uuid):
-    if not create_subnet_uuid:
-        return None
-    
-    endpoint = "network_interface"
-    nic_id = None
-    unique_name = f"team1-nic-test-"
-    payload = {
-        "name": unique_name,
-        "attached_subnet_id": create_subnet_uuid
-    }
-    
-    response = network_api.post_network_api(endpoint, **payload)
- 
-    if response.status_code in [200, 201]:
-        nic_id = response.json().get("id")
-        print(f"\nNIC ID: {nic_id}")
-    else:
-        print(f"\n상태코드: {response.status_code}, 사유: {response.text}")
-
-    yield nic_id
-
-    if nic_id:
-        network_api.delete_network_api(endpoint, nic_id)
-        print(f"\n네트워크 인터페이스 삭제됨: {nic_id}")
-
-@pytest.fixture
-def create_subnet_uuid(network_api, create_vn_uuid):
-    if not create_vn_uuid:
-        return None
-
-    endpoint = "subnet"
-    rand = random.randint(1, 254)
-    payload = {
-        "name": f"team1-sub-{rand}",
-        "attached_network_id": create_vn_uuid,
-        "network_cidr": f"192.168.0.0/16",
-        "network_gw": f"192.168.0.1/24"
-    }
-    
-    response = network_api.post_network_api(endpoint, **payload)
-    subnet_id = response.json().get("id") if response.status_code in [200, 201] else None
-
-    yield subnet_id 
-
-    if subnet_id:
-        network_api.delete_network_api(endpoint, subnet_id)
-
-@pytest.fixture
-def create_vn_uuid(network_api):
-    endpoint = "virtual_network"
-    vn_id = None
-    unique_name = f"team1-vn-test-"
-    payload = {
-        "name": unique_name,
-        "network_cidr": "192.168.0.0/16" 
-    }
-    
-    response = network_api.post_network_api(endpoint, **payload)
- 
-    if response.status_code in [200, 201]:
-        vn_id = response.json().get("id")
-        print(f"\n가상 네트워크 ID: {vn_id}")
-    else:
-        print(f"\n상태코드: {response.status_code}, 사유: {response.text}")
-
-    yield vn_id 
-
-    if vn_id:
-        network_api.delete_network_api(endpoint, vn_id)
-        print(f"\n가상 네트워크 삭제됨: {vn_id}")
 
 @pytest.fixture(scope="session")
 def session_state():
