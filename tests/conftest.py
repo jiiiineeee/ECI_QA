@@ -1,6 +1,7 @@
 import pytest
 from selenium import webdriver
 from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.chrome.options import Options
 from pages.login_page import LoginPage
 from pages.main_page import MainPage
@@ -37,13 +38,24 @@ def browser():
 @pytest.fixture(scope="session")
 def browser_open(browser):
     browser.get(Config.TEST_URL)
-    if browser.find_elements(*locator.USERNAME_INPUT):
-        login_page = LoginPage(browser)
-        main_page_instance = login_page.login()
-    else:
-        main_page_instance = MainPage(browser)
+    wait = WebDriverWait(browser, 20)
     
-    assert main_page_instance.page_load(), "메인 페이지 로드 실패"
+    try:
+        wait.until(lambda d: d.find_elements(*locator.USERNAME_INPUT) or d.find_elements(*locator.PROFILE_BTN))
+        
+        if browser.find_elements(*locator.USERNAME_INPUT):
+            print("[DEBUG] 로그인 진행")
+            login_page = LoginPage(browser)
+            main_page_instance = login_page.login()
+        else:
+            print("[DEBUG] 세션 유지됨 - 바로 메인으로")
+            main_page_instance = MainPage(browser)
+            
+        # 3. 메인 페이지 로드 확정 (타임아웃 시간 증가)
+        assert main_page_instance.page_load(), "메인 페이지 로드 실패"
+        
+    except Exception as e:
+        pytest.fail(f"환경 준비 중 오류 발생: {e}")
     
     yield browser
 
