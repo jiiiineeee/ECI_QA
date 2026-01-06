@@ -7,3 +7,5 @@ venv/
 ._.DS_Store
 **/.DS_Store
 **/._.DS_Store
+reports/logs/*
+!reports/logs/.gitkeep
