@@ -1,8 +1,8 @@
 import pytest
-
 from config.config import Config
 from pages.public_ip_page import PublicIPPage
 from tests.test_network.network_base import ensure_logged_in
+from utils.logger import Log
 
 
 class TestPublicIPE2E:

@@ -4,6 +4,7 @@ from utils import locator
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.common.by import By
+from utils.logger import Log
 
 class TestUserE2E:
     test_user = "t1-user"

@@ -1,4 +1,4 @@
-import pytest
+from utils.logger import Log
 
 class TestObjectStorageDashboard:
     def test_get_dashboard_summary(self, api_client):
@@ -19,5 +19,3 @@ class TestObjectStorageDashboard:
         total_usage_gib = sum(bucket.get("size_gib", 0) for bucket in active_buckets)
         
         assert isinstance(total_usage_gib, (int, float)), "총 사용량은 숫자형이어야 합니다."
-
-        #print(f"\n버킷: {bucket_count} | 유저: {user_count} | 총량: {total_usage_gib}GB")

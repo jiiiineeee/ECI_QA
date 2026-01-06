@@ -1,6 +1,6 @@
 import pytest
 from tests.test_object_storage_e2e.e2e_object_page import E2EObjectPage
-import time
+from utils.logger import Log
 
 class TestDashboardE2E:
     @pytest.fixture(autouse=True)

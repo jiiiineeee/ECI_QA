@@ -1,8 +1,8 @@
 import pytest
-
 from config.config import Config
 from pages.firewall_rule_page import FirewallRulePage
 from tests.test_network.network_base import ensure_logged_in
+from utils.logger import Log
 
 
 class TestFirewallRuleE2E:

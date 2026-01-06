@@ -27,6 +27,7 @@ class Config:
     assert VNET_ID, "VNET_ID 누락 (.env 확인)"
     assert ZONE_ID, "ZONE_ID 누락 (.env 확인)"
 
+BASE_URL = os.getenv("BASE_URL")
 HEADERS = {
     "Authorization": os.getenv("ACCESS_TOKEN"),
     "Content-Type": "application/json"

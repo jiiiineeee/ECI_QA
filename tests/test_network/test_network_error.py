@@ -2,12 +2,13 @@ import os
 import pytest
 from dotenv import load_dotenv
 from datetime import datetime
-from data.network_payloads import (
+from data.network_error_payloads import (
     INVALID_FIREWALL_RULE_CASES,
     INVALID_PUBLIC_IP_CASES,
     detach_public_ip_payload,
 )
 from config.config import Config
+from utils.logger import Log
 
 
 # ======================================================
@@ -30,6 +31,7 @@ def parse_json_or_fail(res, message):
         pytest.fail(
             f"{message} | status={res.status_code}, body={res.text}"
         )
+
 
 class TestNetworkError:
     @pytest.fixture(autouse=True)
