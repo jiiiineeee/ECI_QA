@@ -22,6 +22,7 @@ class TestSnapshotSchedulerE2E():
         page.wait_clickable(locator.SNAPSHOT_SEL_BS, timeout=10).click()
         page.wait_clickable(locator.SNAPSHOT_SEL_BS_T1, timeout=10).click()
         page.wait_clickable(locator.BS_SUBMIT_BTN, timeout=10).click()
+        BlockStoragePage.go_to_last_page(browser_open)
 
         assert page.wait_visibility_element(locator.SNAPSHOT_SCHEDULER_T1, timeout=10), "스냅샷 스케줄러 생성 실패"
 
@@ -64,8 +65,6 @@ class TestSnapshotSchedulerE2E():
         page.wait_clickable(locator.BS_ROLE_BTN, timeout=10).click()
         page.wait_clickable(locator.SS_SCHEDULER_PAGE_BTN, timeout=10).click()
         
-        page.driver.refresh()
-        time.sleep(2)
         BlockStoragePage.go_to_last_page(browser_open)
         page.wait_clickable(locator.SNAPSHOT_SCHEDULER_T1, timeout=10).click()
         details = BlockStoragePage.get_detail_info_snapshot(browser_open)

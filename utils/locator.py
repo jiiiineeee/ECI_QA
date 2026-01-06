@@ -120,12 +120,12 @@ NIC_CLEAR_BTN=(By.CSS_SELECTOR,"button[aria-label='Clear']")
 
 # 블록 스토리지
 BS_ROLE_BTN = (By.CSS_SELECTOR, "div.MuiListItemButton-root:has(svg[data-testid='databaseIcon'])")
-BS_PAGE_BTN = (By.XPATH, "(//div[@role='button'][.//span[contains(text(), '블록 스토리지')]])[2]")
-SS_PAGE_BTN = (By.XPATH, "(//div[@role='button'][.//span[contains(text(), '스냅샷')]])")
-SS_SCHEDULER_PAGE_BTN = (By.XPATH, "(//div[@role='button'][.//span[contains(text(), '스냅샷 스케줄러')]])")
+BS_PAGE_BTN = (By.CSS_SELECTOR, "div.MuiList-root > li:nth-of-type(1)")
+SS_PAGE_BTN = (By.CSS_SELECTOR, "div.MuiList-root > li:nth-of-type(2)")
+SS_SCHEDULER_PAGE_BTN = (By.CSS_SELECTOR, "div.MuiList-root > li:nth-of-type(3)")
 
 BS_CREATE_BTN = (By.CSS_SELECTOR, "button:has([data-testid='plusIcon'])")
-BS_SUBMIT_BTN = (By.XPATH, "//button[text()='생성']")
+BS_SUBMIT_BTN = (By.CSS_SELECTOR, "button[type='submit']")
 BS_EDIT_BTN = (By.CSS_SELECTOR, "button.MuiButton-containedPrimary")
 BS_DELETE_BTN = (By.CSS_SELECTOR, "button.MuiButton-colorError")
 BS_SAVE_BTN = (By.CSS_SELECTOR, "button[type='submit'].MuiButton-containedPrimary")
@@ -133,17 +133,16 @@ BS_DELETE_CONFIRM_BTN = (By.CSS_SELECTOR, "button.MuiButton-containedError")
 
 BS_NAME_INPUT = (By.NAME, "name")
 
-SNAPSHOT_CREATE_BTN = (By.XPATH, "//button[text()='스냅샷 생성']")
+SNAPSHOT_CREATE_BTN = (By.CSS_SELECTOR, "button:has([data-testid='plusIcon'])")
 SNAPSHOT_SEL_BS = (By.CSS_SELECTOR, "input[placeholder='블록 스토리지를 선택하세요']")
 SNAPSHOT_SEL_BS_T1 = (By.XPATH, "//li[contains(@class, 'MuiAutocomplete-option') and contains(., 'disk-t1')]")
 
-SNAPSHOT_SCHEDULER_CREATE_BTN = (By.XPATH, "//button[text()='스케줄러 생성']")
+SNAPSHOT_SCHEDULER_CREATE_BTN = (By.CSS_SELECTOR, "button:has([data-testid='plusIcon'])")
 
-DISK_T1 = (By.XPATH, "//td[text()='disk-t1']")
-DISK_T1_1 = (By.XPATH, "//td[text()='disk-t1-1']")
+DISK_T1 = (By.XPATH, "//tr[td[text()='disk-t1']]")
+DISK_T1_1 = (By.XPATH, "//tr[td[text()='disk-t1-1']]")
 SNAPSHOT_T1_BS = (By.XPATH, "//td[.//p[contains(text(), 'snapshot-1')]]")
 SNAPSHOT_T1 = (By.XPATH, "//td[text()='snapshot-t1']")
 SNAPSHOT_T1_1 = (By.XPATH, "//td[text()='snapshot-t1-1']")
 SNAPSHOT_SCHEDULER_T1 = (By.XPATH, "//td[text()='snapshot-scheduler-t1']")
 SNAPSHOT_SCHEDULER_T1_1 = (By.XPATH, "//td[text()='snapshot-scheduler-t1-1']")
-
