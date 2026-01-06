@@ -2,18 +2,24 @@ FROM jenkins/jenkins:2.528.3-jdk17
 USER root
 ENV DEBIAN_FRONTEND=noninteractive
 
-### 1. 필수 패키지 및 Docker CLI 설치 (JMeter 실행용)
+### 1. 필수 패키지 설치
 RUN apt-get update && apt-get install -y \
     python3 python3-pip python3-venv \
     curl wget unzip gnupg2 ca-certificates \
     libglib2.0-0 libnss3 xvfb xauth git \
     lsb-release sudo \
     --no-install-recommends && \
-    mkdir -p /etc/apt/keyrings && \
-    curl -fsSL https://download.docker.com/linux/debian/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg && \
-    echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/debian $(lsb_release -cs) stable" > /etc/apt/sources.list.d/docker.list && \
-    apt-get update && apt-get install -y docker-ce-cli && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
+
+ENV JMETER_VERSION=5.6.3
+ENV JMETER_HOME=/opt/jmeter
+ENV PATH=${JMETER_HOME}/bin:${PATH}
+
+RUN mkdir -p ${JMETER_HOME} && \
+    curl -L https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-${JMETER_VERSION}.tgz > /tmp/jmeter.tgz && \
+    tar -xzf /tmp/jmeter.tgz -C ${JMETER_HOME} --strip-components=1 && \
+    rm /tmp/jmeter.tgz && \
+    chmod -R 777 ${JMETER_HOME}
 
 ### 2. Chrome 및 Chrome Driver 설치 (Selenium용)
 RUN curl -fsSL https://dl.google.com/linux/linux_signing_key.pub | gpg --dearmor -o /usr/share/keyrings/google-chrome-keyring.gpg && \
