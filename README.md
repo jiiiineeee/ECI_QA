@@ -204,6 +204,13 @@ team1_eci_project/
     - [🔗 파일 수정 권한 없음으로 인한 jemter 성능테스트 실패시 수정 방안](https://kdt-gitlab.elice.io/qa_track/class_02/qa-project2/team_1/team1_eci_project/-/wikis/CI/%ED%8C%8C%EC%9D%BC-%EC%88%98%EC%A0%95-%EA%B6%8C%ED%95%9C-%EC%97%86%EC%9D%8C%EC%9C%BC%EB%A1%9C-%EC%9D%B8%ED%95%9C-jemter-%EC%84%B1%EB%8A%A5%ED%85%8C%EC%8A%A4%ED%8A%B8-%EC%8B%A4%ED%8C%A8%EC%8B%9C-%EC%88%98%EC%A0%95-%EB%B0%A9%EC%95%88)
 <br>
 
+- **테스트 사전 조건 준비 및 종료 시 정리**
+    - **문제 상황**: 블록스토리지가 준비됨 상태가 되지 않아아 테스트가 실패하거나 종료 후 리소스 정리가 불완전하게 되어어 다른 테스트나 리소스에 영향을 줌
+    - **해결 방법**: fixture에 블록스토리지가 준비됨 상태가 될 때까지 확인하고 테스트가 끝난 뒤에 차례대로 확실하게 리소스를 삭제하도록 구현
+    - **결과**: 테스트 안정화
+    - [🔗 테스트 사전 조건 준비 및 종료 후 리소스 정리](https://kdt-gitlab.elice.io/qa_track/class_02/qa-project2/team_1/team1_eci_project/-/wikis/%ED%85%8C%EC%8A%A4%ED%8A%B8-%EC%82%AC%EC%A0%84-%EC%A1%B0%EA%B1%B4-%EC%A4%80%EB%B9%84-%EB%B0%8F-%EC%A2%85%EB%A3%8C-%ED%9B%84-%EB%A6%AC%EC%86%8C%EC%8A%A4-%EC%A0%95%EB%A6%AC)
+    
+
 # 🔹 향후 계획
 
 - 성능 테스트 임계점 찾기 
