@@ -1,14 +1,11 @@
 # ☁️ Gooreumi — ECI Automation Project
 
-**ECI (Elice Cloud Infrastructure)**는 ECI Portal은 가상 머신(VM), 스토리지, 네트워크, 클러스터 등 클라우드 인프라 자원을 통합 관리하는 웹 기반 사용자 대시보드입니다.
+**Elice Cloud Infrastructure 품질 검증 및 자동화 구축**
 
-🔗 [ECI Portal - Elice Cloud Infrastructure](https://qatrack.elice.io/eci/home)
+### 🔹 프로젝트 개요
 
-**프로젝트 기간 : 2025.12.19 ~ 2026.01.07**
-
-본 프로젝트는 사내 클라우드 서비스
-**ECI (Elice Cloud Infrastructure)** 의 **안정성과 신뢰성 검증**을 목표로 한
-**QA 자동화 및 성능 테스트 프로젝트**입니다.
+- **기간**: 2025.12.19 ~ 2026.01.07
+- **대상**: 🔗 [ECI Portal - Elice Cloud Infrastructure](https://qatrack.elice.io/eci/home)
 
 문서가 충분하지 않은 환경에서
 
@@ -21,7 +18,7 @@
 - ECI 핵심 리소스(**VM / Network / Public IP 등**) API 자동화
 - Selenium 기반 **인증 토큰 자동 추출 및 재사용 구조 설계**
 - pytest 기반 **확장 가능한 테스트 프레임워크 구성**
-- JMeter 기반 **동시 사용자 50명 성능 검증**
+- JMeter 기반 **성능 검증**
 - CI 환경에서도 동일하게 동작하는 **자동화 파이프라인 구축**
 
 ## 🔹 주요 성과
@@ -59,7 +56,6 @@
 
 - 로그인
 - 인증 토큰 발급
-- 핵심 페이지 접근 흐름 검증
 
 ### 성능 테스트
 
