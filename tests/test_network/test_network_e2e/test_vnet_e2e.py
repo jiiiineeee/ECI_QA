@@ -37,7 +37,7 @@ class TestNetworkVN(BaseNetworkTest):
 
     @pytest.mark.parametrize("create_vn_uuid", [f"team1-del-vn{random.randint(1000,9999)}"], indirect=True)
     def test_delete_vn(self, create_vn_uuid, network_E2E_cleanup):
-        test_name = create_vn_uuid["name"] # 기존 오타 수정
+        test_name = create_vn_uuid["name"]
         try:
             self.common_delete_flow(self.menu, test_name)
             self.assert_resource_deleted(test_name)

@@ -44,10 +44,15 @@ pipeline {
                 }
             }
         }
+        stage('Test: kimyejin') {
+            when { expression { env.BRANCH_NAME.equalsIgnoreCase('kimyejin') } }
+            steps { executeTest("tests/test_compute", "kimyejin") }
+        }
 
         stage('Test: kanghaelee') {
             when { expression { env.BRANCH_NAME.equalsIgnoreCase('kanghaelee') } }
-            steps { executeTest("tests/test_network", "kanghaelee") }
+            steps { executeTest("tests/test_object_storage", "kanghaelee")
+                    executeTest("tests/test_object_storage_e2e", "kanghaelee") }
         }
 
         stage('Test: SONWOOJIN') {
@@ -56,7 +61,7 @@ pipeline {
                     script {
                 catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
                     executeTest("tests/test_network/test_network.py", "SONWOOJIN")}
-                catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
+                catchError(buildResult: 'SUCCESS', stageRecsult: 'FAILURE') {
                     executeTest("tests/test_network/test_network_e2e/", "SONWOOJIN")}
                 catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
                     executeTest("tests/test_network/test_nic_perf.py", "SONWOOJIN")}
