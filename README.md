@@ -151,7 +151,7 @@ team1_eci_project/
 │
 │
 ├─ reports/                       # 테스트 결과 리포트 저장
-│  ├─ logs/                       # 로그 파일 저장
+│  └─ logs/                       # 로그 파일 저장
 │
 ├─ tests/
 │  ├─ conftest.py                 # 전역 fixture (browser, auth, api)
