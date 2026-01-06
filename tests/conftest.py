@@ -135,8 +135,11 @@ def browser():
         chrome_options.add_argument("--disable-extensions")
         chrome_options.add_argument("--disable-site-isolation-trials")
         chrome_options.add_argument('--lang=ko-KR')
+  
+        chrome_options.add_argument('--user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Safari/537.36')
+        prefs = {"intl.accept_languages": "ko,ko-KR",}
+        chrome_options.add_experimental_option("prefs", prefs)
     else:
-        # 로컬 전체화면
         chrome_options.page_load_strategy = 'normal'
 
     driver = webdriver.Chrome(options=chrome_options)
