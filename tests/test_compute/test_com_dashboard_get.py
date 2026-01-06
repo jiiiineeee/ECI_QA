@@ -21,7 +21,7 @@ class TestComputeDashboard:
             pytest.fail("Response body is not valid JSON")
             
         total = len(vms)
-        dash_logger.info(f"   조회된 전체 VM 수(삭제 포함): {total}개")
+        dash_logger.info(f"조회된 전체 VM 수(삭제 포함): {total}개")
         assert isinstance(vms, list)
 
         active = 0
@@ -44,7 +44,7 @@ class TestComputeDashboard:
                 dash_logger.error(f"❌ 정의되지 않은 상태값 발견: {status} (VM ID: {vm.get('id')})")
                 pytest.fail(f"Unknown VM status: {status}")
 
-        # 통계 로그 출력 (이게 있으면 대시보드 검증이 쉬워져요!)
+        # 통계 로그 출력
         dash_logger.info("--- Dashboard Statistics ---")
         dash_logger.info(f"   🟢 Active (Idle): {active}")
         dash_logger.info(f"   🟡 Wait (Allocated/Prepared): {wait}")
