@@ -70,8 +70,6 @@ ECI (Elice Cloud Infrastructure)는 ECI Portal은 가상 머신(VM), 스토리�
 
 - VM 생성 API
 - 동시 사용자 **50명**
-- **Error Rate < 1%**
-- **P95 Latency < 2s**
 
 <br>
 
@@ -182,6 +180,12 @@ team1_eci_project/
   * **해결 방법**: 실제 API 동작 기준으로 오류 코드 재정의 및 에러 원인 코드까지 검증
   * **결과**: 로컬·CI 환경 모두에서 안정적인 Negative 테스트 구조 확보
   * [🔗 네트워크 API Negative 테스트 불일치 문제 분석 및 안정화 개선](https://kdt-gitlab.elice.io/qa_track/class_02/qa-project2/team_1/team1_eci_project/-/wikis/%EB%84%A4%ED%8A%B8%EC%9B%8C%ED%81%AC-API-Negative-%ED%85%8C%EC%8A%A4%ED%8A%B8-%EB%B6%88%EC%9D%BC%EC%B9%98-%EB%AC%B8%EC%A0%9C-%EB%B6%84%EC%84%9D-%EB%B0%8F-%EC%95%88%EC%A0%95%ED%99%94-%EA%B0%9C%EC%84%A0)
+
+<br>
+
+## 📈 향후 계획
+
+- 성능 테스트 **Error Rate < 1%**, **P95 Latency < 2s**
 
 <br>
 
