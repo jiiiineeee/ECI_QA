@@ -6,7 +6,7 @@ from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.common.by import By
 
 class TestUserE2E:
-    test_user = "t1user"
+    test_user = "t1-user"
 
     @pytest.fixture(autouse=True)
     def setup(self, browser_open):
