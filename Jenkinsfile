@@ -41,6 +41,7 @@ pipeline {
                         sh "cp \$ENV_FILE .env"
                     }
                     sh "${VENV_PATH}/bin/pip install -r requirements.txt"
+                }
             }
         }
 
