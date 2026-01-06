@@ -5,6 +5,7 @@ import pytest
 import datetime
 import csv
 import math
+import time
 
 IS_CI = os.getenv("CI", "false").lower() == "true"
 
@@ -38,7 +39,7 @@ def jmeter_runner(auth_token):
 
         if IS_CI:
             os.system(f"chmod -R 777 {base_report_dir}")
-
+            
             container_cmd = (
                 f"mkdir -p /tmp/results && "
                 f"jmeter -n -t /tests/data/gooreumi_get_api_test_copy.jmx "
@@ -54,7 +55,7 @@ def jmeter_runner(auth_token):
                 "-u", "0:0",
                 "-v", f"{root_dir}:/tests:rw",
                 "vmarrazzo/jmeter",
-                "sh", "-c", f"'{container_cmd}'"
+                "sh", "-c", f"\"{container_cmd}\""
             ]
             process = subprocess.run(" ".join(full_command), shell=True, capture_output=True, text=True)
         else:
@@ -66,13 +67,18 @@ def jmeter_runner(auth_token):
                 f"-Jtoken={auth_token}", f"-Juser={user_count}",
                 f"-Jrampup={rampup}", f"-Jduration={duration}", f"-Jloops=-1"
             ]
-
             process = subprocess.run(command, capture_output=True, text=True)
 
         if process.returncode != 0:
             print(f"[ERROR] JMeter STDOUT: {process.stdout}")
             print(f"[ERROR] JMeter STDERR: {process.stderr}")
             assert process.returncode == 0, f"JMeter 실행 실패 (Exit Code {process.returncode})"
+
+        
+        time.sleep(2) 
+
+        if not os.path.exists(result_jtl):
+            pytest.fail(f"결과 JTL 파일을 찾을 수 없습니다: {result_jtl}")
 
         elapsed_times = []
         errors = 0
