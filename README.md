@@ -1,6 +1,5 @@
 # ☁️ Gooreumi — ECI Automation Project
 
-**Elice Cloud Infrastructure 품질 검증 및 자동화 구축**
 
 ### 🔹 프로젝트 개요
 
