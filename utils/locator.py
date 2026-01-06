@@ -17,9 +17,11 @@ DELETE_BTN = (By.CSS_SELECTOR, "button.MuiButton-root.MuiButton-colorError")
 DELETE_SUBMIT_BTN = (By.CSS_SELECTOR, "button.MuiButton-root.MuiButton-containedError")
 EDIT_BTN = (By.CSS_SELECTOR, "button.MuiButton-containedPrimary.MuiButton-root")
 CONNECTED_SBN_ID = (By.ID, "mui-component-select-attachedSubnetId")
-CONNECTED_VN_ID = (By.ID, "mui-component-select-attachedNetworkId")
+CONNECTED_VN_ID = (By.CSS_SELECTOR, "[autocomplete='off']")
 NEXT_BTN = (By.CSS_SELECTOR, "button[aria-label='Go to next page']")
 NAME_COLUMN_LOCATOR = (By.CSS_SELECTOR, "tbody.MuiTableBody-root tr td:first-child")
+NETWORK_TABLE_ROWS=(By.CSS_SELECTOR,"tbody.MuiTableBody-root tr")
+
 #--Compute----
 COMPUTE_MENU = (By.CSS_SELECTOR,'[data-testid="desktopIcon"]')
 COM_DASHBOARD = (By.XPATH, '//span[text()="대시보드"]/ancestor::div[@role="button"]')

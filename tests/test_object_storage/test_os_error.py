@@ -1,0 +1,138 @@
+import pytest
+from data.object_payload import (
+    get_bucket_create_payload, 
+    get_user_create_payload, 
+    get_user_grant_payload,
+    get_grant_patch_payload
+)
+
+class TestBucketException:
+    # [409] 이미 존재하는 이름으로 버킷 생성 예외 케이스 테스트
+    def test_bucket_duplicate_name_error_409(self, api_client, get_next_name):
+        endpoint = f"{api_client.BASE_URL}/storage/object_storage"
+        
+        duplicate_name = get_next_name("dup-bucket-test")
+        
+        payload = get_bucket_create_payload(duplicate_name)
+        
+        # 버킷 첫 번째 생성
+        first_res = api_client.post(endpoint, json=payload)
+        assert first_res.status_code in [200, 201], "사전 버킷 생성 실패"
+
+        # 버킷 두 번째 생성 (중복 이름)
+        second_res = api_client.post(endpoint, json=payload)
+
+        assert second_res.status_code == 409
+        
+        error_data = second_res.json()
+        assert error_data.get("code") == "name_already_exists"
+        assert error_data.get("message") == "object storage with this name already exists"
+    
+        # 생성한 버킷 정리
+        bucket_id = first_res.json().get("id")
+        if bucket_id:
+            api_client.delete(f"{endpoint}/{bucket_id}")
+
+    # [409] 이미 존재하는 이름으로 사용자 생성 예외 케이스 테스트
+    def test_user_duplicate_name_error_409(self, api_client, get_next_name):
+        endpoint = f"{api_client.BASE_URL}/storage/object_storage/user"
+        
+        # 첫 번째 사용자 생성
+        duplicate_name = get_next_name("dup-user-test")
+        payload = get_user_create_payload(duplicate_name)
+         
+        first_res = api_client.post(endpoint, json=payload)
+        assert first_res.status_code in [200, 201], "사전 사용자 생성 실패"
+        first_user_id = first_res.json().get("id")
+
+        try:
+            # 두 번째 생성
+            second_res = api_client.post(endpoint, json=payload)
+
+            assert second_res.status_code == 409, f"잘못된 응답코드: {second_res.status_code}"
+            
+            error_data = second_res.json()
+            assert error_data.get("code") == "name_already_exists"
+            assert error_data.get("message") == "object storage user with this name already exists"
+
+        finally:
+            # 생성했던 사용자 삭제
+            if first_user_id:
+                api_client.delete(f"{endpoint}/{first_user_id}")
+
+    # [409] 버킷이 비활성 상태일 때 사용자 권한 생성 예외 케이스 테스트
+    def test_grant_user_error_409(self, api_client, ready_resource_set):  
+
+        grant_endpoint = f"{api_client.BASE_URL}/storage/object_storage/user_grant"
+
+        res = ready_resource_set
+        bucket_id = res['bucket_id']
+        user_id = res['user_id']
+
+        # 사용자를 삭제하여 비활성 상태 유도
+        user_endpoint = f"{api_client.BASE_URL}/storage/object_storage/user/{user_id}"
+        api_client.delete(user_endpoint)
+
+        payload = get_user_grant_payload(res['bucket_id'], res['user_id'])
+        response = api_client.post(grant_endpoint, json=payload)
+
+        assert response.status_code == 409
+        error_data = response.json()
+        assert error_data.get("code") == "object_storage_user_unexpected_status"
+        
+        # 에러 메시지에 'activated'여야 한다는 내용이 있는지 확인
+        assert "activated" in error_data.get("message", "").lower()
+
+        # 실제 상태값이 비활성인지 확인
+        detail_status = error_data.get("detail", {}).get("object_storage_user", {}).get("status")
+        assert detail_status in ["deleted", "deleting"], f"상세 정보의 상태값이 비활성 상태가 아님: {detail_status}"
+
+class TestBucketValidationError:
+    # [422] 버킷 생성 시 허용 데이터 범위 미달 예외 테스트
+    def test_bucket_size_error_422(self, api_client, get_next_name):
+        endpoint = f"{api_client.BASE_URL}/storage/object_storage"
+        new_name = get_next_name("min-size-test")
+        
+        # size_gib를 허용 범위(1 이상) 미만인 0으로 설정
+        payload = get_bucket_create_payload(new_name, size=0)
+        response = api_client.post(endpoint, json=payload)
+
+        assert response.status_code == 422, f"잘못된 응답코드: {response.status_code}"
+
+        # 에러 코드 분류 확인
+        error_data = response.json()
+        assert error_data.get("code") == "invalid_parameters"
+
+    # [422] 공백 이름으로 사용자 생성 시 에러 테스트
+    def test_user_empty_name_error_422(self, api_client):   
+        endpoint = f"{api_client.BASE_URL}/storage/object_storage/user"
+        
+        payload = get_user_create_payload("")
+
+        response = api_client.post(endpoint, json=payload)
+
+        assert response.status_code == 422, f"잘못된 응답코드: {response.status_code}"
+        assert response.json().get("code") == "invalid_parameters"
+
+    # [422] 권한 수정 시 잘못된 권한 값 입력 예외 테스트
+    def test_patch_grant_permission_error_422(self, api_client, ready_resource_set):
+
+        grant_endpoint = f"{api_client.BASE_URL}/storage/object_storage/user_grant"
+        
+        # 정상적인 권한을 먼저 생성
+        res = ready_resource_set
+        
+        setup_payload = get_user_grant_payload(res['bucket_id'], res['user_id'])
+        setup_res = api_client.post(grant_endpoint, json=setup_payload)
+        grant_id = setup_res.json().get('id')
+
+        # 오타가 섞인 잘못된 값 "read_onl"으로 PATCH 요청
+        patch_url = f"{grant_endpoint}/{grant_id}"
+        patch_payload = {"permission": "read_onl"}
+        
+        response = api_client.patch(patch_url, json=patch_payload)
+
+        assert response.status_code == 422, f"잘못된 응답코드: {response.status_code}"
+        
+        error_data = response.json()
+        assert error_data.get("code") == "invalid_parameters"
