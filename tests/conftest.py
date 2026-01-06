@@ -134,6 +134,7 @@ def browser():
         chrome_options.add_argument("--disable-gpu")
         chrome_options.add_argument("--disable-extensions")
         chrome_options.add_argument("--disable-site-isolation-trials")
+        chrome_options.add_argument('--lang=ko-KR')
     else:
         # 로컬 전체화면
         chrome_options.page_load_strategy = 'normal'
@@ -141,8 +142,6 @@ def browser():
     driver = webdriver.Chrome(options=chrome_options)
     yield driver
     driver.quit()
-
-
 
 @pytest.fixture(scope="session")
 def browser_open(browser):
@@ -179,7 +178,6 @@ def auth_token(browser_open):
         pytest.fail("브라우저에서 토큰을 가져오지 못했습니다.")
         
     return token
-
 
 @pytest.fixture
 def api_client(auth_token):

@@ -6,21 +6,11 @@ from selenium.common.exceptions import TimeoutException
 from config.config import Config
 from pages.login_page import LoginPage
 from utils import locator
-from config.logging_config import setup_logger
 
-
-@pytest.fixture
-def logger(request):
-    """
-    테스트 함수 단위 logger
-    logger name = 테스트 함수명
-    """
-    return setup_logger(request.node.name)
 
 # ======================================================
 # Login Helper (E2E 공통)
 # ======================================================
-
 def ensure_logged_in(browser, timeout=10):
     """
     - 이미 로그인된 경우: 아무것도 안 함
@@ -74,7 +64,7 @@ def parse_json_or_fail(res, message: str):
         )
 
 
-def patch_firewall_rule(api_client, rules: list):
+def patch_firewall_rule(api_client, rule: list):
     """
     방화벽 규칙 PATCH
     - 상태 변경만 담당
@@ -82,7 +72,7 @@ def patch_firewall_rule(api_client, rules: list):
     """
     res = api_client.patch(
         virtual_network_url(),
-        json={"firewall_rules": rules},
+        json={"firewall_rule": rule},
     )
 
     body = res.json() if res.content else {}
@@ -95,4 +85,4 @@ def get_firewall_rule(api_client):
     """
     res = api_client.get(virtual_network_url())
     body = parse_json_or_fail(res, "Firewall rule GET failed")
-    return res, body.get("firewall_rules", [])
+    return res, body.get("firewall_rule", [])

@@ -1,80 +1,97 @@
 import pytest
+from utils.logger import Log
 from data.compute_payloads import compute_patch_name
 
-# ---------- virtualcluster tests ----------
+# VC 테스트 전용 로거 설정
+
 class TestVirtualCluster:
     def test_post_vc(self, api_client, created_vc):
-        """
-        created_vc fixture가 이미 VC 생성
-        성공적으로 생성됐는지 확인
-        """
-        vc_id = created_vc
-        assert vc_id is not None, f"vc생성실패{vc_id}"
-        #fixture실행 후 확인
+        vc_id = created_vc        
+        assert vc_id is not None, f"VC 생성 실패: ID가 None임"
+        
         endpoint = f"{api_client.BASE_URL}/compute/virtual_cluster/{vc_id}"
         res = api_client.get(endpoint)
+        
         assert res.status_code == 200, f"생성 후 VC 조회 실패: {res.text}"
+        
         try:
             vc_detail = res.json()
+            Log.i(f"조회 성공: Name={vc_detail.get('name')}, Status={vc_detail.get('status')}")
         except ValueError:
+            Log.d("❌ 응답 데이터가 유효한 JSON 형식이 아닙니다.")
             pytest.fail("GET response is not valid JSON after POST")
-        #ID 확인
-        assert vc_detail.get("id") == vc_id, f"생성 VC ID 불일치: {vc_detail.get('id')}"
+            
+        assert vc_detail.get("id") == vc_id
+        Log.i("✅ VC 생성 및 ID 일치 확인 완료")
     
     def test_get_vc_list(self, api_client):
-        # vc 목록 조회
+        Log.i("▶ [LIST] VC 목록 조회 테스트 시작")
         endpoint = f"{api_client.BASE_URL}/compute/virtual_cluster"
         response = api_client.get(endpoint)
+        
         assert response.status_code == 200
+        
         try:
             vc_list = response.json()
+            Log.i(f"✅ 목록 조회 성공: 현재 총 {len(vc_list)}개의 VC 리스트 수신")
         except ValueError:
+            Log.d("❌ 목록 조회 응답 파싱 실패")
             pytest.fail("Response body is not valid JSON")
-        assert isinstance(vc_list, list),f"VC 목록 조회 실패: {response.text}"
+            
+        assert isinstance(vc_list, list)
 
     def test_get_vc(self, api_client, created_vc):
-        # 생성된 VC id가 목록에 있는지 확인
-        endpoint =  f"{api_client.BASE_URL}/compute/virtual_cluster/{created_vc}"
+        Log.i(f"▶ [GET] VC 단건 상세 조회 (ID: {created_vc})")
+        endpoint = f"{api_client.BASE_URL}/compute/virtual_cluster/{created_vc}"
         response = api_client.get(endpoint)
-        assert response.status_code == 200, f"생성된 VC 조회 실패: {response.text}"
-        try:
-            vc_detail = response.json()
-        except ValueError:
-            pytest.fail("Response body is not valid JSON")
-        assert isinstance(vc_detail, dict)
-        assert "id" in vc_detail, "[test_get_vc]'id'누락"
+        
+        assert response.status_code == 200
+        vc_detail = response.json()
+        
+        Log.i(f"✅ VC 상세 정보 확인 완료 (Name: {vc_detail.get('name')})")
         assert vc_detail["id"] == created_vc
     
     def test_patch_vc(self, api_client, created_vc):
         vc_id = created_vc
+        Log.i(f"▶ [PATCH] VC 정보 수정 테스트 시작 (ID: {vc_id})")
+        
         endpoint = f"{api_client.BASE_URL}/compute/virtual_cluster/{vc_id}"
-        payload = compute_patch_name("team01-vc")  # 바꾸고 싶은 값
+        payload = compute_patch_name("team01-vc-updated")
+        
         response = api_client.patch(endpoint, json=payload)
-        assert response.status_code in [200, 204], f"수정 실패: {response.text}"
-        # PATCH 후 실제 값 검증
+        Log.i(f"   PATCH 요청 발송 -> 상태 코드: {response.status_code}")
+        assert response.status_code in [200, 204]
+        
+        # 실제 반영 확인
         get_res = api_client.get(endpoint)
-        assert get_res.status_code == 200, f"VC 조회 실패: {get_res.text}"
-        try:
-            vc_detail = get_res.json()
-        except ValueError:
-            pytest.fail("GET response is not valid JSON after PATCH")
-        assert vc_detail.get("name") == payload["name"], f"VC name이 수정되지 않음: {vc_detail.get('name')}"
+        vc_detail = get_res.json()
+        Log.i(f"수정 결과 확인: Expected Name='{payload['name']}', Actual Name='{vc_detail.get('name')}'")
+        
+        assert vc_detail.get("name") == payload["name"]
+        Log.i("✅ VC 이름 수정 검증 성공")
    
     def test_delete_vc(self, api_client, created_vc):
         vc_id = created_vc
+        Log.i(f"▶ [DELETE] VC 삭제 테스트 시작 (ID: {vc_id})")
+        
         endpoint = f"{api_client.BASE_URL}/compute/virtual_cluster/{vc_id}"
         response = api_client.delete(endpoint)
-        assert response.status_code in [200, 202, 204], f"삭제 실패: {response.text}"
-        # 삭제 이후 조회 검증
+        Log.i(f"삭제 요청 결과 상태 코드: {response.status_code}")
+        
+        assert response.status_code in [200, 202, 204]
+        
+        # 삭제 후 상태 확인
         get_res = api_client.get(endpoint)
-        # 비동기 삭제 또는 soft delete 대응
-        assert get_res.status_code in [404, 410, 200], (
-            f"삭제 후 리소스 접근 가능: {get_res.status_code}"
-        )
+        Log.i(f"삭제 후 조회 응답 코드: {get_res.status_code}")
+        
+        assert get_res.status_code in [404, 410, 200]
+        
         if get_res.status_code == 200:
-            try:
-                body = get_res.json()
-            except ValueError:
-                pytest.fail("삭제 후 GET response가 유효한 json 형식이 아닙니다.")
+            body = get_res.json()
             status = body.get("status")
-            assert status == "deleted", f"삭제 실패: {status}"
+            Log.i(f"Soft Delete 확인: 리소스 존재하나 상태는 '{status}'")
+            assert status == "deleted"
+        else:
+            Log.i("Hard Delete 확인: 리소스가 서버에서 완전히 제거됨")
+            
+        Log.i(f"✅ VC 삭제 검증 완료 (ID: {vc_id}")
