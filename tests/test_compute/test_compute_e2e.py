@@ -20,7 +20,7 @@ class TestComputeE2E:
             assert vm_create.is_displayed(),"vm생성실패"
             Log.i("✅ VM 생성 성공")
         except Exception as e:
-            Log.critical(f"❌ VM E2E 시나리오 중 중단됨: {str(e)}")
+            Log.d(f"❌ VM E2E 시나리오 중 중단됨: {str(e)}")
             pytest.fail(f"vm생성실패:{e}")
         Log.i("[STEP2] VM 목록 재조회 및 리스트 확인")
         compute_page.open_compute_vm()
@@ -34,6 +34,7 @@ class TestComputeE2E:
         vm_delete = compute_page.delete_vm()
         assert vm_delete is True,"vm삭제실패"
         Log.i("✅ VM 삭제 프로세스 완료")
+
             
     def test_com_vc_crud_e2e(self,browser_open):
         Log.i("🚀 [E2E] Virtual Cluster CRUD 시나리오 시작")
