@@ -3,6 +3,8 @@ from pages.main_page import MainPage
 from dotenv import load_dotenv
 from data import network_payloads
 from utils import locator
+from api.network_api import NetworkAPI
+
 
 nic_base_payload = network_payloads.network_nic_payload()
 
@@ -83,5 +85,15 @@ def network_E2E_cleanup(network_api):
             network_api.delete_network_api(endpoint, uuid)
     yield _do_cleanup
 
+@pytest.fixture
+def network_api(api_client):
+    return NetworkAPI(api_client)
+
+
+@pytest.fixture(scope="session")
+def session_state():
+    """API 테스트 간 공유 상태 (ex. PUBLIC_IP_ID)"""
+
+    return {}
 
     
