@@ -53,7 +53,7 @@ pipeline {
             steps {
                 executeTest("tests/test_network/test_network.py", "SONWOOJIN")
                 executeTest("tests/test_network/test_network_error.py", "SONWOOJIN")
-                // executeTest("tests/test_network/test_network_e2e", "SONWOOJIN")
+                executeTest("tests/test_network/test_network_e2e", "SONWOOJIN")
                 // executeTest("tests/test_network/test_nic_perf.py", "SONWOOJIN")
             }
         }

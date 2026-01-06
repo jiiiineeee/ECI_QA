@@ -12,6 +12,7 @@ from utils import locator
 import os
 from dotenv import load_dotenv
 import random
+import allure
 
 @pytest.fixture(scope="session")
 def browser():
@@ -34,6 +35,22 @@ def browser():
     driver = webdriver.Chrome(options=chrome_options)
     yield driver
     driver.quit()
+
+@pytest.hookimpl(tryfirst=True, hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+    outcome = yield
+    rep = outcome.get_result()
+    if rep.failed:
+        try:
+            if "browser" in item.funcargs:
+                driver = item.funcargs["browser"]
+                allure.attach(
+                    driver.get_screenshot_as_png(),
+                    name=f"fail_screenshot_{rep.when}",
+                    attachment_type=allure.attachment_type.PNG
+                )
+        except Exception as e:
+            print(f"스크린샷 촬영 실패: {e}")
 
 @pytest.fixture(scope="session")
 def browser_open(browser):
