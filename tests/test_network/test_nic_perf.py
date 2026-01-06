@@ -26,7 +26,9 @@ def jmeter_runner(auth_token):
         root_dir = get_project_root()
         timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
         run_id = f"{test_name}_u{user_count}_{timestamp}"
-        container_name = f"jmeter_{timestamp}" # 컨테이너 이름 고정
+        container_name = f"jmeter_{timestamp}"
+
+        jmx_filename = "network_interface.jmx"
         
         base_report_dir = os.path.join(root_dir, "reports")
         result_jtl = os.path.join(base_report_dir, f"{run_id}.jtl")
@@ -35,14 +37,13 @@ def jmeter_runner(auth_token):
         os.makedirs(base_report_dir, exist_ok=True)
 
         if IS_CI:
-            # 1. 마운트 목록에서 reports를 뺍니다. data만 읽기전용으로 연결합니다.
             command = [
                 "docker", "run", "--name", container_name,
-                "-v", f"{root_dir}/data:/tests/data:ro",
+                "-v", f"{root_dir}/data:/data:ro",
                 "vmarrazzo/jmeter",
-                "-n", "-t", "/tests/data/gooreumi_get_api_test_copy.jmx",
-                "-l", f"/{run_id}.jtl",  # 컨테이너 루트에 생성
-                "-e", "-o", f"/{run_id}_report", # 컨테이너 루트에 생성
+                "-n", "-t", f"/data/{jmx_filename}",
+                "-l", f"/{run_id}.jtl",
+                "-e", "-o", f"/{run_id}_report",
                 f"-Jtoken={auth_token}", f"-Juser={user_count}",
                 f"-Jrampup={rampup}", f"-Jduration={duration}", "-Jloops=-1"
             ]
@@ -50,18 +51,16 @@ def jmeter_runner(auth_token):
             print(f"[DEBUG] JMeter 실행 중...")
             process = subprocess.run(command, capture_output=True, text=True)
 
-            # 2. 강제로 파일을 꺼내옵니다 (이건 권한 에러가 없습니다)
             print(f"[DEBUG] 결과 파일 강제 추출 중...")
             subprocess.run(["docker", "cp", f"{container_name}:/{run_id}.jtl", result_jtl])
             subprocess.run(["docker", "cp", f"{container_name}:/{run_id}_report/.", report_dir])
-            
-            # 3. 컨테이너 정리
+
             subprocess.run(["docker", "rm", "-f", container_name])
             
             if not os.path.exists(result_jtl):
                 print(f"STDOUT: {process.stdout}")
                 print(f"STDERR: {process.stderr}")
-                pytest.fail("파일 복사 실패: JMeter가 실행되지 않았을 수 있습니다.")
+                pytest.fail(f"파일 복사 실패: JMX 파일({jmx_filename})이 없거나 실행 오류")
         else:
             # 로컬 실행 로직
             jmeter_bin = "/Users/son-ujin/documents/apache-jmeter-5.6.3/bin/jmeter"
@@ -81,7 +80,7 @@ def jmeter_runner(auth_token):
         elapsed_times = []
         errors = 0
         
-        # 파일이 복사될 때까지 아주 잠깐 대기
+        # 파일이 복사될 때까지 대기
         for _ in range(5):
             if os.path.exists(result_jtl): break
             time.sleep(1)
