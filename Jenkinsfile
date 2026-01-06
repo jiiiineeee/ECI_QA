@@ -49,6 +49,11 @@ pipeline {
             steps { executeTest("tests/test_compute", "kimyejin") }
         }
 
+        stage('Test: kimyoojin') {
+            when { expression { env.BRANCH_NAME.equalsIgnoreCase('kimyoojin') } }
+            steps { executeTest("tests/test_network", "kimyoojin") }
+        }
+
         stage('Test: kanghaelee') {
             when { expression { env.BRANCH_NAME.equalsIgnoreCase('kanghaelee') } }
             steps { executeTest("tests/test_object_storage", "kanghaelee")
