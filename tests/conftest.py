@@ -50,8 +50,7 @@ def browser_open(browser):
         else:
             print("[DEBUG] 세션 유지됨 - 바로 메인으로")
             main_page_instance = MainPage(browser)
-            
-        # 3. 메인 페이지 로드 확정 (타임아웃 시간 증가)
+
         assert main_page_instance.page_load(), "메인 페이지 로드 실패"
         
     except Exception as e:
