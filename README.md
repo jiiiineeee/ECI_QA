@@ -51,19 +51,6 @@ ECI (Elice Cloud Infrastructure)는 ECI Portal은 가상 머신(VM), 스토리�
 ## 🔹 기술 스택
 
 | 구분 | 기술 |
-| --- | --- |
-| Language | Python 3.14+ |
-| Test Framework | pytest |
-| UI Automation | Selenium |
-| API Test | requests |
-| Performance Test | Apache JMeter |
-| CI/CD | Jenkins |
-| Environment | Docker & Docker-compose, Linux (Headless Chrome) |
-| Reports | Allure |
-| Tools & Utils | ngrok, Postman |
-
-
-| 구분 | 기술 |
 |---|---|
 | Language | ![Python](https://img.shields.io/badge/Python-3.14+-3776AB?logo=python&logoColor=white) |
 | Test Framework | ![pytest](https://img.shields.io/badge/pytest-framework-0A9EDC?logo=pytest&logoColor=white) |
