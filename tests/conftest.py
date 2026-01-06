@@ -19,8 +19,32 @@ import pytest
 import datetime
 import csv
 import math
+from utils.logger import Log
 
 IS_CI = os.getenv("CI", "false").lower() == "true"
+test_results = {}
+
+@pytest.hookimpl(tryfirst=True, hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+    outcome = yield
+    rep = outcome.get_result()
+    
+    # 로거용 결과 기록 (passed, failed 등을 저장)
+    if rep.when == "call":
+        test_results[item.nodeid] = rep.outcome
+
+    # 얼루어용 실패 시 스크린샷 캡처
+    if rep.failed:
+        try:
+            if "browser" in item.funcargs:
+                driver = item.funcargs["browser"]
+                allure.attach(
+                    driver.get_screenshot_as_png(),
+                    name=f"fail_screenshot_{rep.when}",
+                    attachment_type=allure.attachment_type.PNG
+                )
+        except Exception as e:
+            Log.d(f"스크린샷 촬영 실패: {e}")
 
 @pytest.fixture(scope="session")
 def jmeter_runner(auth_token):
@@ -117,21 +141,7 @@ def browser():
     yield driver
     driver.quit()
 
-@pytest.hookimpl(tryfirst=True, hookwrapper=True)
-def pytest_runtest_makereport(item, call):
-    outcome = yield
-    rep = outcome.get_result()
-    if rep.failed:
-        try:
-            if "browser" in item.funcargs:
-                driver = item.funcargs["browser"]
-                allure.attach(
-                    driver.get_screenshot_as_png(),
-                    name=f"fail_screenshot_{rep.when}",
-                    attachment_type=allure.attachment_type.PNG
-                )
-        except Exception as e:
-            print(f"스크린샷 촬영 실패: {e}")
+
 
 @pytest.fixture(scope="session")
 def browser_open(browser):
@@ -193,3 +203,25 @@ def session_state():
     """API 테스트 간 공유 상태 (ex. PUBLIC_IP_ID)"""
 
     return {}
+
+@pytest.fixture(autouse=True)
+def auto_log_setup(request):
+    module_name = request.module.__name__.split(".")[-1]
+    function_name = request.node.name
+    root_dir = request.config.rootdir
+    
+    Log.setup(module_name, root_dir)
+    Log.i(f"▶️ [{function_name}] 테스트 시작")
+    
+    yield
+
+    result = test_results.get(request.node.nodeid, "UNKNOWN")
+    
+    if result == "passed":
+        Log.i(f"✅ [{function_name}] 결과: PASSED")
+    elif result == "failed":
+        Log.i(f"❌ [{function_name}] 결과: FAILED")
+    else:
+        Log.i(f"⚠️ [{function_name}] 결과: {result.upper()}")
+
+    Log.i(f"◀️ [{function_name}] 테스트 종료")

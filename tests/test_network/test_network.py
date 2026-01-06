@@ -1,5 +1,6 @@
 import os
 import pytest
+from utils.logger import Log
 
 get_uri = "?skip=0&count=20"
 
@@ -11,6 +12,7 @@ class TestNIC:
             attached_subnet_id=create_subnet_uuid["id"]
         )
         response = network_api.post_network_api(TestNIC.endpoint, **payload)
+        Log.d(f"Response Status: {response.status_code}")
         uuid = response.json().get("id")
         network_api.delete_network_api(self.endpoint, uuid)
         assert response.status_code == 200, f"post 요청 실패: {response.text}"
