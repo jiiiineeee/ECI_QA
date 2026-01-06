@@ -23,13 +23,16 @@ def validate_res(res):
 @pytest.fixture
 def jmeter_runner(auth_token):
     def _run(test_name, user_count, rampup, duration):
-        root_dir = get_project_root()
+        current_file_path = os.path.abspath(__file__) # 현재 파일 위치
+        root_dir = os.path.dirname(os.path.dirname(os.path.dirname(current_file_path)))
+        
         timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
         run_id = f"{test_name}_u{user_count}_{timestamp}"
         container_name = f"jmeter_{timestamp}"
+  
+        jmx_filename = "network_interface.jmx" 
 
-        jmx_filename = "network_interface.jmx"
-        
+        host_data_path = os.path.join(root_dir, "data")
         base_report_dir = os.path.join(root_dir, "reports")
         result_jtl = os.path.join(base_report_dir, f"{run_id}.jtl")
         report_dir = os.path.join(base_report_dir, run_id)
@@ -37,9 +40,11 @@ def jmeter_runner(auth_token):
         os.makedirs(base_report_dir, exist_ok=True)
 
         if IS_CI:
+            print(f"[DEBUG] Host Data Path: {host_data_path}")
+            
             command = [
                 "docker", "run", "--name", container_name,
-                "-v", f"{root_dir}/data:/data:ro",
+                "-v", f"{host_data_path}:/data:ro",
                 "vmarrazzo/jmeter",
                 "-n", "-t", f"/data/{jmx_filename}",
                 "-l", f"/{run_id}.jtl",
@@ -51,16 +56,15 @@ def jmeter_runner(auth_token):
             print(f"[DEBUG] JMeter 실행 중...")
             process = subprocess.run(command, capture_output=True, text=True)
 
-            print(f"[DEBUG] 결과 파일 강제 추출 중...")
             subprocess.run(["docker", "cp", f"{container_name}:/{run_id}.jtl", result_jtl])
             subprocess.run(["docker", "cp", f"{container_name}:/{run_id}_report/.", report_dir])
-
             subprocess.run(["docker", "rm", "-f", container_name])
             
             if not os.path.exists(result_jtl):
+                print(f"[DEBUG] Data folder contents: {os.listdir(host_data_path)}")
                 print(f"STDOUT: {process.stdout}")
                 print(f"STDERR: {process.stderr}")
-                pytest.fail(f"파일 복사 실패: JMX 파일({jmx_filename})이 없거나 실행 오류")
+                pytest.fail(f"실행 실패: JMX 파일을 찾을 수 없거나 JMeter 오류")
         else:
             # 로컬 실행 로직
             jmeter_bin = "/Users/son-ujin/documents/apache-jmeter-5.6.3/bin/jmeter"
