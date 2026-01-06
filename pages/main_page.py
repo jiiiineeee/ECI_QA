@@ -12,8 +12,18 @@ class MainPage(BasePage):
         super().__init__(driver)
     
     def get_auth_token(self):
-        auth_token_value = self.driver.execute_script("return window.localStorage.getItem('accessToken');")
-        return str(auth_token_value)
+        try:
+            token = self.wait.until(lambda d: d.execute_script(
+                "return window.localStorage.getItem('accessToken');"
+            ))
+            
+            if token and token != "null":
+                return str(token)
+            return "None"
+            
+        except Exception as e:
+            print(f"토큰 추출 중 타임아웃 발생: {e}")
+            return "None"
     
     def page_load(self):
         try:

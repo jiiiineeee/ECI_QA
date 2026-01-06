@@ -7,8 +7,7 @@ from pages.main_page import MainPage
 from config.config import Config
 import requests
 from api.network_api import NetworkAPI
-import re
-import json
+from utils import locator
 import os
 from dotenv import load_dotenv
 import random
@@ -38,11 +37,13 @@ def browser():
 @pytest.fixture(scope="session")
 def browser_open(browser):
     browser.get(Config.TEST_URL)
-    login_page = LoginPage(browser)
-
-    main_page_instance = login_page.login()
+    if browser.find_elements(*locator.USERNAME_INPUT):
+        login_page = LoginPage(browser)
+        main_page_instance = login_page.login()
+    else:
+        main_page_instance = MainPage(browser)
     
-    assert main_page_instance.page_load(), "로그인 실패"
+    assert main_page_instance.page_load(), "메인 페이지 로드 실패"
     
     yield browser
 
@@ -58,6 +59,7 @@ def auth_token(browser_open):
         pytest.fail("브라우저에서 토큰을 가져오지 못했습니다.")
         
     return token
+
 
 @pytest.fixture
 def api_client(auth_token):
