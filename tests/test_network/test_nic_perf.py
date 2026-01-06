@@ -16,7 +16,7 @@ def test_nic_stress_performance(jmeter_runner):
     assert res['p95'] < 2000, f"P95 응답시간 초과: {res['p95']}ms"
 def test_nic_soak_performance(jmeter_runner):
     users = int(MAX_CAPACITY * 0.6)
-    res = jmeter_runner("3_SOAK", users, ,10 300)
+    res = jmeter_runner("3_SOAK", users, 10, 300)
     assert res['err'] < 1.0, f"에러율 초과: {res['err']}%"
     assert res['p95'] < 2000, f"P95 응답시간 초과: {res['p95']}ms"
 
