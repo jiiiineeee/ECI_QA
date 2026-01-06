@@ -26,6 +26,12 @@ ECI (Elice Cloud Infrastructure)는 ECI Portal은 가상 머신(VM), 스토리�
 
 <br>
 
+## 🔹 프로젝트 일정
+
+
+
+<br>
+
 ## 🔹 주요 성과
 
 | 자동화 항목 | 자동화 성공 개수 |
@@ -111,7 +117,7 @@ pytest -v -s tests/test_samplecode.py
 
 <br>
 
-## 🗂 프로젝트 구조
+## 🔹 프로젝트 구조
 
 ```
 team1_eci_project/
@@ -183,7 +189,7 @@ team1_eci_project/
 
 <br>
 
-## 📈 향후 계획
+# 🔹 향후 계획
 
 - 성능 테스트 임계점 찾기 
     - **Error Rate < 1%**
