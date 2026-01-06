@@ -12,6 +12,8 @@
 - 실제 사용자 흐름을 기준으로 **UI + API 통합 자동화(E2E)** 를 구성하고
 - 상용 서비스 관점의 **품질 목표(SLO)** 를 수치로 검증합니다.
 
+<br>
+
 ## 🔹 프로젝트 목표
 
 - ECI 핵심 리소스(**VM / Network / Public IP 등**) API 자동화
@@ -20,12 +22,16 @@
 - JMeter 기반 **성능 검증**
 - CI 환경에서도 동일하게 동작하는 **자동화 파이프라인 구축**
 
+<br>
+
 ## 🔹 주요 성과
 
 | 자동화 항목 | 자동화 성공 개수 |
 | --- | --- |
 | **E2E 테스트** | **56개** |
 | **API 테스트** | **92개** |
+
+<br>
 
 ## 🔹 기술 스택
 
@@ -40,6 +46,8 @@
 | Environment | Docker & Docker-compose, Linux (Headless Chrome) |
 | Reports | Allure |
 | Tools & Utils | ngrok, Postman |
+
+<br>
 
 ## 🔹 테스트 범위
 
@@ -62,6 +70,8 @@
 - 동시 사용자 **50명**
 - **Error Rate < 1%**
 - **P95 Latency < 2s**
+
+<br>
 
 ## 🔹 실행 가이드
 
@@ -98,6 +108,8 @@ pip install -r requirements.txt
 ```
 pytest -v -s tests/test_samplecode.py
 ```
+
+<br>
 
 ## 🗂 프로젝트 구조
 
@@ -153,7 +165,7 @@ team1_eci_project/
 └─ README.md
 ```
 
----
+<br>
 
 ## 🔹 트러블 슈팅
 
@@ -163,6 +175,8 @@ team1_eci_project/
     - **결과**: 테스트 통과율 **84.6% → 100%로 상향.**
     - [🔗 비동기 리소스 활성화 대기 로직](https://kdt-gitlab.elice.io/qa_track/class_02/qa-project2/team_1/team1_eci_project/-/wikis/%EB%B9%84%EB%8F%99%EA%B8%B0-%EB%A6%AC%EC%86%8C%EC%8A%A4-%ED%99%9C%EC%84%B1%ED%99%94-%EB%8C%80%EA%B8%B0-%EB%A1%9C%EC%A7%81)
     
+
+<br>
 
 ## 🔹 팀 구성
 
