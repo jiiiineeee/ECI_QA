@@ -35,11 +35,12 @@ pipeline {
                 script {
                     sh "sudo chmod 666 /var/run/docker.sock || true"
                     
+                    sh "mkdir -p reports && chmod 777 reports"
+                    
                     withCredentials([file(credentialsId: 'team1_env', variable: 'ENV_FILE')]) {
                         sh "cp \$ENV_FILE .env"
                     }
                     sh "${VENV_PATH}/bin/pip install -r requirements.txt"
-                }
             }
         }
 
