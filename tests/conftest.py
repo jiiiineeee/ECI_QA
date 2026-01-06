@@ -13,6 +13,87 @@ import os
 from dotenv import load_dotenv
 import random
 import allure
+import subprocess
+import os
+import pytest
+import datetime
+import csv
+import math
+
+IS_CI = os.getenv("CI", "false").lower() == "true"
+
+@pytest.fixture(scope="session")
+def jmeter_runner(auth_token):
+    def _run(test_name, user_count, rampup, duration, jmx_name="network_interface.jmx"):
+        root_dir = os.getcwd()
+
+        if os.getenv("CI", "false").lower() == "true":
+            # CI 환경: Dockerfile 경로
+            jmeter_bin = "/opt/jmeter/bin/jmeter"
+        else:
+            # 로컬 환경: .env 파일의 LOCAL_JMETER_PATH 우선, 없으면 기본 명령어 호출
+            jmeter_bin = os.getenv("LOCAL_JMETER_PATH", "jmeter")
+        
+        if jmeter_bin != "jmeter" and not os.path.exists(jmeter_bin):
+            pytest.fail(f"JMeter를 찾을 수 없습니다. 경로를 확인하세요: {jmeter_bin}")
+        
+        # --- 테스트 실행 로직 시작 ---
+        timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+        run_id = f"{test_name}_u{user_count}_{timestamp}"
+        
+        base_report_dir = os.path.join(root_dir, "reports")
+        result_jtl = os.path.join(base_report_dir, f"{run_id}.jtl")
+        report_dir = os.path.join(base_report_dir, run_id)
+        
+        os.makedirs(report_dir, exist_ok=True)
+        jmx_path = os.path.join(root_dir, "data", jmx_name)
+
+        command = [
+            jmeter_bin, "-n",
+            "-t", jmx_path,
+            "-l", result_jtl,
+            "-e", "-o", report_dir,
+            f"-Jtoken={auth_token}",
+            f"-Juser={user_count}",
+            f"-Jrampup={rampup}",
+            f"-Jduration={duration}",
+            "-Jloops=-1"
+        ]
+
+        print(f"\n[PERF] Running: {test_name} with {user_count} users")
+        process = subprocess.run(command, capture_output=True, text=True)
+
+        if process.returncode != 0:
+            pytest.fail(f"JMeter 실행 실패: {process.stderr}")
+
+        # 결과 데이터 파싱 및 통계 계산
+        elapsed_times = []
+        errors = 0
+        with open(result_jtl, mode='r', encoding='utf-8') as f:
+            reader = csv.DictReader(f)
+            for row in reader:
+                try:
+                    elapsed_times.append(int(row['elapsed']))
+                    if row['success'].lower() == 'false':
+                        errors += 1
+                except (KeyError, ValueError, TypeError):
+                    continue
+        
+        total_samples = len(elapsed_times)
+        if total_samples == 0: 
+            return {"p95": 0, "err": 0, "max": 0, "count": 0, "dir": report_dir}
+
+        elapsed_times.sort()
+        p95_idx = max(0, math.ceil(total_samples * 0.95) - 1)
+        
+        return {
+            "p95": elapsed_times[p95_idx],
+            "err": (errors / total_samples) * 100,
+            "max": elapsed_times[-1],
+            "count": total_samples,
+            "dir": report_dir
+        }
+    return _run
 
 @pytest.fixture(scope="session")
 def browser():
