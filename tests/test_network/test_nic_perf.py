@@ -42,23 +42,21 @@ def jmeter_runner(auth_token):
 
         if IS_CI:
             os.system(f"chmod -R 777 {base_report_dir}")
- 
-            container_cmd = (
-                f"mkdir -p /tmp/results && "
-                f"jmeter -n -t /tests/data/gooreumi_get_api_test_copy.jmx "
-                f"-l /tests/reports/{run_id}.jtl "
-                f"-e -o /tmp/results && "
-                f"cp -r /tmp/results/* /tests/reports/{run_id}/"
-            )
-
+            
             command = [
                 "docker", "run", "--rm",
-                "-u", "0:0",
+                "-u", "0:0",  # Root 권한
                 "-v", f"{root_dir}:/tests:rw",
                 "vmarrazzo/jmeter",
-                "bash", "-c", container_cmd, 
-                f"-Jtoken={auth_token}", f"-Juser={user_count}",
-                f"-Jrampup={rampup}", f"-Jduration={duration}", f"-Jloops=-1"
+                "-n", 
+                "-t", "/tests/data/gooreumi_get_api_test_copy.jmx",
+                "-l", f"/tests/reports/{run_id}.jtl",
+                "-e", "-o", f"/tests/reports/{run_id}",
+                f"-Jtoken={auth_token}", 
+                f"-Juser={user_count}",
+                f"-Jrampup={rampup}", 
+                f"-Jduration={duration}", 
+                f"-Jloops=-1"
             ]
         else:
             jmeter_bin = "/Users/son-ujin/documents/apache-jmeter-5.6.3/bin/jmeter"
