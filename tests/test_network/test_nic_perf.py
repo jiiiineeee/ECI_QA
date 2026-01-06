@@ -105,7 +105,7 @@ def jmeter_runner(auth_token):
 
         elapsed_times.sort()
         p95_idx = max(0, math.ceil(total_samples * 0.95) - 1)
-        
+        #
         return {
             "p95": elapsed_times[p95_idx],
             "err": (errors / total_samples) * 100,
