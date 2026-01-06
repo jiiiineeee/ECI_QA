@@ -22,6 +22,37 @@ def validate_res(res):
 
 @pytest.fixture
 def jmeter_runner(auth_token):
+    드디어 마지막 단추입니다. 아까 실패했던 원인은 shell=True와 sh -c가 결합되면서 따옴표가 깨져 인자가 전달되지 않았기 때문입니다.
+
+가장 단순하고 강력한 리스트 기반 subprocess.run 방식으로 회귀하되, JMeter가 리포트를 쓸 수 있도록 파이썬에서 폴더와 빈 파일을 미리 생성해주는 로직을 넣었습니다. 이 코드로 덮어씌우시면 됩니다.
+
+🛠️ tests/test_network/test_nic_perf.py (최종 풀코드)
+Python
+
+import subprocess
+import os
+import shutil
+import pytest
+import datetime
+import csv
+import math
+import time
+
+IS_CI = os.getenv("CI", "false").lower() == "true"
+
+MAX_CAPACITY = 5
+TARGET_P95 = 2000
+TARGET_ERR = 1.0
+
+def get_project_root():
+    return os.getcwd()
+
+def validate_res(res):
+    assert res['err'] < TARGET_ERR, f"에러율 초과: {res['err']:.2f}%"
+    assert res['p95'] <= TARGET_P95, f"P95 초과: {res['p95']}ms"
+
+@pytest.fixture
+def jmeter_runner(auth_token):
     def _run(test_name, user_count, rampup, duration):
         root_dir = get_project_root()
         timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -31,54 +62,57 @@ def jmeter_runner(auth_token):
         result_jtl = os.path.join(base_report_dir, f"{run_id}.jtl")
         report_dir = os.path.join(base_report_dir, run_id)
 
-        local_jmx_path = os.path.join(root_dir, "data", "network_interface.jmx")
-
         if os.path.exists(report_dir):
             shutil.rmtree(report_dir)
-        os.makedirs(report_dir, exist_ok=True) 
+        os.makedirs(report_dir, exist_ok=True)
+        
+ 
+        with open(result_jtl, 'w') as f:
+            pass
 
         if IS_CI:
-            os.system(f"chmod -R 777 {base_report_dir}")
-            
-            container_cmd = (
-                f"mkdir -p /tmp/results && "
-                f"jmeter -n -t /tests/data/gooreumi_get_api_test_copy.jmx "
-                f"-l /tests/reports/{run_id}.jtl "
-                f"-e -o /tmp/results "
-                f"-Jtoken={auth_token} -Juser={user_count} "
-                f"-Jrampup={rampup} -Jduration={duration} -Jloops=-1 && "
-                f"cp -r /tmp/results/* /tests/reports/{run_id}/"
-            )
 
-            full_command = [
+            os.system(f"chmod -R 777 {base_report_dir}")
+
+            command = [
                 "docker", "run", "--rm",
                 "-u", "0:0",
                 "-v", f"{root_dir}:/tests:rw",
                 "vmarrazzo/jmeter",
-                "sh", "-c", f"\"{container_cmd}\""
+                "-n",
+                "-t", "/tests/data/gooreumi_get_api_test_copy.jmx",
+                "-l", f"/tests/reports/{run_id}.jtl",
+                "-e", "-o", f"/tests/reports/{run_id}",
+                f"-Jtoken={auth_token}",
+                f"-Juser={user_count}",
+                f"-Jrampup={rampup}",
+                f"-Jduration={duration}",
+                "-Jloops=-1"
             ]
-            process = subprocess.run(" ".join(full_command), shell=True, capture_output=True, text=True)
         else:
+            jmeter_bin = "/Users/son-ujin/documents/apache-jmeter-5.6.3/bin/jmeter"
+            jmx_path = os.path.join(root_dir, "data", "network_interface.jmx")
             command = [
-                "/Users/son-ujin/documents/apache-jmeter-5.6.3/bin/jmeter", "-n", 
-                "-t", local_jmx_path, 
-                "-l", result_jtl, 
-                "-e", "-o", report_dir,
+                jmeter_bin, "-n", "-t", jmx_path, 
+                "-l", result_jtl, "-e", "-o", report_dir,
                 f"-Jtoken={auth_token}", f"-Juser={user_count}",
-                f"-Jrampup={rampup}", f"-Jduration={duration}", f"-Jloops=-1"
+                f"-Jrampup={rampup}", f"-Jduration={duration}", "-Jloops=-1"
             ]
-            process = subprocess.run(command, capture_output=True, text=True)
+
+        print(f"[DEBUG] Executing: {' '.join(command)}")
+
+        process = subprocess.run(command, capture_output=True, text=True)
 
         if process.returncode != 0:
             print(f"[ERROR] JMeter STDOUT: {process.stdout}")
             print(f"[ERROR] JMeter STDERR: {process.stderr}")
-            assert process.returncode == 0, f"JMeter 실행 실패 (Exit Code {process.returncode})"
+            pytest.fail(f"JMeter 실행 실패 (Exit Code {process.returncode})")
 
-        
-        time.sleep(2) 
 
-        if not os.path.exists(result_jtl):
-            pytest.fail(f"결과 JTL 파일을 찾을 수 없습니다: {result_jtl}")
+        for _ in range(10): # 최대 10초 대기
+            if os.path.exists(result_jtl) and os.path.getsize(result_jtl) > 0:
+                break
+            time.sleep(1)
 
         elapsed_times = []
         errors = 0
