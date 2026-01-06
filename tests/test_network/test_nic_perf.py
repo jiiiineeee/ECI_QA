@@ -1,6 +1,6 @@
 import pytest
 
-MAX_CAPACITY = 5
+MAX_CAPACITY = 1
 TARGET_P95 = 2000
 TARGET_ERR = 1.0
 
