@@ -178,7 +178,6 @@ team1_eci_project/
     - [🔗 비동기 리소스 활성화 대기 로직](https://kdt-gitlab.elice.io/qa_track/class_02/qa-project2/team_1/team1_eci_project/-/wikis/%EB%B9%84%EB%8F%99%EA%B8%B0-%EB%A6%AC%EC%86%8C%EC%8A%A4-%ED%99%9C%EC%84%B1%ED%99%94-%EB%8C%80%EA%B8%B0-%EB%A1%9C%EC%A7%81)
     
 * **네트워크 API Negative 테스트 불일치 문제 분석 및 안정화 개선**
-
   * **문제 상황**: API 명세와 실제 동작 불일치로 Negative 테스트에서 flaky 실패 발생
   * **해결 방법**: 실제 API 동작 기준으로 오류 코드 재정의 및 에러 원인 코드까지 검증
   * **결과**: 로컬·CI 환경 모두에서 안정적인 Negative 테스트 구조 확보
