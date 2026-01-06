@@ -38,22 +38,28 @@ def jmeter_runner(auth_token):
 
         if IS_CI:
             os.system(f"chmod -R 777 {base_report_dir}")
-            command = [
+
+            container_cmd = (
+                f"mkdir -p /tmp/results && "
+                f"jmeter -n -t /tests/data/gooreumi_get_api_test_copy.jmx "
+                f"-l /tests/reports/{run_id}.jtl "
+                f"-e -o /tmp/results "
+                f"-Jtoken={auth_token} -Juser={user_count} "
+                f"-Jrampup={rampup} -Jduration={duration} -Jloops=-1 && "
+                f"cp -r /tmp/results/* /tests/reports/{run_id}/"
+            )
+
+            full_command = [
                 "docker", "run", "--rm",
                 "-u", "0:0",
                 "-v", f"{root_dir}:/tests:rw",
                 "vmarrazzo/jmeter",
-                "-n", 
-                "-t", "/tests/data/gooreumi_get_api_test_copy.jmx", 
-                "-l", f"/tests/reports/{run_id}.jtl",
-                "-e", "-o", f"/tests/reports/{run_id}",
-                f"-Jtoken={auth_token}", f"-Juser={user_count}",
-                f"-Jrampup={rampup}", f"-Jduration={duration}", f"-Jloops=-1"
+                "sh", "-c", f"'{container_cmd}'"
             ]
+            process = subprocess.run(" ".join(full_command), shell=True, capture_output=True, text=True)
         else:
-            jmeter_bin = "/Users/son-ujin/documents/apache-jmeter-5.6.3/bin/jmeter"
             command = [
-                jmeter_bin, "-n", 
+                "/Users/son-ujin/documents/apache-jmeter-5.6.3/bin/jmeter", "-n", 
                 "-t", local_jmx_path, 
                 "-l", result_jtl, 
                 "-e", "-o", report_dir,
@@ -61,8 +67,8 @@ def jmeter_runner(auth_token):
                 f"-Jrampup={rampup}", f"-Jduration={duration}", f"-Jloops=-1"
             ]
 
-        process = subprocess.run(command, capture_output=True, text=True)
-        
+            process = subprocess.run(command, capture_output=True, text=True)
+
         if process.returncode != 0:
             print(f"[ERROR] JMeter STDOUT: {process.stdout}")
             print(f"[ERROR] JMeter STDERR: {process.stderr}")
