@@ -61,6 +61,19 @@ ECI (Elice Cloud Infrastructure)는 ECI Portal은 가상 머신(VM), 스토리�
 | Environment | ![Docker](https://img.shields.io/badge/Docker-Container-2496ED?logo=docker&logoColor=white) |
 | Reports | ![Allure](https://img.shields.io/badge/Allure-Reports-FF4F64?logo=allure&logoColor=white) |
 | Tools | ![Postman](https://img.shields.io/badge/Postman-API-FF6C37?logo=postman&logoColor=white) ![ngrok](https://img.shields.io/badge/ngrok-Tunnel-1F1E37?logo=ngrok&logoColor=white) |
+## 🛠️ 기술 스택
+
+| 구분 | 기술 |
+|---|---|
+| Language | ![Python](https://img.shields.io/badge/Python-3.14+-3776AB?logo=python&logoColor=white) |
+| Test Framework | ![pytest](https://img.shields.io/badge/pytest-Test_Framework-0A9EDC?logo=pytest&logoColor=white) |
+| UI Automation | ![Selenium](https://img.shields.io/badge/Selenium-UI_Automation-43B02A?logo=selenium&logoColor=white) |
+| API Test | ![requests](https://img.shields.io/badge/requests-API_Test-000000?logo=python&logoColor=white) |
+| Performance Test | ![Apache JMeter](https://img.shields.io/badge/Apache%20JMeter-Performance-D22128?logo=apachejmeter&logoColor=white) |
+| CI / CD | ![Jenkins](https://img.shields.io/badge/Jenkins-CI/CD-D24939?logo=jenkins&logoColor=white) |
+| Environment / Infra | ![Docker](https://img.shields.io/badge/Docker-Container-2496ED?logo=docker&logoColor=white) ![Linux](https://img.shields.io/badge/Linux-Headless_Chrome-FCC624?logo=linux&logoColor=black) |
+| Reports | ![Allure](https://img.shields.io/badge/Allure-Reports-FF4F64?logo=allure&logoColor=white) |
+| Dev / Test Tools | ![Postman](https://img.shields.io/badge/Postman-API-FF6C37?logo=postman&logoColor=white) ![ngrok](https://img.shields.io/badge/ngrok-Tunnel-1F1E37?logo=ngrok&logoColor=white) |
 
 <br>
 
