@@ -73,8 +73,7 @@ ECI (Elice Cloud Infrastructure)는 ECI Portal은 가상 머신(VM), 스토리�
 - 공인 IP
 - 방화벽 규칙
 - 정상 케이스 / 4xx 오류 케이스
-<br>
-🔗 [API 명세서](https://docs.google.com/spreadsheets/d/1ajYsURB0RenYcM8STlMpXUTmhvQoXOP_HTYKwnCIV9k/edit?usp=sharing)
+<br>🔗 [API 명세서](https://docs.google.com/spreadsheets/d/1ajYsURB0RenYcM8STlMpXUTmhvQoXOP_HTYKwnCIV9k/edit?usp=sharing)
 
 ### E2E 테스트
 
