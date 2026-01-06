@@ -1,0 +1,36 @@
+# =================================================================
+# [팀원용] 구름 프로젝트 테스트 환경 구축 가이드
+# =================================================================
+# 1. 빌드 및 실행:
+#    docker-compose up -d --build
+#
+# 2. 도커 권한 부여 (JMeter 실행을 위해 반드시 필요):
+#    docker exec -u root gooreumi_team-jenkins chmod 666 /var/run/docker.sock
+#
+# 3. 젠킨스 초기 비번 확인:
+#    docker exec gooreumi_team-jenkins cat /var/jenkins_home/secrets/initialAdminPassword
+#
+# 4. 접속: http://localhost:8080
+# =================================================================
+#
+# 팀 공유 Jenkins: http://rihanna-semisuburban-solenoidally.ngrok-free.dev:8080
+#
+# =================================================================
+version: '3.8'
+services:
+  jenkins:
+    build: .
+    container_name: gooreumi_team-jenkins
+    user: root  # 초기 권한 설정을 위해 root로 실행
+    ports:
+      - "8080:8080"
+      - "50000:50000"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock  # DooD를 위한 핵심 설정
+      - jenkins_home:/var/jenkins_home             # 데이터 보존
+    restart: unless-stopped
+
+volumes:
+  jenkins_home:
+
+
