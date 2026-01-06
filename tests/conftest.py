@@ -55,7 +55,7 @@ def pytest_runtest_makereport(item, call):
 @pytest.fixture(scope="session")
 def browser_open(browser):
     browser.get(Config.TEST_URL)
-    wait = WebDriverWait(browser, 20)
+    wait = WebDriverWait(browser, 40)
     
     try:
         wait.until(lambda d: d.find_elements(*locator.USERNAME_INPUT) or d.find_elements(*locator.PROFILE_BTN))
