@@ -29,8 +29,6 @@ def jmeter_runner(auth_token):
         jmx_path = os.path.join(root_dir, "data", "network_interface.jmx")
         base_report_dir = os.path.join(root_dir, "reports")
         if not os.path.exists(base_report_dir): os.makedirs(base_report_dir)
-        if IS_CI:
-            os.system(f"chmod -R 777 {base_report_dir}")
         
         result_jtl = os.path.join(base_report_dir, f"{run_id}.jtl")
         report_dir = os.path.join(base_report_dir, run_id)
@@ -39,10 +37,11 @@ def jmeter_runner(auth_token):
         if os.path.isdir(report_dir): shutil.rmtree(report_dir)
 
         if IS_CI:
+            os.system(f"chmod -R 777 {base_report_dir}")
             command = [
                 "docker", "run", "--rm",
                 "-u", "0:0",
-                "-v", f"{root_dir}:/tests",
+                "-v", f"{root_dir}:/tests:rw",
                 "vmarrazzo/jmeter", 
                 "-n", "-t", "/tests/data/gooreumi_get_api_test_copy.jmx",
                 "-l", f"/tests/reports/{run_id}.jtl",

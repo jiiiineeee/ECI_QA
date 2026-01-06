@@ -35,7 +35,7 @@ pipeline {
                 script {
                     sh "sudo chmod 666 /var/run/docker.sock || true"
                     
-                    sh "mkdir -p reports && chmod 777 reports"
+                    sh "rm -rf reports && mkdir -p reports && chmod 777 reports"
                     
                     withCredentials([file(credentialsId: 'team1_env', variable: 'ENV_FILE')]) {
                         sh "cp \$ENV_FILE .env"
