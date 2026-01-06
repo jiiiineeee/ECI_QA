@@ -8,6 +8,7 @@ import time
 
 
 class TestSnapshotE2E():
+    
     def test_create_snapshot(self, browser_open, api_client, block_storage):
         cmd_key = Keys.COMMAND if platform.system() == "Darwin" else Keys.CONTROL
 
@@ -56,5 +57,20 @@ class TestSnapshotE2E():
         page.wait_clickable(locator.SNAPSHOT_T1, timeout=10).click()
         BlockStoragePage.delete_block_storage(page)
         assert page.wait_invisibility_element(locator.SNAPSHOT_T1, timeout=10), "스냅샷 삭제 실패"
+    
+    def test_get_snapshot(self, browser_open, api_client, snapshot):
+        page = BlockStoragePage(browser_open)
 
+        storage_endpoint = f"{api_client.BASE_URL}/storage/block_storage/snapshot/{snapshot}"
+        response = api_client.get(storage_endpoint)
+        print("Get Block Storage Response:", response.json())
+
+        page.driver.refresh()
+        time.sleep(2)
+        BlockStoragePage.go_to_last_page(browser_open)
+        page.wait_clickable(locator.SNAPSHOT_T1, timeout=10).click()
+        details = BlockStoragePage.get_detail_info_snapshot(browser_open)
+        print("Snapshot Details from UI:", details)
+
+        assert details.get("ID") == response.json().get('id'), "스냅샷 ID 불일치"
 

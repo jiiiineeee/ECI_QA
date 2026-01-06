@@ -9,7 +9,7 @@ import time
 cmd_key = Keys.COMMAND if platform.system() == "Darwin" else Keys.CONTROL
 
 class TestBlockStorageE2E:
-    
+
     def test_create_block_storage(self, browser_open):
         page = BlockStoragePage(browser_open)
         page.wait_clickable(locator.BS_ROLE_BTN, timeout=10).click()
@@ -27,12 +27,10 @@ class TestBlockStorageE2E:
         BlockStoragePage.wait_for_invisibility_with_refresh(browser_open, locator.DISK_T1, timeout=30, interval=2)
 
 
-    def test_edit_block_storage(self, browser_open):
+    def test_edit_block_storage(self, browser_open, block_storage):
         page = BlockStoragePage(browser_open)
 
-        page.driver.refresh() 
-        page.wait_clickable(locator.BS_CREATE_BTN, timeout=10).click()
-        BlockStoragePage.create_blockstorage(page, "disk-t1")
+        page.driver.refresh()
 
         BlockStoragePage.go_to_last_page(browser_open)
         page.wait_clickable(locator.DISK_T1, timeout=10).click()
@@ -41,9 +39,6 @@ class TestBlockStorageE2E:
         page.wait_clickable(locator.BS_PAGE_BTN, timeout=10).click()
 
         assert page.wait_clickable(locator.DISK_T1_1, timeout=10), "블록 스토리지 수정 실패"
-
-        page.wait_clickable(locator.DISK_T1_1, timeout=10).click()
-        BlockStoragePage.delete_block_storage(page)
 
     def test_delete_block_storage(self, browser_open, block_storage):
         page = BlockStoragePage(browser_open)
@@ -57,6 +52,22 @@ class TestBlockStorageE2E:
 
         assert BlockStoragePage.wait_for_invisibility_with_refresh(browser_open, locator.DISK_T1, timeout=30, interval=2), "블록 스토리지 삭제 실패"
 
+    def test_get_block_storage(self, browser_open, api_client, block_storage):
+        page = BlockStoragePage(browser_open)
+
+        storage_endpoint = f"{api_client.BASE_URL}/storage/block_storage/"f"{block_storage}"
+        response = api_client.get(storage_endpoint)
+        print("Get Block Storage Response:", response.json())
+
+        page.driver.refresh()
+        BlockStoragePage.go_to_last_page(browser_open)
+        page.wait_clickable(locator.DISK_T1, timeout=10).click()
+        get_detail = BlockStoragePage.get_detail_info(browser_open)
+
+        assert get_detail['name'] == response.json().get('name'), "블록 스토리지 이름 불일치"
+        assert get_detail['id'] == response.json().get('id'), "블록 스토리지 ID 불일치"
+        assert get_detail['size'] == str(response.json().get('size')) + " GB", "블록 스토리지 크기 불일치"
+        
     def test_create_snapshot_in_bs(self, browser_open, block_storage):
         page = BlockStoragePage(browser_open)
 
@@ -86,17 +97,11 @@ class TestBlockStorageE2E:
         BlockStoragePage.delete_block_storage(page)
         time.sleep(10)
         
-    '''
-    def test_get_block_storage(self, browser_open, api_client, block_storage):
-        page = BlockStoragePage(browser_open)
+    
+    
 
-        storage_endpoint = f"{api_client.BASE_URL}/storage/block_storage/"f"{block_storage}"
-        response = api_client.get(storage_endpoint)
 
-        page.driver.refresh()
-        go_to_last_page(browser_open)
-        page.wait_clickable(locator.DISK_T1, timeout=10).click()
-    '''
+
 
 
 

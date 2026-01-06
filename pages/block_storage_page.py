@@ -127,3 +127,55 @@ class BlockStoragePage(BasePage):
         
     def goto_page_by_name(page, name):
         page.wait_clickable((By.XPATH, f"//td[text()='{name}']"), timeout=10).click()
+
+    def get_detail_info(driver):
+        wait = WebDriverWait(driver, 10)
+        # 라벨과 값이 들어있는 부모 컨테이너 선택
+        container = wait.until(EC.visibility_of_element_located(
+            (By.CSS_SELECTOR, "div.MuiBox-root.css-1byzyhz")
+        ))
+        
+        # 모든 p 태그(라벨과 값들)를 가져옴
+        all_p_tags = container.find_elements(By.CSS_SELECTOR, "p.MuiTypography-root")
+        
+        info_dict = {}
+        # 텍스트 리스트를 순회하며 {라벨: 값} 구조로 매핑
+        
+        # 더 정교하게 가져오기 위해 모든 직계 자식 요소를 순회
+        elements = container.find_elements(By.XPATH, "./*") # 이 부분만 예외적으로 XPath를 쓰면 편리하지만, CSS로도 가능합니다.
+        
+        # CSS만 사용하는 대안:
+        labels = container.find_elements(By.CSS_SELECTOR, "p.css-br6wxk") # 라벨 클래스
+        values = container.find_elements(By.CSS_SELECTOR, "div.css-70qvj9") # 값 컨테이너 클래스
+        
+        for label, value in zip(labels, values):
+            info_dict[label.text.strip()] = value.text.strip()
+            
+        return info_dict
+    
+    def get_detail_info_snapshot(driver):
+        wait = WebDriverWait(driver, 10)
+        # 컨테이너 요소가 DOM에 존재하고 화면에 보일 때까지 최대 10초 대기
+        container = wait.until(EC.visibility_of_element_located(
+            (By.CSS_SELECTOR, "div.MuiBox-root.css-1byzyhz")
+        ))
+        
+        # 2. 모든 라벨(ID, 이름, 상태 등)을 가져옴
+        labels = container.find_elements(By.CSS_SELECTOR, "p.css-br6wxk")
+        
+        # 3. 모든 값 컨테이너(데이터 내용)를 가져옴
+        values = container.find_elements(By.CSS_SELECTOR, "div.css-70qvj9")
+        
+        info_dict = {}
+        
+        # 4. 라벨과 값을 짝지어서 딕셔너리에 저장
+        for label, value in zip(labels, values):
+            key = label.text.strip()
+            # strip()을 사용하여 앞뒤 공백을 제거하고 순수 데이터만 추출
+            val = value.text.strip()
+            
+            # '복사' 버튼이 텍스트에 포함될 경우를 대비해 첫 줄만 가져오거나 정제
+            # 보통 .text는 눈에 보이는 모든 글자를 가져오므로 관리가 필요할 수 있음
+            info_dict[key] = val.replace("복사", "").strip()
+            
+        return info_dict
