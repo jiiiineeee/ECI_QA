@@ -185,7 +185,9 @@ team1_eci_project/
 
 ## 📈 향후 계획
 
-- 성능 테스트 **Error Rate < 1%**, **P95 Latency < 2s**
+- 성능 테스트 임계점 찾기 
+ - **Error Rate < 1%**
+ - **P95 Latency < 2s**
 
 <br>
 
