@@ -26,32 +26,25 @@ def jmeter_runner(auth_token):
         timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
         run_id = f"{test_name}_u{user_count}_{timestamp}"
         
-        jmx_path = os.path.join(root_dir, "data", "network_interface.jmx")
         base_report_dir = os.path.join(root_dir, "reports")
-        if not os.path.exists(base_report_dir): os.makedirs(base_report_dir)
-        
         result_jtl = os.path.join(base_report_dir, f"{run_id}.jtl")
         report_dir = os.path.join(base_report_dir, run_id)
 
-        if not os.path.exists(base_report_dir):
-            os.makedirs(base_report_dir, exist_ok=True)
-            
-        if os.path.isdir(report_dir): 
+        if os.path.exists(report_dir):
             shutil.rmtree(report_dir)
-        os.makedirs(report_dir, exist_ok=True)
 
         if IS_CI:
             os.system(f"chmod -R 777 {base_report_dir}")
             
             command = [
                 "docker", "run", "--rm",
-                "-u", "0:0",  # Root 권한
-                "-v", f"{root_dir}:/tests:rw",
+                "-u", "0:0", # Root 권한 강제
+                "-v", f"{root_dir}:/tests:rw", # rw 모드 명시
                 "vmarrazzo/jmeter",
                 "-n", 
                 "-t", "/tests/data/gooreumi_get_api_test_copy.jmx",
                 "-l", f"/tests/reports/{run_id}.jtl",
-                "-e", "-o", f"/tests/reports/{run_id}",
+                "-e", "-o", f"/tests/reports/{run_id}", # 도커 내부에서 생성
                 f"-Jtoken={auth_token}", 
                 f"-Juser={user_count}",
                 f"-Jrampup={rampup}", 
@@ -59,6 +52,7 @@ def jmeter_runner(auth_token):
                 f"-Jloops=-1"
             ]
         else:
+            os.makedirs(report_dir, exist_ok=True)
             jmeter_bin = "/Users/son-ujin/documents/apache-jmeter-5.6.3/bin/jmeter"
             command = [
                 jmeter_bin, "-n", "-t", jmx_path, "-l", result_jtl, "-e", "-o", report_dir,
@@ -66,8 +60,14 @@ def jmeter_runner(auth_token):
                 f"-Jrampup={rampup}", f"-Jduration={duration}", f"-Jloops=-1"
             ]
 
+        print(f"[DEBUG] Running Command: {' '.join(command)}")
+
         process = subprocess.run(command, capture_output=True, text=True)
-        assert process.returncode == 0, f"JMeter 실행 실패: {process.stderr}"
+        
+        if process.returncode != 0:
+            print(f"[ERROR] JMeter STDOUT: {process.stdout}")
+            print(f"[ERROR] JMeter STDERR: {process.stderr}")
+            assert process.returncode == 0, f"JMeter 실행 실패 (Exit Code {process.returncode})"
 
         elapsed_times = []
         errors = 0
