@@ -177,6 +177,12 @@ team1_eci_project/
     - **결과**: 테스트 통과율 **84.6% → 100%로 상향.**
     - [🔗 비동기 리소스 활성화 대기 로직](https://kdt-gitlab.elice.io/qa_track/class_02/qa-project2/team_1/team1_eci_project/-/wikis/%EB%B9%84%EB%8F%99%EA%B8%B0-%EB%A6%AC%EC%86%8C%EC%8A%A4-%ED%99%9C%EC%84%B1%ED%99%94-%EB%8C%80%EA%B8%B0-%EB%A1%9C%EC%A7%81)
     
+* **네트워크 API Negative 테스트 불일치 문제 분석 및 안정화 개선**
+
+  * **문제 상황**: API 명세와 실제 동작 불일치로 Negative 테스트에서 flaky 실패 발생
+  * **해결 방법**: 실제 API 동작 기준으로 오류 코드 재정의 및 에러 원인 코드까지 검증
+  * **결과**: 로컬·CI 환경 모두에서 안정적인 Negative 테스트 구조 확보
+  * [🔗 네트워크 API Negative 테스트 불일치 문제 분석 및 안정화 개선](https://kdt-gitlab.elice.io/qa_track/class_02/qa-project2/team_1/team1_eci_project/-/wikis/%EB%84%A4%ED%8A%B8%EC%9B%8C%ED%81%AC-API-Negative-%ED%85%8C%EC%8A%A4%ED%8A%B8-%EB%B6%88%EC%9D%BC%EC%B9%98-%EB%AC%B8%EC%A0%9C-%EB%B6%84%EC%84%9D-%EB%B0%8F-%EC%95%88%EC%A0%95%ED%99%94-%EA%B0%9C%EC%84%A0)
 
 <br>
 
@@ -185,7 +191,7 @@ team1_eci_project/
 | 역할 | 이름 | 이메일 주소 |
 | --- | --- | --- |
 | 팀장 | 강해리 | kanghaelee@naver.com |
-| 팀원 | 손우진 |  |
+| 팀원 | 손우진 | srgr25@naver.com |
 | 팀원 | 김예진 |  |
-| 팀원 | 김유진 |  |
+| 팀원 | 김유진 | newdn@naver.com |
 | 팀원 | 이홍주 |  |
