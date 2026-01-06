@@ -12,7 +12,7 @@ class TestNetworkNIC(BaseNetworkTest):
     def test_add_nic(self, create_subnet_uuid, network_E2E_cleanup):
         test_name = f"team1-test-nic{random.randint(1000,9999)}"
         try:
-            self.common_add_flow(self.menu, test_name, locator.CONNECTED_SBN_ID, create_subnet_uuid["id"])
+            self.common_add_flow(self.menu, test_name, locator.CONNECTED_SBN_ID, create_subnet_uuid["name"])
             self.assert_resource_exists(test_name)
         finally:
             network_E2E_cleanup(self.endpoint, test_name)
