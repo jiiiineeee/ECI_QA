@@ -9,6 +9,10 @@ class E2EObjectPage(MainPage):
     def __init__(self, driver):
         super().__init__(driver)
 
+    def click(self, locator):
+        element = self.wait.until(EC.element_to_be_clickable(locator))
+        element.click()
+
     def click_menu(self, menu_name):
         elements = self.wait_visibility_all_element(locator.MENU_SPAN)
         
@@ -19,22 +23,22 @@ class E2EObjectPage(MainPage):
         raise Exception(f"'{menu_name}' 메뉴를 찾지 못했습니다.")
 
     def go_to_dashboard(self):
-        self.click_menu("오브젝트 스토리지")
-        self.click_menu("대시보드")
+        self.click(locator.MENU_OBJECT_STORAGE)
+        self.click(locator.MENU_DASHBOARD)
 
     def verify_url(self, text):
         return self.wait_url_contains(text)
     
     def go_to_bucket_list(self):
-        self.click_menu("오브젝트 스토리지")
-        self.click_menu("버킷")
+        self.click(locator.MENU_OBJECT_STORAGE)
+        self.click(locator.MENU_BUCKET)
 
     def bucket_list_displayed(self):
         return self.verify_url("bucket")
     
     def go_to_user_list(self):
-        self.click_menu("오브젝트 스토리지")
-        self.click_menu("사용자")
+        self.click(locator.MENU_OBJECT_STORAGE)
+        self.click(locator.MENU_USER)
 
     def user_list_displayed(self):
         return self.verify_url("user")

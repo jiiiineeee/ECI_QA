@@ -1,0 +1,12 @@
+2026-01-06 20:18:12,183 [INFO] ▶️ [test_os010_grant_permission_and_change] 테스트 시작
+2026-01-06 20:18:32,157 [INFO] ✅ [test_os010_grant_permission_and_change] 결과: PASSED
+2026-01-06 20:18:32,160 [INFO] ◀️ [test_os010_grant_permission_and_change] 테스트 종료
+2026-01-06 20:18:32,173 [INFO] ▶️ [test_os011_grant_permission_edit] 테스트 시작
+2026-01-06 20:18:39,314 [INFO] ✅ [test_os011_grant_permission_edit] 결과: PASSED
+2026-01-06 20:18:39,334 [INFO] ◀️ [test_os011_grant_permission_edit] 테스트 종료
+2026-01-06 20:18:39,355 [INFO] ▶️ [test_os012_delete_permission_and_user] 테스트 시작
+2026-01-06 20:18:50,798 [INFO] ✅ [test_os012_delete_permission_and_user] 결과: PASSED
+2026-01-06 20:18:50,803 [INFO] ◀️ [test_os012_delete_permission_and_user] 테스트 종료
+2026-01-06 20:18:50,813 [INFO] ▶️ [test_os012_all_cleanup_integrated] 테스트 시작
+2026-01-06 20:19:11,031 [INFO] ✅ [test_os012_all_cleanup_integrated] 결과: PASSED
+2026-01-06 20:19:11,853 [INFO] ◀️ [test_os012_all_cleanup_integrated] 테스트 종료

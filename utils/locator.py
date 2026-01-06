@@ -6,6 +6,11 @@ LOGIN_BTN = (By.XPATH, "//button[text()='로그인']")
 PROFILE_BTN = (By.CSS_SELECTOR, "button.MuiAvatar-root")
 
 # --- Object storage Locator ---
+MENU_OBJECT_STORAGE = (By.CSS_SELECTOR, "div[role='button']:has(svg[data-testid='box-archiveIcon'])")
+MENU_DASHBOARD = (By.XPATH, "//div[@role='button']//span[contains(text(), '대시보드')]")
+MENU_BUCKET = (By.XPATH, "//div[@role='button']//span[contains(text(), '버킷')]")
+MENU_USER = (By.XPATH, "//div[@role='button']//span[contains(text(), '사용자')]")
+
 MENU_SPAN = (By.CSS_SELECTOR, "span.MuiTypography-root")
 CREATE_BUCKET_MENU_BTN = (By.CSS_SELECTOR, "button:has([data-testid='plusIcon'])")
 BUCKET_NAME_INPUT = (By.NAME, "name")

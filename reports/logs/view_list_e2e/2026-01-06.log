@@ -1,0 +1,9 @@
+2026-01-06 20:19:12,213 [INFO] ▶️ [test_os001_view_dashboard] 테스트 시작
+2026-01-06 20:19:18,696 [INFO] ✅ [test_os001_view_dashboard] 결과: PASSED
+2026-01-06 20:19:18,753 [INFO] ◀️ [test_os001_view_dashboard] 테스트 종료
+2026-01-06 20:19:18,784 [INFO] ▶️ [test_os002_view_bucket_list] 테스트 시작
+2026-01-06 20:19:21,170 [INFO] ✅ [test_os002_view_bucket_list] 결과: PASSED
+2026-01-06 20:19:21,176 [INFO] ◀️ [test_os002_view_bucket_list] 테스트 종료
+2026-01-06 20:19:21,193 [INFO] ▶️ [test_os006_view_user_list] 테스트 시작
+2026-01-06 20:19:23,177 [INFO] ✅ [test_os006_view_user_list] 결과: PASSED
+2026-01-06 20:19:23,186 [INFO] ◀️ [test_os006_view_user_list] 테스트 종료

@@ -1,0 +1,9 @@
+2026-01-06 20:17:38,788 [INFO] ▶️ [test_os003_create_bucket] 테스트 시작
+2026-01-06 20:17:43,878 [INFO] ✅ [test_os003_create_bucket] 결과: PASSED
+2026-01-06 20:17:43,881 [INFO] ◀️ [test_os003_create_bucket] 테스트 종료
+2026-01-06 20:17:43,888 [INFO] ▶️ [test_os004_edit_bucket] 테스트 시작
+2026-01-06 20:17:49,208 [INFO] ✅ [test_os004_edit_bucket] 결과: PASSED
+2026-01-06 20:17:49,211 [INFO] ◀️ [test_os004_edit_bucket] 테스트 종료
+2026-01-06 20:17:49,217 [INFO] ▶️ [test_os005_delete_bucket] 테스트 시작
+2026-01-06 20:17:52,677 [INFO] ✅ [test_os005_delete_bucket] 결과: PASSED
+2026-01-06 20:17:52,690 [INFO] ◀️ [test_os005_delete_bucket] 테스트 종료
