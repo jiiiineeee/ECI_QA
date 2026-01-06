@@ -142,8 +142,6 @@ def browser():
     yield driver
     driver.quit()
 
-
-
 @pytest.fixture(scope="session")
 def browser_open(browser):
     browser.get(Config.TEST_URL)
@@ -179,7 +177,6 @@ def auth_token(browser_open):
         pytest.fail("브라우저에서 토큰을 가져오지 못했습니다.")
         
     return token
-
 
 @pytest.fixture
 def api_client(auth_token):

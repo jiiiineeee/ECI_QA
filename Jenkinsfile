@@ -93,7 +93,7 @@ def executeTest(testPath, userName) {
         sh """
         xvfb-run --auto-servernum --server-args="${VIRTUAL_DISPLAY_ARGS}" \
         ${VENV_PATH}/bin/python -m pytest ${testPath} \
-        -v --maxfail=5 \
+        -v --maxfail=50 \
         --junitxml=test_results_${userName}.xml \
         --alluredir=allure-results
         """
