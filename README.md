@@ -62,6 +62,19 @@ ECI (Elice Cloud Infrastructure)는 ECI Portal은 가상 머신(VM), 스토리�
 | Reports | Allure |
 | Tools & Utils | ngrok, Postman |
 
+
+| 구분 | 기술 |
+|:---:|---|
+| Language | ![Python](https://img.shields.io/badge/Python-3.14+-3776AB?logo=python&logoColor=white) |
+| Test Framework | ![pytest](https://img.shields.io/badge/pytest-framework-0A9EDC?logo=pytest&logoColor=white) |
+| UI Automation | ![Selenium](https://img.shields.io/badge/Selenium-Automation-43B02A?logo=selenium&logoColor=white) |
+| API Test | ![Requests](https://img.shields.io/badge/Requests-API-000000?logo=python&logoColor=white) |
+| Performance Test | ![JMeter](https://img.shields.io/badge/Apache%20JMeter-Performance-D22128?logo=apachejmeter&logoColor=white) |
+| CI / CD | ![Jenkins](https://img.shields.io/badge/Jenkins-CI/CD-D24939?logo=jenkins&logoColor=white) |
+| Environment | ![Docker](https://img.shields.io/badge/Docker-Container-2496ED?logo=docker&logoColor=white) |
+| Reports | ![Allure](https://img.shields.io/badge/Allure-Reports-FF4F64?logo=allure&logoColor=white) |
+| Tools | ![Postman](https://img.shields.io/badge/Postman-API-FF6C37?logo=postman&logoColor=white) ![ngrok](https://img.shields.io/badge/ngrok-Tunnel-1F1E37?logo=ngrok&logoColor=white) |
+
 <br>
 
 ## 🔹 테스트 범위
