@@ -19,14 +19,13 @@ class TestSnapshotE2E():
         page.wait_clickable(locator.SS_PAGE_BTN, timeout=10).click()
         page.wait_clickable(locator.SNAPSHOT_CREATE_BTN, timeout=10).click()
 
-        name = page.wait_visibility_element((By.NAME, "name"), timeout=10)
-        name.send_keys(cmd_key + "a")
-        name.send_keys(Keys.BACKSPACE)
-        name.send_keys("snapshot-t1")
+        BlockStoragePage.create_blockstorage(page, "snapshot-t1")
 
         page.wait_clickable(locator.SNAPSHOT_SEL_BS, timeout=10).click()
         page.wait_clickable(locator.SNAPSHOT_SEL_BS_T1, timeout=10).click()
         page.wait_clickable(locator.BS_SUBMIT_BTN, timeout=10).click()
+
+        BlockStoragePage.go_to_last_page(browser_open)
 
         assert page.wait_clickable(locator.SNAPSHOT_T1, timeout=10), "스냅샷 생성 실패"
 
@@ -73,4 +72,5 @@ class TestSnapshotE2E():
         print("Snapshot Details from UI:", details)
 
         assert details.get("ID") == response.json().get('id'), "스냅샷 ID 불일치"
+        assert details.get("이름") == response.json().get('name'), "스냅샷 이름 불일치"
 

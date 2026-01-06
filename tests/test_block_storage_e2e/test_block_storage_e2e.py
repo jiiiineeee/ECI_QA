@@ -17,6 +17,7 @@ class TestBlockStorageE2E:
 
         page.wait_clickable(locator.BS_CREATE_BTN, timeout=10).click()
         BlockStoragePage.create_blockstorage(page, "disk-t1")
+        page.wait_clickable(locator.BS_SUBMIT_BTN, timeout=10).click()
 
         BlockStoragePage.go_to_last_page(browser_open)
         assert page.wait_clickable(locator.DISK_T1, timeout=10), "블록 스토리지 생성 실패"
@@ -67,7 +68,7 @@ class TestBlockStorageE2E:
         assert get_detail['name'] == response.json().get('name'), "블록 스토리지 이름 불일치"
         assert get_detail['id'] == response.json().get('id'), "블록 스토리지 ID 불일치"
         assert get_detail['size'] == str(response.json().get('size')) + " GB", "블록 스토리지 크기 불일치"
-        
+
     def test_create_snapshot_in_bs(self, browser_open, block_storage):
         page = BlockStoragePage(browser_open)
 

@@ -18,10 +18,7 @@ class TestSnapshotSchedulerE2E():
         page.wait_clickable(locator.SS_SCHEDULER_PAGE_BTN, timeout=10).click()
         page.wait_clickable(locator.BS_CREATE_BTN, timeout=10).click()
 
-        name = page.wait_visibility_element(locator.BS_NAME_INPUT, timeout=10)
-        name.send_keys(cmd_key + "a")
-        name.send_keys(Keys.BACKSPACE)
-        name.send_keys("snapshot-scheduler-t1")
+        BlockStoragePage.create_blockstorage(page, "snapshot-scheduler-t1")
 
         page.wait_clickable(locator.SNAPSHOT_SEL_BS, timeout=10).click()
         page.wait_clickable(locator.SNAPSHOT_SEL_BS_T1, timeout=10).click()
