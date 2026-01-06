@@ -1,5 +1,6 @@
 import pytest
 from data.object_payload import get_user_grant_payload as create_grant_payload
+from utils.logger import Log
 
 class TestUserGrantList: #get
     def test_get_user_grant_details(self, api_client):
@@ -14,8 +15,6 @@ class TestUserGrantList: #get
 
         if not grants:
             pytest.skip("현재 설정된 사용자 권한 내역이 없습니다.")
-
-        #print(f"\n총 {len(grants)}개의 사용자 권한 내역을 확인했습니다.")
 
 class TestUserGrantPost: #post
     def test_create_user_grant(self, api_client, ready_resource_set):
@@ -42,11 +41,8 @@ class TestUserGrantPost: #post
         if detail_res.status_code == 200:
             actual_permission = detail_res.json().get('permission')
             assert actual_permission == "read_write", f"예상 권한: read_write, 실제 권한: {actual_permission}"
-            print(f"상세 조회를 통해 permission 일치 확인 완료")
         else:
-            print(f"생성 직후 상세 조회가 불가능하거나 응답 형식이 다릅니다")
-
-        print(f"권한 부여 완료: {res['user_name']} -> {res['bucket_name']}")
+            pass
 
 class TestUserGrantPatch: #patch
     def test_patch_team1_user_grant(self, api_client, ready_resource_set):
@@ -54,7 +50,6 @@ class TestUserGrantPatch: #patch
         grant_endpoint = f"{api_client.BASE_URL}/storage/object_storage/user_grant"
         
         res = ready_resource_set
-        print(f"\n준비 완료: {res['user_name']},{res['bucket_name']}")
 
         setup_payload = create_grant_payload(res['bucket_id'], res['user_id'])
         setup_res = api_client.post(grant_endpoint, json=setup_payload)
@@ -93,7 +88,6 @@ class TestUserGrantDelete: #delete
         assert setup_res.status_code in [200, 201], f"사용자({target_user_name}) 권한 생성 실패"
         
         grant_id = setup_res.json().get('id')
-        print(f"권한 생성 성공")
 
         # 권한이 'activated' 상태가 될 때까지 대기
         grant_ready = False
@@ -114,5 +108,3 @@ class TestUserGrantDelete: #delete
         
         resp_json = response.json()
         assert resp_json.get("status") == "deleting", "응답 상태가 'deleting'이 아닙니다."
-        
-        print(f"\nUser({target_user_name}) -> Bucket({target_bucket_name}) 권한 삭제 완료")

@@ -3,6 +3,7 @@ from tests.test_object_storage_e2e.e2e_object_page import E2EObjectPage
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
+from utils.logger import Log
 
 class TestBucketE2E:
     test_name = "t1-bucket"

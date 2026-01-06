@@ -62,10 +62,10 @@ VM_CONNECT_BTN = (By.XPATH, "//button[text()='가상머신 연결']")
 MENU_SPAN = (By.CSS_SELECTOR, "span.MuiTypography-root")
 CREATE_BUCKET_MENU_BTN = (By.XPATH, "//button[text()='버킷 생성']")
 BUCKET_NAME_INPUT = (By.NAME, "name")
-SUBMIT_BUCKET_BTN = (By.XPATH, "//button[text()='버킷 생성하기']")
+SUBMIT_BUCKET_BTN = (By.XPATH, "//button[text()='버킷 생성하기']") #사유:다른 버튼이랑 혼동함
 DETAIL_BUCKET_NAME = (By.CSS_SELECTOR, "h5.MuiTypography-root")
-DELETE_BUCKET_BTN = (By.XPATH, "//button[text()='삭제']")
-EDIT_BUCKET_BTN = (By.XPATH, "//button[text()='수정']")
+DELETE_BUCKET_BTN = (By.XPATH, "//button[text()='삭제']")#사유:다른 버튼이랑 혼동함
+EDIT_BUCKET_BTN = (By.XPATH, "//button[text()='수정']") #사유:다른 버튼이랑 혼동함
 SIZE_INPUT = (By.NAME, "sizeGib")
 SAVE_BTN = (By.CSS_SELECTOR, "button[type='submit']")
 DISPLAYED_SIZE = (By.CSS_SELECTOR, "p.MuiTypography-root.MuiTypography-body2")
@@ -78,15 +78,15 @@ USER_CREATE_OPEN_BTN = (By.CSS_SELECTOR, "div.MuiBox-root button.MuiButton-conta
 USER_EDIT_BTN = (By.CSS_SELECTOR, "button.MuiButton-containedPrimary") # 상세페이지 상단 '수정'
 USER_DELETE_OPEN_BTN = (By.CSS_SELECTOR, "button.MuiButton-outlinedError")
 USER_DELETE_CONFIRM_BTN = (By.CSS_SELECTOR, "div.MuiDialog-root button.MuiButton-containedError") #팝업내삭제버튼
-GRANT_ADD_OPEN_BTN = (By.XPATH, "//button[contains(., '권한 추가')]")
+GRANT_ADD_OPEN_BTN = (By.XPATH, "//button[contains(., '권한 추가')]") #사유:다른 버튼이랑 혼동함
 SELECT_COMBOBOX = (By.CSS_SELECTOR, "div[role='combobox']")
 SELECT_LIST_ITEM = (By.CSS_SELECTOR, "li.MuiMenuItem-root")
 GRANTED_BUCKET_NAME = (By.CSS_SELECTOR, "table.MuiTable-root p.MuiTypography-body2")
 GRANT_EDIT_BTN = (By.CSS_SELECTOR, "button[aria-label='권한 수정']")
-GRANT_PERMISSION_TEXT = (By.XPATH, "//td[contains(@class, 'MuiTableCell-body')]")
+GRANT_PERMISSION_TEXT = (By.XPATH, "//td[contains(@class, 'MuiTableCell-body')]") #사유:다른 버튼이랑 혼동함
 GRANT_DELETE_ICON = (By.CSS_SELECTOR, "button[aria-label='권한 삭제']")
 USER_NAME_LIST = (By.CSS_SELECTOR, "p.MuiTypography-root.css-1isos28")
-USER_CREATE_OPEN_BTN = (By.XPATH, "//button[contains(., '사용자 생성')]")
+USER_CREATE_OPEN_BTN = (By.XPATH, "//button[contains(., '사용자 생성')]") #사유:다른 버튼이랑 혼동함
 
 # 방화벽 규칙
 FIREWALL_RULE_ROWS=(By.CSS_SELECTOR,"tbody.MuiTableBody-root tr")

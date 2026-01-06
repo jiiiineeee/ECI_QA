@@ -2,9 +2,9 @@ import pytest
 from data.object_payload import (
     get_bucket_create_payload, 
     get_user_create_payload, 
-    get_user_grant_payload,
-    get_grant_patch_payload
+    get_user_grant_payload
 )
+from utils.logger import Log
 
 class TestBucketException:
     # [409] 이미 존재하는 이름으로 버킷 생성 예외 케이스 테스트
