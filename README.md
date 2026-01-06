@@ -23,6 +23,8 @@
 
 ## 🔹 프로젝트 개요
 
+프로젝트 기간: 2025.12.19 ~ 2026.01.07
+
 본 프로젝트는 사내 클라우드 서비스
 **ECI (Elice Cloud Infrastructure)** 의 **안정성과 신뢰성 검증**을 목표로 한
 **QA 자동화 및 성능 테스트 프로젝트**입니다.
@@ -130,8 +132,7 @@ pytest -v -s tests/test_samplecode.py
 ---
 
 ## 🗂 프로젝트 구조
-<summary><strong> 폴더구조 보기 </strong></summary>
-<details>
+
 ```
 team1_eci_project/
 ├─ api/
@@ -183,4 +184,4 @@ team1_eci_project/
 ├─ requirements.txt               # 프로젝트 라이브러리 목록 
 └─ README.md
 ```
-</details>
+
