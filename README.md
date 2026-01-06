@@ -194,6 +194,12 @@ team1_eci_project/
   * **결과**: 로컬·CI 환경 모두에서 안정적인 Negative 테스트 구조 확보
   * [🔗 네트워크 API Negative 테스트 불일치 문제 분석 및 안정화 개선](https://kdt-gitlab.elice.io/qa_track/class_02/qa-project2/team_1/team1_eci_project/-/wikis/%EB%84%A4%ED%8A%B8%EC%9B%8C%ED%81%AC-API-Negative-%ED%85%8C%EC%8A%A4%ED%8A%B8-%EB%B6%88%EC%9D%BC%EC%B9%98-%EB%AC%B8%EC%A0%9C-%EB%B6%84%EC%84%9D-%EB%B0%8F-%EC%95%88%EC%A0%95%ED%99%94-%EA%B0%9C%EC%84%A0)
 
+* **파일 수정 권한 없음으로 인한 jemter 성능테스트 실패시 수정 방안**
+  * **문제 상황**: CI/CD 구축 시 파일 수정 권한 획득 실패로 인한 Jmeter 성능테스트 불가능
+  * **해결 방법**: Docker-compose로 Docker,Jenkins 정보 명시 후 이미지 구축 및, 터미널 명령어를 통한 권한 부여
+  * **결과**: 테스트 안정화 및 로컬 및 CI 환경 일치
+  * [🔗 네트워크 API Negative 테스트 불일치 문제 분석 및 안정화 개선](https://kdt-gitlab.elice.io/qa_track/class_02/qa-project2/team_1/team1_eci_project/-/wikis/CI/%ED%8C%8C%EC%9D%BC-%EC%88%98%EC%A0%95-%EA%B6%8C%ED%95%9C-%EC%97%86%EC%9D%8C%EC%9C%BC%EB%A1%9C-%EC%9D%B8%ED%95%9C-jemter-%EC%84%B1%EB%8A%A5%ED%85%8C%EC%8A%A4%ED%8A%B8-%EC%8B%A4%ED%8C%A8%EC%8B%9C-%EC%88%98%EC%A0%95-%EB%B0%A9%EC%95%88)
+
 <br>
 
 # 🔹 향후 계획
