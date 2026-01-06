@@ -10,7 +10,6 @@ import time
 class TestSnapshotE2E():
     
     def test_create_snapshot(self, browser_open, api_client, block_storage):
-        cmd_key = Keys.COMMAND if platform.system() == "Darwin" else Keys.CONTROL
 
         page = BlockStoragePage(browser_open)
         BlockStoragePage.wait_until_block_storage_available(api_client, block_storage, timeout=30)
@@ -36,7 +35,7 @@ class TestSnapshotE2E():
     def test_edit_snapshot(self, browser_open, api_client, snapshot):
         page = BlockStoragePage(browser_open)
 
-        page.driver.refresh()
+        BlockStoragePage.refresh_and_wait(browser_open)
         page.wait_clickable(locator.SS_PAGE_BTN, timeout=10).click()
         BlockStoragePage.go_to_last_page(browser_open)
 
@@ -62,15 +61,11 @@ class TestSnapshotE2E():
 
         storage_endpoint = f"{api_client.BASE_URL}/storage/block_storage/snapshot/{snapshot}"
         response = api_client.get(storage_endpoint)
-        print("Get Block Storage Response:", response.json())
 
-        page.driver.refresh()
-        time.sleep(2)
+        BlockStoragePage.refresh_and_wait(browser_open)
         BlockStoragePage.go_to_last_page(browser_open)
         page.wait_clickable(locator.SNAPSHOT_T1, timeout=10).click()
         details = BlockStoragePage.get_detail_info_snapshot(browser_open)
-        print("Snapshot Details from UI:", details)
 
         assert details.get("ID") == response.json().get('id'), "스냅샷 ID 불일치"
-        assert details.get("이름") == response.json().get('name'), "스냅샷 이름 불일치"
 

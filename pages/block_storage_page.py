@@ -7,6 +7,7 @@ from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.common.by import By
 
+from utils.logger import Log
 
 from utils import locator
 from selenium.webdriver.common.keys import Keys
@@ -17,6 +18,7 @@ cmd_key = Keys.COMMAND if platform.system() == "Darwin" else Keys.CONTROL
 class BlockStoragePage(BasePage):
 
     def go_to_last_page(driver):
+        BlockStoragePage.refresh_and_wait(driver)
         while True:
             try:
                 # 1. '다음 페이지' 버튼 찾기 (보여주신 aria-label 활용)
@@ -25,18 +27,18 @@ class BlockStoragePage(BasePage):
                 # 2. 버튼이 비활성화(disabled) 상태인지 체크
                 # MUI는 마지막 페이지에서 disabled 속성이 추가됩니다.
                 if not next_button.is_enabled():
-                    print("마지막 페이지 도착: '다음' 버튼이 비활성화 상태입니다.")
+                    Log.i("마지막 페이지 도착: '다음' 버튼이 비활성화 상태입니다.")
                     break
                 
                 # 3. 다음 페이지 클릭
                 next_button.click()
-                print("다음 페이지로 이동 중...")
+                Log.i("다음 페이지로 이동 중...")
                 
                 # 4. 페이지 전환 대기 (데이터 로딩 시간 고려)
                 time.sleep(1.5) 
                 
             except NoSuchElementException:
-                print("다음 페이지 버튼을 찾을 수 없습니다. (페이지네이션이 없거나 이미 마지막)")
+                Log.i("다음 페이지 버튼을 찾을 수 없습니다. (페이지네이션이 없거나 이미 마지막)")
                 break
             except ElementClickInterceptedException:
                 # 로딩 인디케이터 등이 클릭을 방해할 경우 잠시 대기
@@ -70,23 +72,6 @@ class BlockStoragePage(BasePage):
             time.sleep(1)
 
         raise TimeoutError("Snapshot not deleted")
-    
-    def wait_for_visibility_with_refresh(driver, locator, timeout=10, interval=2):
-        start_time = time.time()
-        
-        while time.time() - start_time < timeout:
-            try:
-                # 요소가 있는지 확인
-                element = driver.find_element(*locator)
-                if element.is_displayed():
-                    return True # 요소가 보여지고 있으면 성공
-            except NoSuchElementException:
-                return True # 요소가 아예 없으면 삭제 완료로 간주
-                
-            driver.refresh()
-            time.sleep(interval) 
-        
-        raise TimeoutException(f"{timeout}초 내에 요소가 사라지지 않았습니다.")
 
     def wait_for_invisibility_with_refresh(driver, locator, timeout=10, interval=2):
         start_time = time.time()
@@ -100,7 +85,7 @@ class BlockStoragePage(BasePage):
                 return True
             except TimeoutException:
                 # 2. 지정된 interval 동안 안 사라졌다면 새로고침 실행
-                print(f"요소가 아직 존재함. 새로고침 시도... (경과: {int(time.time() - start_time)}초)")
+                Log.i(f"요소가 아직 존재함. 새로고침 시도... (경과: {int(time.time() - start_time)}초)")
                 driver.refresh()
                 # 3. 새로고침 후 페이지가 안정화될 때까지 아주 잠시 대기
                 time.sleep(1) 
@@ -182,3 +167,14 @@ class BlockStoragePage(BasePage):
             info_dict[key] = val.replace("복사", "").strip()
             
         return info_dict
+    
+    def refresh_and_wait(driver):
+        time.sleep(1)
+        driver.refresh()
+        time.sleep(1)
+
+    def edit_snapshot_name(page, new_name):
+        name = page.wait_visibility_element((By.CSS_SELECTOR, "input[value^='snapshot-']"), timeout=10)
+        name.send_keys(cmd_key + "a")
+        name.send_keys(Keys.BACKSPACE)
+        name.send_keys(new_name)
