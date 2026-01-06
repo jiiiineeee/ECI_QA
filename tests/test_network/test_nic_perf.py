@@ -33,8 +33,12 @@ def jmeter_runner(auth_token):
         result_jtl = os.path.join(base_report_dir, f"{run_id}.jtl")
         report_dir = os.path.join(base_report_dir, run_id)
 
-        if os.path.exists(result_jtl): os.remove(result_jtl)
-        if os.path.isdir(report_dir): shutil.rmtree(report_dir)
+        if not os.path.exists(base_report_dir):
+            os.makedirs(base_report_dir, exist_ok=True)
+            
+        if os.path.isdir(report_dir): 
+            shutil.rmtree(report_dir)
+        os.makedirs(report_dir, exist_ok=True)
 
         if IS_CI:
             os.system(f"chmod -R 777 {base_report_dir}")
