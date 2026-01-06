@@ -24,6 +24,7 @@ def create_public_ip_payload(zone_id: str):
         "tags": {},
     }
 
+
 def detach_public_ip_payload():
     return {
         "attached_network_interface_id": None,
@@ -42,10 +43,6 @@ def network_nic_payload():
 """
 네트워크 API 에러 테스트용 payload 모음
 """
-
-# ======================================================
-# Public IP
-# ======================================================
 
 def invalid_json_payload():
     # JSON 파싱 에러 유도
