@@ -64,7 +64,7 @@ ECI (Elice Cloud Infrastructure)는 ECI Portal은 가상 머신(VM), 스토리�
 
 
 | 구분 | 기술 |
-|:---:|---|
+|---|---|
 | Language | ![Python](https://img.shields.io/badge/Python-3.14+-3776AB?logo=python&logoColor=white) |
 | Test Framework | ![pytest](https://img.shields.io/badge/pytest-framework-0A9EDC?logo=pytest&logoColor=white) |
 | UI Automation | ![Selenium](https://img.shields.io/badge/Selenium-Automation-43B02A?logo=selenium&logoColor=white) |
