@@ -1,0 +1,1 @@
+{"uuid": "efe4a19a-2529-4e75-a7c0-afd6296a7da1", "children": ["c28cee1d-c449-4eca-a1bd-ae2b3b85570a"], "befores": [{"name": "team1_bucket_manager", "status": "passed", "start": 1767602839170, "stop": 1767602839170}], "afters": [{"name": "team1_bucket_manager::0", "status": "passed", "start": 1767602852944, "stop": 1767602852944}], "start": 1767602839170, "stop": 1767602852944}

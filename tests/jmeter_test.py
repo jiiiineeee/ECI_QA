@@ -2,6 +2,7 @@ import subprocess
 import os
 import shutil
 import pytest
+from datetime import datetime
 
 def get_project_root():
     current_path = os.path.abspath(__file__)
@@ -11,7 +12,7 @@ def get_project_root():
             return current_path
     return os.path.dirname(os.path.abspath(__file__))
 
-def test_elice_performance(auth_token, users=20, rampup=10, duration=20):
+def test_elice_performance(auth_token, users=500, rampup=250, duration=300):
     root_dir = get_project_root()
     
     jmx_path = os.path.join(root_dir, "data", "gooreumi_get_api_test_copy.jmx")
@@ -52,9 +53,3 @@ def test_elice_performance(auth_token, users=20, rampup=10, duration=20):
 
     # 1. 스트레스 테스트 (500명까지 한계 측정)
     #test_elice_performance(auth_token, users=5, rampup=10, duration=20)
-
-    # 2. 스파이크 테스트 (갑자기 300명 투입)
-    #test_elice_performance(auth_token, users=300, rampup=1, duration=60)
-
-    # 3. 내구성 테스트 (100명으로 1시간 버티기)
-    #test_elice_performance(auth_token, users=100, rampup=10, duration=3600)

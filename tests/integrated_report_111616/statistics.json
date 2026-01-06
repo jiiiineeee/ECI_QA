@@ -1,0 +1,34 @@
+{
+  "get_network" : {
+    "transaction" : "get_network",
+    "sampleCount" : 163830,
+    "errorCount" : 1613,
+    "errorPct" : 0.98455715,
+    "meanResTime" : 140.10676921198677,
+    "medianResTime" : 63.0,
+    "minResTime" : 20.0,
+    "maxResTime" : 11898.0,
+    "pct1ResTime" : 99.0,
+    "pct2ResTime" : 132.0,
+    "pct3ResTime" : 233.0,
+    "throughput" : 519.1804915149498,
+    "receivedKBytesPerSec" : 896.7168213544389,
+    "sentKBytesPerSec" : 214.42091179132797
+  },
+  "Total" : {
+    "transaction" : "Total",
+    "sampleCount" : 163830,
+    "errorCount" : 1613,
+    "errorPct" : 0.98455715,
+    "meanResTime" : 140.10676921198677,
+    "medianResTime" : 63.0,
+    "minResTime" : 20.0,
+    "maxResTime" : 11898.0,
+    "pct1ResTime" : 99.0,
+    "pct2ResTime" : 132.0,
+    "pct3ResTime" : 233.0,
+    "throughput" : 519.1804915149498,
+    "receivedKBytesPerSec" : 896.7168213544389,
+    "sentKBytesPerSec" : 214.42091179132797
+  }
+}
