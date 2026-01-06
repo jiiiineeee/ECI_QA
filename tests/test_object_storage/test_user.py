@@ -1,6 +1,7 @@
 import pytest
 import random
-from data.object_payload import get_user_create_payload, get_user_patch_payload
+from data.object_payload import get_user_create_payload
+from utils.logger import Log
 
 class TestUserList: #get
     def test_get_user_list_details(self, api_client):
@@ -20,7 +21,6 @@ class TestUserList: #get
             # 상태 정보 확인
             assert user["status"] in ["activated", "requested", "deleting"], f"알 수 없는 상태 값: {user['status']}"
 
-        #print(f"\n총 {len(users)}명의 사용자 목록을 확인했습니다.")
 
 class TestUser: #post
     def test_create_user(self, api_client, get_next_name):
@@ -34,7 +34,6 @@ class TestUser: #post
             response = api_client.post(endpoint, json=payload)
             
             if response.status_code == 409:
-                print(f"\n중복 발생({new_name}), 다른 이름으로 재시도합니다. ({i+1}/3)")
                 continue    
             break
 
@@ -42,7 +41,6 @@ class TestUser: #post
         
         res_data = response.json()
         assert "id" in res_data
-        print(f"\n사용자 생성 완료: {new_name}, ID: {res_data['id']}")
 
 class TestUserPatch: #patch
     def test_patch_team1_random_user(self, api_client, team1_user_manager):
@@ -52,8 +50,6 @@ class TestUserPatch: #patch
 
         # 수정할 새 이름 생성
         new_name = f"Team1-user{random.randint(1000, 9999)}"
-        
-        print(f"\n사용자 이름 수정 시도: {old_name} -> {new_name}")
 
         # PATCH
         url = f"{api_client.BASE_URL}/storage/object_storage/user/{user_id}"
@@ -64,8 +60,6 @@ class TestUserPatch: #patch
         # 반영되었는지 확인
         get_res = api_client.get(url)
         assert get_res.json().get('name') == new_name
-        
-        print(f"사용자 수정 및 검증 완료: {new_name}")
 
 class TestUserDelete: #delete
     def test_delete_team1_random_user(self, api_client, team1_user_manager):
@@ -74,8 +68,6 @@ class TestUserDelete: #delete
         user_name = target_user.get('name')
         
         user_endpoint = f"{api_client.BASE_URL}/storage/object_storage/user"
-
-        print(f"\n삭제 테스트 대상 사용자: {user_name}")
 
         # 사용자와 연결된 권한(Grant)이 모두 정리될 때까지 대기
         for _ in range(1000):
@@ -112,5 +104,3 @@ class TestUserDelete: #delete
         # 매니저 자동 삭제 목록에서 제외
         if "remove_from_manager" in target_user:
             target_user["remove_from_manager"]()
-
-        print(f"사용자 및 권한 정리 완료: {user_name}")
