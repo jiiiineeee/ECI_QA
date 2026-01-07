@@ -45,6 +45,7 @@ ECI (Elice Cloud Infrastructure)는 ECI Portal은 가상 머신(VM), 스토리�
 | --- | --- |
 | **E2E 테스트** | **56개** |
 | **API 테스트** | **92개** |
+| **테스트 성공률** | **90%** |
 
 <br>
 
