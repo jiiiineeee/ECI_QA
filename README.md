@@ -158,15 +158,16 @@ team1_eci_project/
 │
 ├─ tests/
 │  ├─ conftest.py                 # 전역 fixture (browser, auth, api)
+│  ├─ test_error_response.py	  # 공통 예외 케이스 API 테스트
 │  │
-│  ├─ test_block_storage/
-│  ├─ test_block_storage_e2e/
-│  ├─ test_compute/
-│  ├─ test_compute_e2e/
-│  ├─ test_network/
-│  ├─ test_network_e2e/
-│  ├─ test_object_storage/
-│  └─test_object_storage_e2e/
+│  ├─ test_block_storage/         # 블록 스토리지 API 테스트
+│  ├─ test_block_storage_e2e/     # 블록 스토리지 E2E 테스트
+│  ├─ test_compute/               # 컴퓨트 API 테스트
+│  ├─ test_compute_e2e/           # 컴퓨트 E2E 테스트
+│  ├─ test_network/               # 네트워크 API 테스트
+│  ├─ test_network_e2e/           # 네트워크 E2E 테스트
+│  ├─ test_object_storage/        # 오브젝트 스토리지 API 테스트
+│  └─test_object_storage_e2e/     # 오브젝트 스토리지 E2E 테스트
 │
 ├─ utils/
 │  ├─ locator.py                  # UI Locator 중앙 관리
