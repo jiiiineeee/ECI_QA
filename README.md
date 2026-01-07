@@ -187,7 +187,7 @@ team1_eci_project/
 ## 🔹 시연 영상
 
 [![자동화 시연 영상](docs/test_demo_thumbnail.png)](docs/test_demo.mp4)
-이미지 클릭 시 영상 재생으로 이동동
+이미지 클릭 시 영상 재생으로 이동
 
 <br>
 
