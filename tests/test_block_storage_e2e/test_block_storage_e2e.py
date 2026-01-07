@@ -40,7 +40,7 @@ class TestBlockStorageE2E:
         page.wait_clickable(locator.BS_EDIT_BTN, timeout=10).click()
         page.wait_clickable(locator.BS_PAGE_BTN, timeout=10).click()
 
-        #BlockStoragePage.go_to_last_page(browser_open)
+        BlockStoragePage.go_to_last_page(browser_open)
 
         assert page.wait_clickable(locator.DISK_T1_1, timeout=10), "블록 스토리지 수정 실패"
 
