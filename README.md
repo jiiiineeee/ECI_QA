@@ -130,6 +130,8 @@ pytest -v -s tests/test_samplecode.py
 
 ```
 team1_eci_project/
+├─ docs/                          # README 내 첨부파일
+│
 ├─ api/
 │  └─ network_api.py              # API 호출 래퍼 (session 외부 주입)
 │
@@ -151,8 +153,8 @@ team1_eci_project/
 │  └─ public_ip_page.py           # 공인 IP 할당 및 연결 관리 POM
 │
 │
-├─ reports/                       # 테스트 결과 리포트 저장
-│  └─ logs/                       # 로그 파일 저장
+├─ reports/                       # 테스트 결과 리포트 저장 (테스트 시 생성)
+│  └─ logs/                       # 로그 파일 저장 (테스트 시 생성)
 │
 ├─ tests/
 │  ├─ conftest.py                 # 전역 fixture (browser, auth, api)
@@ -185,6 +187,7 @@ team1_eci_project/
 ## 🔹 시연 영상
 
 [![자동화 시연 영상](docs/test_demo_thumbnail.png)](docs/test_demo.mp4)
+이미지 클릭 시 영상 재생으로 이동동
 
 <br>
 
