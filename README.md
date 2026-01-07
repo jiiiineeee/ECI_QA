@@ -158,13 +158,13 @@ team1_eci_project/
 │  ├─ conftest.py                 # 전역 fixture (browser, auth, api)
 │  │
 │  ├─ test_block_storage/
-│  │  └─ test_block_storage_e2e/
+│  ├─ test_block_storage_e2e/
 │  ├─ test_compute/
-│  │  └─ test_compute_e2e/
+│  ├─ test_compute_e2e/
 │  ├─ test_network/
-│  │  └─ test_network_e2e/
-│  └─ test_object_storage/
-│     └─ test_object_storage_e2e/
+│  ├─ test_network_e2e/
+│  ├─ test_object_storage/
+│  └─test_object_storage_e2e/
 │
 ├─ utils/
 │  ├─ locator.py                  # UI Locator 중앙 관리
