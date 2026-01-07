@@ -3,7 +3,7 @@ ECI (Elice Cloud Infrastructure)는 ECI Portal은 가상 머신(VM), 스토리�
 클라우드 인프라 자원을 통합 관리하는 웹 기반 사용자 대시보드입니다.
 
 
-### 🔹 프로젝트 개요
+## 🔹 프로젝트 개요
 
 - **기간**: 2025.12.19 ~ 2026.01.07
 - **대상**: 🔗 [ECI Portal - Elice Cloud Infrastructure](https://qatrack.elice.io/eci/home)
