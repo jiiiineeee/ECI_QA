@@ -187,7 +187,7 @@ team1_eci_project/
 
 [![자동화 시연 영상](https://img.youtube.com/vi/PVYIjQ2e_5A/0.jpg)](https://youtu.be/PVYIjQ2e_5A)
 <br>
-썸네일 클릭 시 영상 재생으로 이동
+▶️ 썸네일 클릭 시 영상 재생으로 이동
 
 <br>
 
