@@ -153,8 +153,8 @@ team1_eci_project/
 │  └─ public_ip_page.py           # 공인 IP 할당 및 연결 관리 POM
 │
 │
-├─ reports/                       # 테스트 결과 리포트 저장 (테스트 시 생성)
-│  └─ logs/                       # 로그 파일 저장 (테스트 시 생성)
+├─ reports/                       # 테스트 결과 리포트 저장
+│  └─ logs/                       # 로그 파일 저장 (테스트 시 로그 생성)
 │
 ├─ tests/
 │  ├─ conftest.py                 # 전역 fixture (browser, auth, api)
