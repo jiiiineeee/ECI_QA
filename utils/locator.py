@@ -130,6 +130,7 @@ BS_EDIT_BTN = (By.CSS_SELECTOR, "button.MuiButton-containedPrimary")
 BS_DELETE_BTN = (By.CSS_SELECTOR, "button.MuiButton-colorError")
 BS_SAVE_BTN = (By.CSS_SELECTOR, "button[type='submit'].MuiButton-containedPrimary")
 BS_DELETE_CONFIRM_BTN = (By.CSS_SELECTOR, "button.MuiButton-containedError")
+BS_SS_SUBMIT_BTN = (By.XPATH, "//button[text()='생성' and contains(@class, 'MuiButton-root')]")
 
 BS_NAME_INPUT = (By.NAME, "name")
 
@@ -141,8 +142,8 @@ SNAPSHOT_SCHEDULER_CREATE_BTN = (By.CSS_SELECTOR, "button:has([data-testid='plus
 
 DISK_T1 = (By.XPATH, "//tr[td[text()='disk-t1']]")
 DISK_T1_1 = (By.XPATH, "//tr[td[text()='disk-t1-1']]")
-SNAPSHOT_T1_BS = (By.XPATH, "//td[.//p[contains(text(), 'snapshot-1')]]")
-SNAPSHOT_T1 = (By.XPATH, "//td[text()='snapshot-t1']")
-SNAPSHOT_T1_1 = (By.XPATH, "//td[text()='snapshot-t1-1']")
-SNAPSHOT_SCHEDULER_T1 = (By.XPATH, "//td[text()='snapshot-scheduler-t1']")
-SNAPSHOT_SCHEDULER_T1_1 = (By.XPATH, "//td[text()='snapshot-scheduler-t1-1']")
+SNAPSHOT_T1_BS = (By.XPATH, "//tr[td[.//p[contains(text(), 'snapshot-1')]]]")
+SNAPSHOT_T1 = (By.XPATH, "//tr[td[text()='snapshot-t1']]")
+SNAPSHOT_T1_1 = (By.XPATH, "//tr[td[text()='snapshot-t1-1']]")
+SNAPSHOT_SCHEDULER_T1 = (By.XPATH, "//tr[td[text()='snapshot-scheduler-t1']]")
+SNAPSHOT_SCHEDULER_T1_1 = (By.XPATH, "//tr[td[text()='snapshot-scheduler-t1-1']]")
