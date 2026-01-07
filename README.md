@@ -226,6 +226,7 @@ team1_eci_project/
   - **해결 방법**: 비동기 UI 처리 로직 추가
   - **결과**: 테스트 안정성 확보와 테스트 수행 시간 최적화 
   - [🔗 E2E 테스트 자동화 프로세스 내 자원 생성 대기 로직 최적화](https://kdt-gitlab.elice.io/qa_track/class_02/qa-project2/team_1/team1_eci_project/-/wikis/E2E-%ED%85%8C%EC%8A%A4%ED%8A%B8-%EC%9E%90%EB%8F%99%ED%99%94-%ED%94%84%EB%A1%9C%EC%84%B8%EC%8A%A4-%EB%82%B4-%EC%9E%90%EC%9B%90-%EC%83%9D%EC%84%B1-%EB%8C%80%EA%B8%B0-%EB%A1%9C%EC%A7%81-%EC%B5%9C%EC%A0%81%ED%99%94)
+<br>
 
 ## 🔹 향후 계획
 
