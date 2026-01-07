@@ -130,8 +130,6 @@ pytest -v -s tests/test_samplecode.py
 
 ```
 team1_eci_project/
-├─ docs/                          # README 내 첨부파일
-│
 ├─ api/
 │  └─ network_api.py              # API 호출 래퍼 (session 외부 주입)
 │
