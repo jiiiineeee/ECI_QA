@@ -209,7 +209,13 @@ team1_eci_project/
     - **해결 방법**: fixture에 블록스토리지가 준비됨 상태가 될 때까지 확인하고 테스트가 끝난 뒤에 차례대로 확실하게 리소스를 삭제하도록 구현
     - **결과**: 테스트 안정화 및 리소스 정리로 인해 테스트 환경 관리가 쉬워짐짐
     - [🔗 테스트 사전 조건 준비 및 종료 후 리소스 정리](https://kdt-gitlab.elice.io/qa_track/class_02/qa-project2/team_1/team1_eci_project/-/wikis/%ED%85%8C%EC%8A%A4%ED%8A%B8-%EC%82%AC%EC%A0%84-%EC%A1%B0%EA%B1%B4-%EC%A4%80%EB%B9%84-%EB%B0%8F-%EC%A2%85%EB%A3%8C-%ED%9B%84-%EB%A6%AC%EC%86%8C%EC%8A%A4-%EC%A0%95%EB%A6%AC)
-    
+<br>
+
+- **E2E 테스트 자동화 프로세스 내 자원 생성 대기 로직 최적화**
+  - **문제 상황**: VM 생성 E2E 테스트 중, 블록 스토리지 생성 단계에서 TimeoutException 및 테스트 실패(Fail) 발생.
+  - **해결 방법**: 비동기 UI 처리 로직 추가
+  - **결과**: 테스트 안정성 확보와 테스트 수행 시간 최적화 
+  - [🔗 E2E 테스트 자동화 프로세스 내 자원 생성 대기 로직 최적화](https://kdt-gitlab.elice.io/qa_track/class_02/qa-project2/team_1/team1_eci_project/-/wikis/E2E-%ED%85%8C%EC%8A%A4%ED%8A%B8-%EC%9E%90%EB%8F%99%ED%99%94-%ED%94%84%EB%A1%9C%EC%84%B8%EC%8A%A4-%EB%82%B4-%EC%9E%90%EC%9B%90-%EC%83%9D%EC%84%B1-%EB%8C%80%EA%B8%B0-%EB%A1%9C%EC%A7%81-%EC%B5%9C%EC%A0%81%ED%99%94)
 
 # 🔹 향후 계획
 
@@ -225,6 +231,6 @@ team1_eci_project/
 | --- | --- | --- |
 | 팀장 | 강해리 | kanghaelee@naver.com |
 | 팀원 | 손우진 | srgr25@naver.com |
-| 팀원 | 김예진 |  |
+| 팀원 | 김예진 | kyj99499@naver.com
 | 팀원 | 김유진 | newdn@naver.com |
 | 팀원 | 이홍주 |  |
