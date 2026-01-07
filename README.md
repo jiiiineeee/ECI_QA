@@ -221,9 +221,9 @@ team1_eci_project/
   - [🔗 E2E 테스트 자동화 프로세스 내 자원 생성 대기 로직 최적화](https://kdt-gitlab.elice.io/qa_track/class_02/qa-project2/team_1/team1_eci_project/-/wikis/E2E-%ED%85%8C%EC%8A%A4%ED%8A%B8-%EC%9E%90%EB%8F%99%ED%99%94-%ED%94%84%EB%A1%9C%EC%84%B8%EC%8A%A4-%EB%82%B4-%EC%9E%90%EC%9B%90-%EC%83%9D%EC%84%B1-%EB%8C%80%EA%B8%B0-%EB%A1%9C%EC%A7%81-%EC%B5%9C%EC%A0%81%ED%99%94)
 
 # 🔹 향후 계획
-- CI/CD 연동: Jenkins와 연동하여 코드 커밋 시마다 자동화 테스트가 수행되도록 파이프라인 구축.
-- 리포트 시각화: Allure Framework를 도입하여 테스트 결과를 대시보드 형태로 상시 공유.
-- 부하 테스트 확장: JMeter를 활용하여 다수의 사용자가 동시에 리소스를 생성할 때의 성능 검증 추가.
+- CI/CD 연동: Jenkins와 연동하여 코드 커밋 시마다 자동화 테스트가 수행되도록 파이프라인 구축
+- 리포트 시각화: Allure Framework를 도입하여 테스트 결과를 대시보드 형태로 상시 공유
+- 부하 테스트 확장: JMeter를 활용하여 다수의 사용자가 동시에 리소스를 생성할 때의 성능 검증 추가
 
 <br>
 
