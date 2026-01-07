@@ -15,6 +15,8 @@ class TestBlockStorageE2E:
         page.wait_clickable(locator.BS_ROLE_BTN, timeout=10).click()
         page.wait_clickable(locator.BS_PAGE_BTN, timeout=10).click()
 
+        BlockStoragePage.wait_for_invisibility_with_refresh(browser_open, locator.DISK_T1, timeout=30, interval=2)
+
         page.wait_clickable(locator.BS_CREATE_BTN, timeout=10).click()
         BlockStoragePage.create_blockstorage(page, "disk-t1")
         page.wait_clickable(locator.BS_SUBMIT_BTN, timeout=10).click()
