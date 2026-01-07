@@ -35,7 +35,6 @@ class TestComputeErrorCodes:
                 api_client.delete(f"{api_client.BASE_URL}/compute/virtual_machine/{vm_id}")
                 Log.i(f"🧹 Cleanup 완료: {vm_id}")
             except Exception as e:
-                # 이 부분이 비어있어서 에러가 났을 거예요! 메시지를 추가했습니다.
                 Log.d(f"❌ Cleanup 실패 (VM ID {vm_id}): {str(e)}")
 
     # ----------------------
