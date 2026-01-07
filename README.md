@@ -8,8 +8,6 @@ ECI (Elice Cloud Infrastructure)는 ECI Portal은 가상 머신(VM), 스토리�
 - **기간**: 2025.12.19 ~ 2026.01.07
 - **대상**: 🔗 [ECI Portal - Elice Cloud Infrastructure](https://qatrack.elice.io/eci/home)
 
-문서가 충분하지 않은 환경에서
-
 - API를 직접 분석하며(**Reverse Engineering**)
 - 실제 사용자 흐름을 기준으로 **UI + API 통합 자동화(E2E)** 를 구성하고
 - 상용 서비스 관점의 **품질 목표(SLO)** 를 수치로 검증합니다.
@@ -215,7 +213,7 @@ team1_eci_project/
 <br>
 
 - **E2E 테스트 자동화 프로세스 내 자원 생성 대기 로직 최적화**
-  - **문제 상황**: VM 생성 E2E 테스트 중, 블록 스토리지 생성 단계에서 TimeoutException 및 테스트 실패(Fail) 발생.
+  - **문제 상황**: VM 생성 E2E 테스트 중, 블록 스토리지 생성 단계에서 TimeoutException 및 테스트 실패(Fail) 발생
   - **해결 방법**: 비동기 UI 처리 로직 추가
   - **결과**: 테스트 안정성 확보와 테스트 수행 시간 최적화 
   - [🔗 E2E 테스트 자동화 프로세스 내 자원 생성 대기 로직 최적화](https://kdt-gitlab.elice.io/qa_track/class_02/qa-project2/team_1/team1_eci_project/-/wikis/E2E-%ED%85%8C%EC%8A%A4%ED%8A%B8-%EC%9E%90%EB%8F%99%ED%99%94-%ED%94%84%EB%A1%9C%EC%84%B8%EC%8A%A4-%EB%82%B4-%EC%9E%90%EC%9B%90-%EC%83%9D%EC%84%B1-%EB%8C%80%EA%B8%B0-%EB%A1%9C%EC%A7%81-%EC%B5%9C%EC%A0%81%ED%99%94)
