@@ -233,4 +233,4 @@ team1_eci_project/
 | 팀원 | 손우진 | srgr25@naver.com |
 | 팀원 | 김예진 | kyj99499@naver.com
 | 팀원 | 김유진 | newdn@naver.com |
-| 팀원 | 이홍주 |  |
+| 팀원 | 이홍주 | dlghdwn13579@naver.com |
