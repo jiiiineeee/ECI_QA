@@ -90,7 +90,7 @@ API를 직접 분석하며(**Reverse Engineering**)
 
 ## 🔹 실행 가이드
 
-### 1️⃣ 사전 요구사항
+### 1. 사전 요구사항
 
 - Python 3.13+ (권장: 3.14)
 - pip
@@ -100,7 +100,7 @@ API를 직접 분석하며(**Reverse Engineering**)
 - Allure CLI - 테스트 결과 리포트 시각화
 - 요구 라이브러리: `requirements.txt` 참조
 
-### 2️⃣ 설치
+### 2. 설치
 
 ### Windows
 
@@ -118,7 +118,7 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 3️⃣ 실행
+### 3. 실행
 
 ```
 pytest -v -s tests/test_samplecode.py
