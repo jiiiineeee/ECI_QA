@@ -18,20 +18,10 @@ def block_storage(api_client): #블록 스토리지 생성 후 id 반환
         f"{api_client.BASE_URL}/storage/block_storage/{storage_id}"
     )
        
-@pytest.fixture 
-def block_storage_for_delete(api_client): # 삭제된거 다시 delete하면 오류가 발생할 수 있어서 삭제 전용으로 생성
-    payload = create_block_storage_payload()
-    response = api_client.post(f"{api_client.BASE_URL}/storage/block_storage",
-    json=payload)
-    response.raise_for_status()
-    storage_id = response.json()["id"]
-    
-    yield storage_id
-
 
 @pytest.fixture
-def snapshot(api_client, block_storage):
-    BlockStoragePage.wait_until_block_storage_available(api_client, block_storage, timeout=30)
+def snapshot(api_client, block_storage): 
+    BlockStoragePage.wait_until_block_storage_available(api_client, block_storage, timeout=30) #블록 스토리지 생성 완료 대기
 
     payload = create_snapshot_payload(block_storage)
 
@@ -39,7 +29,6 @@ def snapshot(api_client, block_storage):
     response.raise_for_status()
     snapshot_id = response.json()["id"]
         
-
     yield snapshot_id
 
     api_client.delete(

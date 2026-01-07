@@ -39,6 +39,7 @@ class TestBlockStorageE2E:
         BlockStoragePage.edit_name(page, "disk-t1-1")
         page.wait_clickable(locator.BS_EDIT_BTN, timeout=10).click()
         page.wait_clickable(locator.BS_PAGE_BTN, timeout=10).click()
+
         BlockStoragePage.go_to_last_page(browser_open)
 
         assert page.wait_clickable(locator.DISK_T1_1, timeout=10), "블록 스토리지 수정 실패"
@@ -67,16 +68,18 @@ class TestBlockStorageE2E:
         assert get_detail['ID'] == response.json().get('id'), "블록 스토리지 ID 불일치"
 
 
-    def test_create_snapshot_in_bs(self, browser_open, block_storage):
+    def test_create_snapshot_in_bs(self, api_client, browser_open, block_storage):
         page = BlockStoragePage(browser_open)
+        BlockStoragePage.wait_until_block_storage_available(api_client, block_storage, timeout=30)
 
+        page.wait_clickable(locator.BS_PAGE_BTN, timeout=10).click()
         BlockStoragePage.go_to_last_page(browser_open)
 
         page.wait_clickable(locator.DISK_T1, timeout=10).click()
-        time.sleep(15)
         page.wait_clickable(locator.SNAPSHOT_CREATE_BTN, timeout=10).click()
         BlockStoragePage.edit_snapshot_name(page, "snapshot-t1")
-        page.wait_clickable(locator.BS_SUBMIT_BTN, timeout=10).click()
+        page.wait_clickable(locator.BS_SS_SUBMIT_BTN, timeout=10).click()
+        BlockStoragePage.refresh_and_wait(browser_open)
         page.wait_clickable(locator.SS_PAGE_BTN, timeout=10).click()
 
         BlockStoragePage.go_to_last_page(browser_open)
