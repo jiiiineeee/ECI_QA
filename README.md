@@ -186,6 +186,7 @@ team1_eci_project/
 ## 🔹 시연 영상
 
 [![자동화 시연 영상](https://img.youtube.com/vi/PVYIjQ2e_5A/0.jpg)](https://youtu.be/PVYIjQ2e_5A)
+<br>
 썸네일 클릭 시 영상 재생으로 이동
 
 <br>
@@ -229,7 +230,6 @@ team1_eci_project/
 # 🔹 향후 계획
 - **부하 테스트 확장**: JMeter를 활용하여 다수의 사용자가 동시에 리소스를 생성할 때의 성능 검증 추가
 - **동적 요소 대응을 위한 선택자 최적화**: 자주 변경되는 Locator로 인해 발생하는 Flaky 테스트를 방지하고자, 고유 ID 및 불변 속성 중심의 정적 선택자로 개선하여 테스트 신뢰도를 확보
-
 
 <br>
 
