@@ -8,9 +8,9 @@ ECI (Elice Cloud Infrastructure)는 ECI Portal은 가상 머신(VM), 스토리�
 - **기간**: 2025.12.19 ~ 2026.01.07
 - **대상**: 🔗 [ECI Portal - Elice Cloud Infrastructure](https://qatrack.elice.io/eci/home)
 
-- API를 직접 분석하며(**Reverse Engineering**)
-- 실제 사용자 흐름을 기준으로 **UI + API 통합 자동화(E2E)** 를 구성하고
-- 상용 서비스 관점의 **품질 목표(SLO)** 를 수치로 검증합니다.
+API를 직접 분석하며(**Reverse Engineering**)
+실제 사용자 흐름을 기준으로 **UI + API 통합 자동화(E2E)** 를 구성하고
+상용 서비스 관점의 **품질 목표(SLO)** 를 수치로 검증합니다.
 
 <br>
 
